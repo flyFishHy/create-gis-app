@@ -68,6 +68,7 @@ export class OLMapRuntime {
     }
     this.map = undefined;
     const errors = runCleanups([
+      () => map.getView().cancelAnimations(),
       () => map.setTarget(undefined),
       () => map.setLayers([]),
       () => map.dispose(),

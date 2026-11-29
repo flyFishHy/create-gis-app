@@ -111,7 +111,8 @@ function locate(layer: LayerInstance) {
     const value =
       app.layers.get(layer.id) === layer ? app.layers.getDataLocation(layer.id) : undefined;
     if (value) {
-      app.map.locate(value);
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      app.map.locate(value, { duration: reducedMotion ? 0 : 350 });
     } else {
       error.value = ui.locale.t('layer.noLocation');
     }

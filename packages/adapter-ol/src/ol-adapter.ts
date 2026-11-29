@@ -97,7 +97,7 @@ export function createOLLayerHandle(
   options: OLLayerHandleOptions = {}
 ): MapLayerHandle {
   const adapter = getOLAdapter(context);
-  if (layer instanceof VectorLayer && !options.prepareUpdate) {
+  if (layer instanceof VectorLayer && !options.prepareUpdate && !options.applyStyleAsync) {
     const vector = createVectorStyling(layer, config);
     vector.apply();
     const handle = createLayerHandle(layer, config, {

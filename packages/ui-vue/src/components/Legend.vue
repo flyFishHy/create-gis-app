@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import type { LegendDefinition, LayerStyle } from '@gis-kit/gis-core';
 import LegendSwatch from './LegendSwatch.vue';
+import { legendItemName, legendRangeText } from './legend-rule-labels.js';
+import { legendItemSymbol } from './legend-symbol.js';
 const props = withDefaults(
   defineProps<{
     definitions?: readonly LegendDefinition[];
@@ -9,11 +11,15 @@ const props = withDefaults(
     emptyText?: string;
     styles?: Readonly<Record<string, LayerStyle>>;
     symbols?: Readonly<Record<string, string>>;
+    /** @deprecated Unmatched values are no longer rendered as legend entries. */
     defaultText?: string;
     typeLabels?: Readonly<Record<string, string>>;
     fieldLabel?: string;
     uniformText?: string;
+    /** @deprecated Base styling is described by an explicit default legend. */
     layerColorText?: string;
+    noDataText?: string;
+    showSchemeTitle?: boolean;
     filterable?: boolean;
     activeRule?: string;
   }>(),
@@ -32,13 +38,21 @@ const groups = computed(() => {
     group.definitions.push(definition);
     result.set(key, group);
   }
-  return [...result.values()];
+  return [...result.values()].map((group) => ({
+    ...group,
+    heading: schemeTitle(group.definitions) || group.title,
+  }));
 });
 
 function continuousStops(legend: LegendDefinition) {
   return [...(legend.stops ?? [])]
     .filter((stop) => Number.isFinite(stop.value))
     .sort((leftStop, rightStop) => leftStop.value - rightStop.value);
+}
+function schemeTitle(definitions: readonly LegendDefinition[]) {
+  return props.showSchemeTitle && definitions.length === 1 && definitions[0]?.field
+    ? definitions[0].title?.trim()
+    : undefined;
 }
 function gradient(legend: LegendDefinition) {
   const stops = continuousStops(legend);
@@ -53,12 +67,18 @@ function gradient(legend: LegendDefinition) {
     <p v-if="groups.length === 0" class="gis-ui-empty">{{ emptyText }}</p>
     <section v-for="group in groups" :key="group.id" class="gis-ui-legend-group">
       <div class="gis-ui-legend-heading">
-        <h3 :title="group.title">{{ group.title }}</h3>
+        <h3 :title="group.heading">{{ group.heading }}</h3>
         <slot name="group-actions" :layer-id="group.id" />
       </div>
       <div v-for="legend in group.definitions" :key="legend.id" class="gis-ui-legend-definition">
         <div v-if="legend.field || legend.type !== 'category'" class="gis-ui-legend-metric">
-          <span class="gis-ui-legend-metric-value" :title="legend.field">{{ legend.field }}</span>
+          <span class="gis-ui-legend-metric-value" :title="legend.field">
+            {{
+              group.heading !== group.title
+                ? group.title + ' · ' + (legend.field ?? '')
+                : legend.field
+            }}
+          </span>
           <span class="gis-ui-legend-mode">{{ typeLabels?.[legend.type] ?? legend.type }}</span>
         </div>
         <img
@@ -83,8 +103,35 @@ function gradient(legend: LegendDefinition) {
             }}</span>
           </div>
         </div>
-        <ul v-else-if="legend.type === 'interval' && legend.ranges" class="gis-ui-legend-items">
-          <li v-for="range in legend.ranges" :key="range.id">
+        <div
+          v-else-if="!(legend.type === 'interval' && legend.ranges) && legend.stops?.length"
+          class="gis-ui-legend-stops"
+        >
+          <span
+            v-for="stop in legend.stops"
+            :key="`${stop.value}-${stop.color}`"
+            class="gis-ui-legend-stop"
+          >
+            <LegendSwatch
+              :color="stop.color"
+              :symbol="symbols?.[group.id]"
+              :layer-style="styles?.[group.id]"
+            />
+            {{ stop.label ?? stop.value }}
+          </span>
+        </div>
+        <ul
+          v-if="
+            (legend.type === 'interval' && legend.ranges?.length) ||
+            legend.items?.length ||
+            legend.noData
+          "
+          class="gis-ui-legend-items"
+        >
+          <li
+            v-for="range in legend.type === 'interval' ? legend.ranges : []"
+            :key="'range-' + range.id"
+          >
             <component
               :is="filterable ? 'button' : 'span'"
               class="gis-ui-legend-rule"
@@ -97,26 +144,13 @@ function gradient(legend: LegendDefinition) {
                 :symbol="symbols?.[group.id]"
                 :layer-style="styles?.[group.id]"
               />
-              <span class="gis-ui-legend-range-text">{{
-                `[${range.min}, ${range.max}${range.includeMax ? ']' : ')'}`
-              }}</span>
+              <span class="gis-ui-legend-range-text">{{ legendRangeText(range) }}</span>
               <small v-if="range.label">{{ range.label }}</small>
             </component>
           </li>
-        </ul>
-        <div v-else-if="legend.stops?.length" class="gis-ui-legend-stops">
-          <span
-            v-for="stop in legend.stops"
-            :key="`${stop.value}-${stop.color}`"
-            class="gis-ui-legend-stop"
-          >
-            <i :style="{ backgroundColor: stop.color }" />{{ stop.label ?? stop.value }}
-          </span>
-        </div>
-        <ul v-if="legend.items?.length" class="gis-ui-legend-items">
           <li
             v-for="item in legend.items"
-            :key="item.id"
+            :key="'item-' + item.id"
             :class="{ 'is-disabled': item.visible === false }"
             :title="item.values?.map(String).join(', ')"
           >
@@ -131,31 +165,19 @@ function gradient(legend: LegendDefinition) {
             >
               <LegendSwatch
                 :color="item.color"
-                :symbol="symbols?.[group.id] ?? item.symbol"
+                :symbol="legendItemSymbol(symbols?.[group.id], item.symbol)"
                 :layer-style="styles?.[group.id]"
               />
-              <span>{{ item.label || item.values?.map(String).join(', ') || item.value }}</span>
+              <span>{{ legendItemName(item, legend.field ? undefined : group.title) }}</span>
             </component>
           </li>
-        </ul>
-        <div v-if="legend.noData" class="gis-ui-legend-no-data">
-          <i :style="legend.noData.color ? { backgroundColor: legend.noData.color } : undefined" />
-          {{ legend.noData.label }}
-        </div>
-        <ul
-          v-if="
-            styles?.[group.id] &&
-            ((legend.type === 'category' && (legend.field || !legend.items?.length)) ||
-              (legend.type === 'interval' && legend.field))
-          "
-          class="gis-ui-legend-items"
-          :class="{ 'gis-ui-legend-default-display': legend.field }"
-        >
-          <li>
-            <LegendSwatch :symbol="symbols?.[group.id]" :layer-style="styles[group.id]" />
-            <span>{{
-              legend.field ? (defaultText ?? 'Unmatched values') : (layerColorText ?? 'Layer color')
-            }}</span>
+          <li v-if="legend.noData" class="gis-ui-legend-no-data gis-ui-legend-rule">
+            <LegendSwatch
+              :color="legend.noData.color"
+              :symbol="legendItemSymbol(symbols?.[group.id], legend.noData.symbol)"
+              :layer-style="styles?.[group.id]"
+            />
+            <span>{{ legend.noData.label || noDataText || 'No data' }}</span>
           </li>
         </ul>
       </div>

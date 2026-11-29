@@ -1,5 +1,6 @@
 export type {
   LayerConfig,
+  FieldObservation,
   LayerField,
   LayerInstance,
   LayerMoveIntent,
@@ -61,6 +62,7 @@ export type {
   MapAdapter,
   MapService,
   MapLocation,
+  MapLocateOptions,
   MapOverlayAnchor,
 } from './types/map.js';
 export type {

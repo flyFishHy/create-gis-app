@@ -5,7 +5,14 @@ import BaseEvent from 'ol/events/Event.js';
 import type { Pixel } from 'ol/pixel.js';
 import { getUid } from 'ol/util.js';
 import { packSectors } from './batch.js';
-import { normalizeConfig, normalizeFilter, normalizePaint } from './config.js';
+import {
+  defaultSectorPaint,
+  normalizeConfig,
+  normalizeFilter,
+  normalizePaint,
+  resolveSectorFillColor,
+} from './config.js';
+import { readFrequency } from './data/values.js';
 import { pickSectors } from './picking.js';
 import { highlightForRecord, SectorRenderer } from './renderer.js';
 import type {
@@ -138,7 +145,8 @@ export class SectorWebGLLayer extends Layer {
     return this.schedule({ ...desired, options, config: normalizeConfig(options) });
   }
 
-  async setStyle(style: Partial<SectorStyle>): Promise<void> {
+  async setStyle(style: Partial<SectorStyle>, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     const desired = this.getDesired();
     const options = {
       ...desired.options,
@@ -146,7 +154,23 @@ export class SectorWebGLLayer extends Layer {
     };
     const paletteChanged = 'fillColor' in style || 'legend' in style;
     const config = paletteChanged ? normalizeConfig(options) : desired.config;
-    return this.schedule({ ...desired, options, config, paint: normalizePaint(options.style) });
+    const update = this.schedule({
+      ...desired,
+      options,
+      config,
+      paint: normalizePaint(options.style),
+    });
+    const pending = this.pending;
+    if (!signal || !pending) return update;
+    const abort = () => {
+      if (pending === this.pending) this.fail(pending, signal.reason);
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      await update;
+    } finally {
+      signal.removeEventListener('abort', abort);
+    }
   }
 
   async setFilter(filter: SectorFilter | null): Promise<void> {
@@ -320,6 +344,29 @@ export class SectorWebGLLayer extends Layer {
 
   getDataStats(): Readonly<SectorDataStats> | undefined {
     return this.snapshot?.stats;
+  }
+
+  getBaseStyle(): Readonly<Omit<SectorStyle, 'legend'>> | undefined {
+    if (!this.committed) return undefined;
+    const style = this.committed.options.style;
+    return Object.freeze({
+      fillColor: resolveSectorFillColor(style),
+      fillOpacity: style?.fillOpacity ?? defaultSectorPaint.fillOpacity,
+      strokeColor: style?.strokeColor ?? defaultSectorPaint.strokeColor,
+      strokeOpacity: style?.strokeOpacity ?? defaultSectorPaint.strokeOpacity,
+      strokeWidth: style?.strokeWidth ?? defaultSectorPaint.strokeWidth,
+    });
+  }
+
+  getFrequencyValues(): readonly number[] {
+    const field = this.committed?.config.fields.frequency;
+    if (!field || !this.snapshot) return [];
+    const frequencies = new Set<number>();
+    for (const record of this.snapshot.records) {
+      const frequency = readFrequency(record.properties[field]);
+      if (frequency !== undefined) frequencies.add(frequency);
+    }
+    return Object.freeze([...frequencies].sort((a, b) => a - b));
   }
 
   getRecord(recordId: CellId): Readonly<CellProperties> | undefined {

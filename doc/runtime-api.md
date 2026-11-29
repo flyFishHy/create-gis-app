@@ -121,6 +121,10 @@ to select. A missing `projection` means the current map projection. Prefer decla
 projection for external providers. app.map.locate(result) delegates projection
 conversion to the adapter; OL supports transforming points/extents. Adapters without
 a conversion hook only accept their own projection. Existing setCenter/fit remain.
+Use `app.map.locate(location, { duration: 350 })` to request animation through the
+adapter. Duration is a finite, non-negative number in milliseconds. Omit it or
+pass zero for immediate movement. Adapters without a locate hook use immediate
+positioning. OpenLayers replaces the active view animation when locating again.
 
 ## Layers and legends
 
@@ -252,17 +256,21 @@ registered with the same ID.
 `layer.supportsStyleEditing?.()` reports whether the ready instance can edit its
 base style. Adapters opt in through `capabilities.styling.editable: true` alongside
 `getStyle()` and a write hook that accepts a complete `LayerUpdate.style`.
-Adapters that accept category and interval rendering through the same update hook
-can also declare `capabilities.styling.thematic: true`. The UI can query
-`supportsThematicEditing?.()` and use `legendConfig` to edit the stored definition.
+Adapters can declare `capabilities.styling.thematic: true` for both category and
+interval rendering, or an array listing a supported subset. The UI can query
+`supportsThematicEditing?.()` and `getThematicLegendTypes?.()`. Use `legendConfig`
+to edit the stored definition.
 The existing `legend` getter continues to return the resolved display definition.
 Omission preserves normal unconditional updates. The precondition is not forwarded
-to the adapter. Handles can implement synchronous `commitUpdate(patch)` to apply
+to the adapter. Handles can implement synchronous `commitUpdate(patch)` or asynchronous
+`commitUpdateAsync(patch, signal)` to apply
 the entire patch, including visibility and zIndex, and restore the previous
-engine state if it throws. Core commits its metadata and version after that hook
-succeeds. Handles using the legacy async `update` hook still receive the patch
-and Core applies the common visibility and zIndex setters afterward. While that
-hook is running, synchronous operations that would write to the same engine
+engine state if it fails. Core commits its metadata and version after the hook
+succeeds. The synchronous commit hook takes precedence when both are present.
+Runtime aborts the signal when the layer is removed or disposed.
+Handles using only legacy `update` still receive the patch and Core applies the
+common visibility and zIndex setters afterward. During an awaited update,
+synchronous operations that would write to the same engine
 layer fail with `APP_INVALID_STATE` and `detail.reason: 'busy'`. This includes
 group visibility and ordering when they affect that layer.
 A style/legend editor submits both in one update and retains its
@@ -579,7 +587,9 @@ ranges[] with stable id/min/max/color and optional label/includeMax. They are
 left-closed/right-open by default; includeMax explicitly closes an upper boundary.
 Ranges must have finite min < max, unique IDs and no overlap, including closed shared
 boundaries. Gaps are permitted. Unmatched and null values use the base layer style;
-an optional noData color overrides null values. Rule colors replace strokeColor for
+an optional noData color overrides missing properties and null values. The
+legend contains only configured rules and its optional noData entry. Use
+the base layer style for unmatched values. Rule colors replace strokeColor for
 line features and fillColor for polygon/point features; other style fields inherit
 the base style. Time filtering composes with classification.
 
@@ -598,7 +608,13 @@ refresh candidates on the next read. OpenLayers caches the field list and the
 most recently queried field's values until the vector source changes. After a
 silent edit through the native API, call `feature.changed()` to publish the change.
 Unsupported/empty/disposed layers return [].
-Candidate arrays are not cached in AppState. The OL adapter builds an enum lookup
+LayerInstance.getFieldObservations(field) reads one observation per feature from the
+currently loaded source, including duplicates, missing properties and nulls, independent
+of visibility and filters. GeoJSON reads return a frozen snapshot. Non-scalar and
+non-finite values are represented by a frozen `{ kind: 'invalid' }` marker. The
+method returns `undefined` when unsupported or when the layer is not ready, and
+`[]` when a supported source is empty. The optional handle hook lives under
+`capabilities.attributes`. Observations and candidate arrays stay out of AppState. The OL adapter builds an enum lookup
 when rules change rather than scanning every group for each rendered feature.
 Fieldless legacy legends remain presentation definitions; single useLayerStyle
 category entries derive their color from the base style. Continuous/image legends

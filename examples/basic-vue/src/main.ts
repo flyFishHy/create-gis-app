@@ -3,6 +3,7 @@ import { createOLAdapter } from '@gis-kit/adapter-ol';
 import { createVueUI, loadWorkspaceConfig } from '@gis-kit/ui-vue';
 import appConfig from './appConfig.json';
 import { sectorPlugin } from './sector-layer.js';
+import { migrateSectorWorkspace } from './sector-style.js';
 import 'ol/ol.css';
 import '@gis-kit/ui-vue/style.css';
 import './style.css';
@@ -18,7 +19,7 @@ function createApp() {
 }
 let app = createApp();
 try {
-  await app.init(saved);
+  await app.init(saved === defaults ? defaults : migrateSectorWorkspace(saved));
 } catch (error) {
   if (saved === defaults) throw error;
   await app.dispose();

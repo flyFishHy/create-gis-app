@@ -5,6 +5,44 @@ import { createGISApp } from '@gis-kit/gis-core';
 import { createFakeLayerDefinition, createFakeMapPlugin } from '../../core/test/fake-map.js';
 import { createVueUI } from '../src/vue-ui.js';
 
+it('requests animated layer positioning unless reduced motion is enabled', async () => {
+  const location = { coordinate: [10, 20] } as const;
+  const matchMedia = vi.fn(() => ({ matches: false }));
+  const app = createGISApp()
+    .use(
+      createFakeMapPlugin(undefined, {
+        test: createFakeLayerDefinition(() => ({
+          setVisible() {},
+          setZIndex() {},
+          dispose() {},
+          getDataLocation: () => location,
+        })),
+      })
+    )
+    .use(createVueUI());
+  const locate = vi.spyOn(app.map, 'locate');
+  const target = document.createElement('div');
+  document.body.append(target);
+  try {
+    await app.init({ layers: [{ id: 'one', type: 'test' }] });
+    await app.mount(target);
+    await nextTick();
+    vi.stubGlobal('matchMedia', matchMedia);
+    const button = target.querySelector<HTMLButtonElement>('.gis-ui-layer-locate')!;
+    button.click();
+    expect(locate).toHaveBeenLastCalledWith(location, { duration: 350 });
+    expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+
+    matchMedia.mockReturnValue({ matches: true });
+    button.click();
+    expect(locate).toHaveBeenLastCalledWith(location, { duration: 0 });
+  } finally {
+    vi.unstubAllGlobals();
+    await app.dispose();
+    target.remove();
+  }
+});
+
 it('filters nested layer names and keeps child visibility settings under a closed group', async () => {
   const app = createGISApp();
   app.use(createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() }));
@@ -256,15 +294,20 @@ it('counts visible legends, limits view actions, and refreshes without discardin
     expect(panel.querySelector('.gis-ui-legend-metric [role="combobox"]')).toBeNull();
     panel.querySelector<HTMLButtonElement>('.gis-ui-legend-edit')!.click();
     await nextTick();
-    expect(panel.querySelector('.gis-ui-legend-metric [role="combobox"]')).not.toBeNull();
-    const label = panel.querySelector<HTMLInputElement>('input[name="itemLabel-0"]')!;
+    expect(panel.querySelector('.gis-ui-legend-metric [role="combobox"]')).toBeNull();
+    expect(panel.querySelector('.gis-ui-legend-metric')!.textContent).toBe('kind枚举');
+    panel.querySelector<HTMLButtonElement>('.gis-ui-legend-rule-tag')!.click();
+    await nextTick();
+    const label = target.querySelector<HTMLInputElement>('input[name="itemLabel-0"]')!;
     label.value = 'Edited woodland';
     label.dispatchEvent(new Event('input', { bubbles: true }));
     await nextTick();
+    target
+      .querySelector<HTMLButtonElement>('.gis-ui-legend-rule-popover button:last-child')!
+      .click();
     panel.querySelector<HTMLButtonElement>('[aria-label="刷新图例"]')!.click();
     await nextTick();
-    expect(panel.querySelector('input[name="itemLabel-0"]')).toBe(label);
-    expect(label.value).toBe('Edited woodland');
+    expect(panel.textContent).toContain('Edited woodland');
     expect(app.layers.get('one')!.legend!.items![0]!.label).toBe('Woodland');
     panel
       .querySelector('form')!
@@ -272,12 +315,16 @@ it('counts visible legends, limits view actions, and refreshes without discardin
     await flushPromises();
     expect(app.layers.get('one')!.legend!.items![0]!.label).toBe('Edited woodland');
     expect(panel.querySelector('.gis-ui-legend-metric [role="combobox"]')).toBeNull();
+    const savedLegend = app.layers.get('one')!.legend;
     app.layers.setVisibility('one', false);
     await nextTick();
     expect(panel.querySelector('.gis-ui-panel-count')!.textContent).toBe('0');
+    expect(panel.querySelector('.gis-ui-legend-card')).toBeNull();
+    expect(app.layers.get('one')!.legend).toEqual(savedLegend);
     app.layers.setVisibility('one', true);
     await nextTick();
     expect(panel.querySelector('.gis-ui-panel-count')!.textContent).toBe('1');
+    expect(panel.querySelector('.gis-ui-legend-card')?.textContent).toContain('Edited woodland');
     await app.layers.remove('one');
     await nextTick();
     expect(panel.querySelector('.gis-ui-panel-count')!.textContent).toBe('0');

@@ -1,4 +1,5 @@
 import type {
+  FieldObservation,
   LayerField,
   LayerStyle,
   LayerTimeDimension,
@@ -23,6 +24,8 @@ interface StylingMethods {
 interface AttributesMethods {
   getFields?(): readonly LayerField[];
   getFieldValues?(field: string): readonly LegendValue[];
+  /** Return a frozen snapshot with one entry per feature, without engine objects. */
+  getFieldObservations?(field: string): readonly FieldObservation[] | undefined;
 }
 
 interface LocationMethods {
@@ -60,6 +63,8 @@ export interface MapLayerHandle
   setZIndex(zIndex: number): void;
   /** Synchronously applies the entire patch, restoring previous engine state on failure. */
   commitUpdate?(patch: EngineLayerPatch): undefined;
+  /** Applies the entire patch asynchronously. The signal is aborted when the layer is disposed. */
+  commitUpdateAsync?(patch: EngineLayerPatch, signal: AbortSignal): Promise<void>;
   /** Legacy update hook. Core still applies the common visibility and order setters. */
   update?(patch: EngineLayerPatch): void | Promise<void>;
   dispose(): void | Promise<void>;
@@ -92,7 +97,7 @@ export interface LayerCapabilities {
   readonly styling: Required<StylingMethods> & {
     /** The handle accepts complete base styles through its update hook. */
     readonly editable?: true;
-    /** Accepts category and interval rendering rules through the legend update. */
-    readonly thematic?: true;
+    /** True supports both rule types, or list the supported subset. */
+    readonly thematic?: true | readonly ('category' | 'interval')[];
   };
 }

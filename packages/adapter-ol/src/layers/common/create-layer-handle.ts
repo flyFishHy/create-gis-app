@@ -100,10 +100,21 @@ export interface PreparedLayerUpdate {
   rollback(): void;
 }
 
+export interface AppliedOLStyle {
+  /** Publish the new style after common OL writes succeed. */
+  commit(): void;
+  rollback(): Promise<void>;
+}
+
 export interface OLLayerHandleOptions {
   readonly dispose?: MapLayerHandle['dispose'];
   readonly capabilities?: Readonly<Partial<LayerCapabilities>>;
   readonly prepareUpdate?: (patch: EngineLayerPatch) => PreparedLayerUpdate | undefined;
+  /** Apply custom styling before common writes and supply its commit and rollback callbacks. */
+  readonly applyStyleAsync?: (
+    patch: Pick<EngineLayerPatch, 'style' | 'legend'>,
+    signal: AbortSignal
+  ) => Promise<AppliedOLStyle | undefined>;
   readonly validateOptions?: (options: Readonly<Record<string, JsonValue>>) => void;
 }
 
@@ -133,8 +144,9 @@ export function createLayerHandle(
   options: OLLayerHandleOptions = {}
 ): MapLayerHandle {
   const prepareUpdate = options.prepareUpdate ?? validateStaticLegend;
+  const { applyStyleAsync } = options;
   const validateOptions = options.validateOptions ?? validateOLOptions;
-  if (!options.prepareUpdate) {
+  if (!options.prepareUpdate && !applyStyleAsync) {
     validateStaticLegend(config);
   }
   if (config.options) {
@@ -150,6 +162,26 @@ export function createLayerHandle(
     }
     commitLayerUpdate(layer, patch, prepareUpdate(patch));
   };
+  const commitUpdateAsync = applyStyleAsync
+    ? async (patch: EngineLayerPatch, signal: AbortSignal) => {
+        if (patch.options) validateOptions(patch.options);
+        const applied = await applyStyleAsync({ style: patch.style, legend: patch.legend }, signal);
+        signal.throwIfAborted();
+        try {
+          commitLayerUpdate(layer, patch, undefined);
+        } catch (cause) {
+          try {
+            await applied?.rollback();
+          } catch (error) {
+            throw new AggregateError([error], 'Could not restore the previous OL style.', {
+              cause,
+            });
+          }
+          throw cause;
+        }
+        applied?.commit();
+      }
+    : undefined;
   return {
     capabilities: {
       legend: { resolveLegend: (legend) => resolveSingleSymbolLegend(legend, defaultVectorStyle) },
@@ -161,8 +193,7 @@ export function createLayerHandle(
     },
     setVisible: (visible) => layer.setVisible(visible),
     setZIndex: (zIndex) => layer.setZIndex(zIndex),
-    commitUpdate,
-    update: commitUpdate,
+    ...(commitUpdateAsync ? { commitUpdateAsync } : { commitUpdate, update: commitUpdate }),
     dispose: options.dispose ?? (() => undefined),
     getMetadata: () => ({
       olLayerType: layer.constructor.name,

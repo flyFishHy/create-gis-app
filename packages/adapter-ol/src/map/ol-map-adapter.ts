@@ -4,6 +4,7 @@ import type {
   MapConfig,
   MapLayerHandle,
   MapLocation,
+  MapLocateOptions,
   MapOverlayAnchor,
   MapStateSnapshot,
   MapViewService,
@@ -59,8 +60,8 @@ export class OLMapAdapter implements MapAdapter {
     }
   }
 
-  locate(location: MapLocation): void {
-    locateOLView(this.getMap().getView(), location);
+  locate(location: MapLocation, options?: MapLocateOptions): void {
+    locateOLView(this.getMap().getView(), location, options);
   }
 
   getView(): MapViewService {

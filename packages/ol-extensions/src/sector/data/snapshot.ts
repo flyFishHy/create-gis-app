@@ -12,9 +12,15 @@ export type PreparedLegend =
       type: 'range';
       field: string;
       ranges: readonly { min: number; max: number; color: Rgba }[];
-      fallback: Rgba;
+      noData?: Rgba;
     }
-  | { type: 'category'; field: string; colors: ReadonlyMap<CellId, Rgba>; fallback: Rgba };
+  | {
+      type: 'category';
+      field: string;
+      numericFrequency: boolean;
+      colors: ReadonlyMap<CellId, Rgba>;
+      noData?: Rgba;
+    };
 
 export interface SectorPalette {
   fill: Rgba;

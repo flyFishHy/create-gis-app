@@ -495,13 +495,9 @@
     padding: 8px 10px 8px 12px;
   }
   ul {
-    min-height: 0;
     margin: 0;
     padding: 4px;
-    overflow: auto;
-    overscroll-behavior: contain;
     list-style: none;
-    border-top: 1px solid var(--gis-ui-border);
   }
   p {
     margin: 0;
@@ -527,6 +523,14 @@
   small {
     color: var(--gis-ui-text-muted);
     font-size: var(--gis-ui-font-xs);
+  }
+}
+
+.gis-ui-feature-picker-list {
+  border-top: 1px solid var(--gis-ui-border);
+
+  > .gis-ui-scroll-viewport {
+    overscroll-behavior: contain;
   }
 }
 

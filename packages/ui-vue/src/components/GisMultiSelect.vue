@@ -18,6 +18,7 @@ const props = withDefaults(
     emptyText?: string;
     missingText?: string;
     appendTo?: HTMLElement;
+    triggerLabel?: string;
   }>(),
   {
     placeholder: 'Select values',
@@ -44,7 +45,11 @@ const choices = computed(() => {
   const options = new Map(props.options.map((option) => [selectValueKey(option.value), option]));
   for (const value of props.modelValue) {
     if (!options.has(selectValueKey(value))) {
-      options.set(selectValueKey(value), { value, label: String(value), hint: props.missingText });
+      options.set(selectValueKey(value), {
+        value,
+        label: String(value) || '""',
+        hint: props.missingText,
+      });
     }
   }
   return [...options.values()];
@@ -212,11 +217,11 @@ onBeforeUnmount(removeListeners);
       :aria-expanded="open"
       :aria-controls="open ? listId : undefined"
       :disabled="disabled"
-      :title="selectedLabels.join(', ') || placeholder"
+      :title="[triggerLabel, selectedLabels.join(', ')].filter(Boolean).join(' · ') || placeholder"
       @click="open ? close() : show()"
       @keydown="keydown"
     >
-      <span class="gis-ui-select-value">{{ summary }}</span><SvgIcon
+      <span class="gis-ui-select-value">{{ triggerLabel || summary }}</span><SvgIcon
         name="chevron-down"
         :size="13"
       />

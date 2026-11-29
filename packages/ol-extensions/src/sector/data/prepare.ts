@@ -1,6 +1,7 @@
 import Flatbush from 'flatbush';
 import { emptySectorExtent, extendExtent, writeSectorExtent } from '../geometry.js';
 import type { CellId, CellProperties, Rgba, SectorDataStats, SectorFields } from '../types.js';
+import { finiteNumber, readFrequency } from './values.js';
 import type {
   PrepareConfig,
   PreparedFilter,
@@ -33,12 +34,6 @@ interface GridBucket {
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function finiteNumber(value: unknown): number | undefined {
-  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 function cellId(value: unknown): CellId | undefined {
@@ -94,9 +89,14 @@ function styleBucket(
   const legend = config.legend;
   if (!legend) return { row, color: config.fill };
   if (legend.type === 'category') {
-    const value = cellId(records[row].properties[legend.field]);
-    const color = value === undefined ? undefined : legend.colors.get(value);
-    return { row, color: color ?? legend.fallback };
+    const raw = records[row].properties[legend.field];
+    if (raw == null) return { row, color: legend.noData ?? config.fill };
+    const value = cellId(raw);
+    const frequency = legend.numericFrequency ? readFrequency(raw) : undefined;
+    const color =
+      (value === undefined ? undefined : legend.colors.get(value)) ??
+      (frequency === undefined ? undefined : legend.colors.get(frequency));
+    return { row, color: color ?? config.fill };
   }
 
   let maxValue = -Infinity;
@@ -109,7 +109,8 @@ function styleBucket(
     }
   }
   const range = legend.ranges.find(({ min, max }) => maxValue >= min && maxValue < max);
-  return { row, color: range?.color ?? legend.fallback };
+  const noData = maxValue === -Infinity && records[row].properties[legend.field] == null;
+  return { row, color: range?.color ?? (noData ? legend.noData : undefined) ?? config.fill };
 }
 
 interface SectorRecords {
@@ -160,8 +161,8 @@ export function readSectorRecords(input: unknown, fields: SectorFields): SectorR
       continue;
     }
     const heading = finiteNumber(properties[fields.azimuth]);
-    const frequency = finiteNumber(properties[fields.frequency]);
-    if (heading === undefined || frequency === undefined || frequency <= 0) {
+    const frequency = readFrequency(properties[fields.frequency]);
+    if (heading === undefined || frequency === undefined) {
       skip(index, 'fields');
       continue;
     }

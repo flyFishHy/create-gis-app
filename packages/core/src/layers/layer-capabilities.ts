@@ -4,7 +4,7 @@ type LegacyCapability = Exclude<keyof LayerCapabilities, 'opacity'>;
 
 const legacyMethods = {
   feature: ['identify', 'canSelectFeature'],
-  attributes: ['getFields', 'getFieldValues'],
+  attributes: ['getFields', 'getFieldValues', 'getFieldObservations'],
   temporal: ['getTimeDimensions', 'getTimeFilter', 'setTimeFilter'],
   location: ['getDataLocation'],
   styling: ['getStyle'],

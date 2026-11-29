@@ -4,6 +4,7 @@ import type { FeaturePickCandidate, FeaturePickState } from '@gis-kit/gis-core';
 import { useAppState } from '../use-app-state.js';
 import { useGISApp } from '../use-gis-app.js';
 import { useGISUI } from '../use-gis-ui.js';
+import ScrollArea from './ScrollArea.vue';
 import SvgIcon from './SvgIcon.vue';
 
 const app = useGISApp();
@@ -158,16 +159,18 @@ function choose(candidate: FeaturePickCandidate) {
         <p v-if="pick.status === 'choices' && pick.incomplete" role="status">
           {{ ui.locale.t('featurePicker.failed') }}
         </p>
-        <ul v-if="pick.status === 'choices'">
-          <li v-for="(candidate, index) in pick.candidates" :key="index">
-            <button type="button" class="gis-ui-feature-picker-choice" @click="choose(candidate)">
-              <span>{{ title(candidate, index) }}</span>
-              <small>{{
-                layers.find((layer) => layer.id === candidate.layerId)?.title || candidate.layerId
-              }}</small>
-            </button>
-          </li>
-        </ul>
+        <ScrollArea v-if="pick.status === 'choices'" class="gis-ui-feature-picker-list">
+          <ul>
+            <li v-for="(candidate, index) in pick.candidates" :key="index">
+              <button type="button" class="gis-ui-feature-picker-choice" @click="choose(candidate)">
+                <span>{{ title(candidate, index) }}</span>
+                <small>{{
+                  layers.find((layer) => layer.id === candidate.layerId)?.title || candidate.layerId
+                }}</small>
+              </button>
+            </li>
+          </ul>
+        </ScrollArea>
       </section>
     </Teleport>
   </div>

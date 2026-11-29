@@ -13,6 +13,7 @@ $dark-tokens: (
   --gis-ui-text-muted: #94a3b8,
   --gis-ui-text-disabled: #64748b,
   --gis-ui-border: #334155,
+  --gis-ui-legend-symbol-border: rgb(255 255 255 / 18%),
   --gis-ui-theme-switch-ink: #fff,
   --gis-ui-hover: #28364a,
   --gis-ui-layer-hidden: #88909e,
@@ -89,6 +90,7 @@ $dark-tokens: (
   --gis-ui-text-muted: #64748b;
   --gis-ui-text-disabled: #c4cbd4;
   --gis-ui-border: #e2e8f0;
+  --gis-ui-legend-symbol-border: rgb(0 0 0 / 15%);
   --gis-ui-primary: #3b82f6;
   --gis-ui-on-primary: #000;
   --gis-ui-primary-hover-tint: #fff;

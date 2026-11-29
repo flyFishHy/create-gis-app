@@ -470,6 +470,36 @@ it('reads live typed field values independently of visibility and preserves grou
   }
 });
 
+it('animates extent and point locations and lets the latest request replace an active animation', async () => {
+  const app = createGISApp().use(createOLAdapter({ controls: false, interactions: false }));
+  await app.init({ map: { center: [0, 0], zoom: 2 } });
+  try {
+    const view = useOLMap(app).getView();
+    app.map.locate({ extent: [1000, 2000, 3000, 4000] }, { duration: 100 });
+    expect(view.getAnimating()).toBe(true);
+    await vi.waitFor(() => expect(view.getAnimating()).toBe(false));
+    expect(view.getCenter()).toEqual([2000, 3000]);
+    const zoom = view.getZoom()!;
+    expect(zoom).toBeGreaterThan(2);
+    expect(zoom).toBeLessThanOrEqual(16);
+
+    app.map.locate({ coordinate: [5000, 6000] }, { duration: 1000 });
+    expect(view.getAnimating()).toBe(true);
+    app.map.locate({ coordinate: [7000, 8000] }, { duration: 100 });
+    expect(view.getAnimating()).toBe(true);
+    await vi.waitFor(
+      () => {
+        expect(view.getAnimating()).toBe(false);
+        expect(view.getCenter()).toEqual([7000, 8000]);
+      },
+      { timeout: 600 }
+    );
+    expect(view.getZoom()).toBe(zoom);
+  } finally {
+    await app.dispose();
+  }
+});
+
 it('locates current GeoJSON data, merges groups, handles points and preserves correct projection after view replacement', async () => {
   const app = createGISApp();
   app.use(createOLAdapter({ tools: false, controls: false, interactions: false }));

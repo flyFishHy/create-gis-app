@@ -67,6 +67,8 @@ warn after extensions install.
 The built-in `FeaturePicker.vue` lives in the map slot in both dashboard layouts.
 A single hit opens Properties through the existing selection policy. Multiple hits
 open a picker beside the click with a feature name and layer title for each option.
+An overflowing list uses ScrollArea and reveals its scrollbar when the pointer is
+over the picker. Keyboard focus on the scrollbar and dragging keep it visible.
 With OpenLayers, the picker uses a native coordinate-anchored overlay. It follows
 panning and is adjusted at the viewport edges without moving the map. A zoom or
 rotation closes the picker. Other adapters can use the click pixel.
@@ -362,7 +364,9 @@ Reopening the group uses the current child settings. Settings contain an opacity
 slider. Editable root and child layers also expose a palette button for base style
 settings beside their names, including when hidden. The dialog previews draft
 symbols and saves style through the original layer instance. On layers with
-thematic editing support, the dialog also edits category and interval rules.
+thematic editing support, the dialog edits the rule types the layer reports.
+For sector layers the dialog shows a fan preview, the supported fill and stroke
+controls, and frequency categories.
 Rendering & Legends separates the default legend from field-based schemes.
 The default legend can be created, renamed, or deleted. Its symbol follows
 base styling and shows when there is no selected scheme. The scheme list shows
@@ -395,8 +399,10 @@ control remains a batch update for all leaf descendants. Its icon, range and
 percentage sit on one horizontal line; the visible text label is omitted while
 the accessible input label is retained. Location
 uses layers.getDataLocation then map.locate, with empty/unsupported controls disabled.
-GeoJSON and existing group coverage are supported. A point preserves zoom; OL fits
-areas with padding and a zoom cap. See [location contract](layer-location-design.md).
+GeoJSON and existing group coverage are supported. OpenLayers animates positioning
+over 350 ms and moves immediately when the system preference requests reduced motion.
+A point preserves zoom. Areas are fitted with padding and a zoom cap.
+See [location contract](layer-location-design.md).
 
 The list shows front-to-back order, honoring current zIndex before collection order.
 Only outermost rows have grip-vertical drag handles. Dropping above/below another
@@ -436,37 +442,75 @@ in combination with the time filter.
 
 ## Inline legend cards
 
-LegendPanel renders one card per visible layer legend. The header uses the layer
-title in both modes. Viewing headers offer only Edit and Reset actions; the panel
+LegendPanel renders one card per visible layer legend. Named thematic schemes
+use the scheme name in both viewing and quick editing, with the layer title
+alongside the classification field. Default legends use the layer title. Viewing
+headers offer Edit and Reset actions. The panel
 header shows the visible legend count and Refresh. Refresh re-reads current Runtime
 data while preserving unsaved edits and styles. The field row has no Metric label:
-it displays legend.field as text and the localized type as plain text on the right;
-editing replaces the field value with a selector. A fieldless category shows its
-swatch directly. Only field-based classification shows an unmatched-values swatch.
+it displays legend.field as text and the localized type as plain text on the right.
+Quick editing keeps these values read-only. A fieldless category shows its
+swatch directly. The legend shows configured rules and its optional no-data entry.
 Edit switches that card in place; other cards remain visible.
-The form edits metric, grouped category values/labels or explicit interval boundaries.
+The quick form edits the effective legend's colors, grouped category values and
+interval boundaries. Each rule fits on one row. Its tag opens an anchored
+display name editor with Restore Default Name and Done actions. These actions
+update the quick draft. The default names come from the matching values or interval boundaries. Scheme
+names are edited in Rendering & legends.
+The default legend uses the same rule row, with no classification controls.
+Removing it stages the deletion and offers Undo. Saving removes only that
+legend. The style dialog can also take over the pending deletion.
+Deleting the final thematic rule stages scheme removal and retains the scheme
+heading and classification details. Undo restores the last rule deletion.
+The default legend’s removal draft shows Undo on the left and Style settings on
+the right. A cleared thematic scheme shows Add, Undo, and Style settings across
+the footer. Saving returns to the default legend if present. Layers with no
+effective legend leave the panel after saving. When the entire panel is empty,
+the shared panel empty state directs users to Style settings in the layer manager.
 Colors use native color pickers; rows can be added/deleted. Save validates and submits
 top-level style and legend together. Close cancels the draft. Viewing mode offers
-Reset to restore the first definition seen by the mounted LegendPanel. Switching
-built-in layouts preserves that baseline. A new panel mount captures a new
-baseline. A changed layer version requires reloading the draft before saving.
+Reset to restore the first configuration seen for that layer instance.
+For a layer with no effective legend, Rendering & legends in Style settings can
+load that original legend and style into the draft when available. A changed
+layer version requires reloading the draft before saving.
 Removing or replacing the edited layer invalidates the draft.
 
 LegendEditor accepts optional fields/symbol/getFieldValues props. The latter is a
 lazy synchronous callback, provided by LayerEditor from the public layer capability;
 standalone users can supply their own candidates. Bound categories expose typed
 matching values; intervals sort ascending on save and reject invalid/overlapping
-ranges. The unmatched-values color edits the base layer style. Selecting no
-classification on a field-based category saves a single uniform swatch. The More
-dialog offers fill opacity and outline styling for areas, width/dash/cap for lines,
-and radius plus outline styling for points.
-Visible layers with scalar fields can create a legend from their card. Auto
-generation populates the draft with up to 12 distinct categories or up to five
-equal-width numeric intervals. Save commits the generated rules. External updates
-require reload; deletion or same-ID replacement cannot receive an old draft.
-Independent Legend adds styles/symbols/typeLabels/defaultText/fieldLabel/
+ranges. Rendering & legends can add, rename, recolor, or remove the no-data
+entry. Quick editing presents it read-only after the rules. Unmatched values
+use the base layer style. Style settings
+opens the shared dialog on Base style. The dialog carries forward the inline draft
+without a Runtime update and suspends inline submissions. Rendering & legends
+provides field/type selection, rule generation and scheme management. Saving
+commits the dialog's changes in one version-checked update, preserves untouched
+schemes, and returns to viewing mode. Cancel returns to quick editing with the
+original inline draft.
+Visible layers with scalar fields can create a legend by opening Style settings
+from their card. The layer panel also opens this dialog. Its rules editor uses the
+optional `getFieldObservations(field)` callback to generate up to 12 categories
+ordered by frequency, or up to five numeric intervals. Equal-width intervals can
+be empty. The Quantile option uses repeated observations, and the palette choice
+applies to draft colors. Empty strings remain valid categories.
+A constant numeric field can be classified as a category. An empty observation
+snapshot or failed generation leaves draft rules intact. If the callback is absent
+or returns `undefined`, category and equal-width generation use the existing
+`getFieldValues` path. Quantile generation requires full observations.
+Generate updates the draft. Save commits its rules, preserving IDs for equivalent
+rules. External updates require reload; deletion or same-ID replacement cannot
+receive an old draft.
+Independent Legend adds styles/symbols/typeLabels/noDataText/fieldLabel/
 uniformText props;
 it renders ranges directly using their actual boundary notation.
+
+Legend cards, rule color controls and the scheme list use 16px symbols. A filled
+area uses its thematic fill and a theme-dependent neutral border. Outline-only
+areas keep their stroke, lines keep their color and pattern at a standard width,
+and point and sector shapes have fixed dimensions. No-data uses the same symbols.
+The base style preview retains the layer's real fill,
+outline, width, dash pattern, opacity and point radius.
 
 `GisMultiSelect` is independently usable with typed scalar `modelValue[]`,
 `options: { value, label, disabled?, hint? }[]` and `update:modelValue`. It supports

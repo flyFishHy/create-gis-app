@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import PanelEmpty from '../../components/PanelEmpty.vue';
 import { computed, ref, shallowRef, watch } from 'vue';
-import type { LayerInstance, LayerUpdate } from '@gis-kit/gis-core';
+import type { LayerInstance } from '@gis-kit/gis-core';
 import { useAppState } from '../../use-app-state.js';
 import { useGISUI } from '../../use-gis-ui.js';
 import Legend from '../../components/Legend.vue';
 import LegendAction from '../../components/LegendAction.vue';
+import PanelEmpty from '../../components/PanelEmpty.vue';
 import LayerEditor from './LayerEditor.vue';
+import { legendBaselines } from './use-layer-edit-session.js';
 import { useGISApp } from '../../use-gis-app.js';
 import { usePanelHeader } from '../../use-panel-header.js';
 import { layerSymbol } from './layer-symbol.js';
@@ -17,28 +18,32 @@ const editing = shallowRef<{ layer: LayerInstance; key: number }>();
 let editorKey = 0;
 const revision = ref(0);
 const error = ref('');
-const originals = new WeakMap<LayerInstance, Pick<LayerUpdate, 'legend' | 'style'>>();
 const layers = computed(() => {
   void revision.value;
-  return snapshot.value
-    .filter((layer) => layer.visible)
-    .flatMap((state) => {
-      const instance = app.layers.get(state.id);
-      if (!instance || (!state.legend && !instance.getFields().length)) {
-        return [];
-      }
-      return [{ state, instance }];
-    });
+  return snapshot.value.flatMap((state) => {
+    const instance = app.layers.get(state.id);
+    if (!instance || (instance !== editing.value?.layer && (!state.visible || !state.legend))) {
+      return [];
+    }
+    return [{ state, instance }];
+  });
 });
 watch(
-  layers,
+  snapshot,
   (rows) => {
     // Until Core exposes creation-time styles, reset restores the first state seen by this panel.
-    for (const { state, instance } of rows) {
-      if (!originals.has(instance)) {
-        const { layerId: _layerId, type, ...legend } = state.legend ?? { type: undefined };
-        originals.set(instance, {
-          legend: type ? { ...legend, type } : null,
+    for (const state of rows) {
+      const instance = app.layers.get(state.id);
+      if (
+        instance &&
+        state.visible &&
+        !legendBaselines.has(instance) &&
+        (state.legend || instance.supportsStyleEditing?.())
+      ) {
+        legendBaselines.set(instance, {
+          legends: state.legends,
+          activeLegendId: state.activeLegendId,
+          defaultLegendId: state.defaultLegendId,
           style: state.style ?? undefined,
         });
       }
@@ -53,7 +58,7 @@ function edit(layer: LayerInstance) {
   editing.value = { layer, key: ++editorKey };
 }
 usePanelHeader(
-  computed(() => String(layers.value.filter(({ state }) => state.legend).length)),
+  computed(() => String(layers.value.filter(({ state }) => state.visible && state.legend).length)),
   () => {
     error.value = '';
     revision.value++;
@@ -68,7 +73,7 @@ const types = computed(() =>
   )
 );
 async function reset(layer: LayerInstance) {
-  const initial = originals.get(layer);
+  const initial = legendBaselines.get(layer);
   if (!initial || app.layers.get(layer.id) !== layer) {
     return;
   }
@@ -113,10 +118,10 @@ function filter(layer: LayerInstance, id: string) {
         :filterable="instance.supportsLegendFilter()"
         :active-rule="instance.getLegendFilter()"
         @filter="filter(instance, $event)"
-        :symbols="{ [state.id]: layerSymbol(state.metadata.geometryType) }"
+        :symbols="{ [state.id]: layerSymbol(state.metadata.geometryType, instance.type) }"
         :type-labels="types"
-        :default-text="ui.locale.t('editor.default')"
-        :layer-color-text="ui.locale.t('editor.layerColor')"
+        :no-data-text="ui.locale.t('editor.noData')"
+        show-scheme-title
       >
         <template #group-actions>
           <div class="gis-ui-legend-card-actions">
@@ -134,15 +139,6 @@ function filter(layer: LayerInstance, id: string) {
           </div>
         </template>
       </Legend>
-      <section v-else class="gis-ui-legend-card gis-ui-legend-heading">
-        <h3>{{ state.title ?? state.id }}</h3>
-        <LegendAction
-          class="gis-ui-legend-edit"
-          icon="plus"
-          :label="ui.locale.t('editor.create') + ' ' + (state.title ?? state.id)"
-          @click="edit(instance)"
-        />
-      </section>
     </template>
     <LayerEditor
       v-if="editing && !editInList"

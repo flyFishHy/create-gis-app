@@ -10,6 +10,12 @@ export default defineConfig({
     alias: {
       '@gis-kit/gis-core': fileURLToPath(new URL('./packages/core/src/index.ts', root)),
       '@gis-kit/adapter-ol': fileURLToPath(new URL('./packages/adapter-ol/src/index.ts', root)),
+      '@gis-kit/ol-extensions': fileURLToPath(
+        new URL('./packages/ol-extensions/src/index.ts', root)
+      ),
+      '@gis-kit/thematic': fileURLToPath(
+        new URL('./packages/geojson-style-kit/src/index.ts', root)
+      ),
       '@gis-kit/ui-vue': fileURLToPath(new URL('./packages/ui-vue/src/index.ts', root)),
       '@gis-kit/ol-vue': fileURLToPath(new URL('./packages/ol-vue/src/index.ts', root)),
     },

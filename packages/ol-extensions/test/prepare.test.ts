@@ -108,6 +108,27 @@ describe('prepareSectors', () => {
     expect(snapshot.chunks[0].geometry[11]).toBeCloseTo(Math.PI / 6);
   });
 
+  it('uses base paint for unmatched values and separate no-data paint for missing values', () => {
+    const snapshot = prepareSectors(
+      collection(cell('missing', 1, 0, null), cell('unknown', 2, 0, 'other')),
+      normalizeConfig({
+        fields,
+        style: {
+          fillColor: '#00f',
+          legend: {
+            type: 'category',
+            field: 'metric',
+            noData: { color: '#f00' },
+            defaultColor: '#0f0',
+            items: [{ value: 'known', color: '#fff' }],
+          },
+        },
+      })
+    );
+    expect(Array.from(snapshot.frequency)).toEqual([1, 2]);
+    expect(Array.from(snapshot.chunks[0].colors)).toEqual([255, 0, 0, 255, 0, 0, 255, 255]);
+  });
+
   it('filters before ranking and retains filtered records with stable row references', () => {
     const config = normalizeConfig({ fields });
     const records = collection(

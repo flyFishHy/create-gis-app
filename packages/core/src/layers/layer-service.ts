@@ -35,7 +35,7 @@ function isOpacity(value: unknown): value is number {
 
 function legacyOpacity(instance: LayerInstanceImpl): number | undefined {
   const handle = instance.getInternalHandle();
-  if (handle?.commitUpdate || handle?.update) {
+  if (handle?.commitUpdate || handle?.commitUpdateAsync || handle?.update) {
     const value = handle.getMetadata?.().opacity;
     return isOpacity(value) ? value : undefined;
   }

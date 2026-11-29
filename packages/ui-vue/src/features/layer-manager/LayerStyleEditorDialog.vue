@@ -4,6 +4,10 @@ import type { LayerInstance, LayerLegendEntry, LayerStyle } from '@gis-kit/gis-c
 import LegendAction from '../../components/LegendAction.vue';
 import LegendColor from '../../components/LegendColor.vue';
 import LegendEditor from '../../components/LegendEditor.vue';
+import {
+  normalizeLegendDraft,
+  type LegendEditorDraft,
+} from '../../components/legend-editor-types.js';
 import LegendSwatch from '../../components/LegendSwatch.vue';
 import GisSwitch from '../../components/GisSwitch.vue';
 import OpacitySlider from '../../components/OpacitySlider.vue';
@@ -13,30 +17,59 @@ import SvgIcon from '../../components/SvgIcon.vue';
 import Tooltip from '../../components/Tooltip.vue';
 import { legendEditorLabels } from '../legend/editor-labels.js';
 import { useGISUI } from '../../use-gis-ui.js';
-import { useLayerEditSession } from '../legend/use-layer-edit-session.js';
+import { legendBaselines, useLayerEditSession } from '../legend/use-layer-edit-session.js';
 
-const { layer } = defineProps<{ layer: LayerInstance }>();
-const emit = defineEmits<{ close: [] }>();
+const { layer, initialDraft, initialVersion } = defineProps<{
+  layer: LayerInstance;
+  initialDraft?: LegendEditorDraft;
+  initialVersion?: number;
+}>();
+const emit = defineEmits<{ close: [saved: boolean] }>();
 const { locale } = useGISUI();
 const t = (key: string) => locale.t(key);
 const dialog = ref<HTMLDialogElement>();
 const titleId = useId();
-const { alive, conflict, saving, error, reload, save } = useLayerEditSession(layer, () =>
-  emit('close')
+const { alive, conflict, saving, error, reload, save } = useLayerEditSession(
+  layer,
+  () => emit('close', true),
+  initialVersion
 );
 type StyleDraft = { -readonly [Key in keyof LayerStyle]: LayerStyle[Key] };
 const geometry = ref(layer.getMetadata().styleGeometry);
 const original = ref<LayerStyle>({ ...layer.style });
-const draft = ref<StyleDraft>({ ...original.value });
+const draft = ref<StyleDraft>({ ...original.value, ...initialDraft?.style });
 const invalid = ref(false);
 const styleDirty = computed(() => JSON.stringify(draft.value) !== JSON.stringify(original.value));
-const thematic = layer.supportsThematicEditing?.();
+const thematicTypes =
+  layer.getThematicLegendTypes?.() ??
+  (layer.supportsThematicEditing?.() ? (['category', 'interval'] as const) : []);
+const thematic = thematicTypes.length > 0;
 const originalLegends = ref(layer.legends);
 const originalActiveLegendId = ref(layer.activeLegendId);
 const originalDefaultLegendId = ref(layer.defaultLegendId);
-const legends = ref(layer.legends);
-const activeLegendId = ref(layer.activeLegendId);
-const defaultLegendId = ref(layer.defaultLegendId);
+const recoverableLegend = computed(() => {
+  if (originalActiveLegendId.value || originalDefaultLegendId.value) return undefined;
+  const baseline = legendBaselines.get(layer);
+  return baseline?.activeLegendId || baseline?.defaultLegendId ? baseline : undefined;
+});
+const inheritedLegend = initialDraft?.legend;
+const inheritedId = layer.activeLegendId ?? layer.defaultLegendId;
+const inheritedRemoval = inheritedLegend === null && inheritedId !== null;
+const legends = ref(
+  inheritedRemoval
+    ? layer.legends.filter(({ id }) => id !== inheritedId)
+    : inheritedLegend && inheritedId !== null
+      ? layer.legends.map((legend) =>
+          legend.id === inheritedId ? { ...inheritedLegend, id: inheritedId } : legend
+        )
+      : layer.legends
+);
+const activeLegendId = ref(
+  inheritedRemoval && inheritedId === layer.activeLegendId ? null : layer.activeLegendId
+);
+const defaultLegendId = ref(
+  inheritedRemoval && inheritedId === layer.defaultLegendId ? null : layer.defaultLegendId
+);
 const defaultLegend = computed(() => legends.value.find(({ id }) => id === defaultLegendId.value));
 const schemes = computed(() => legends.value.filter(({ id }) => id !== defaultLegendId.value));
 const defaultName = ref<string | null>(null);
@@ -47,7 +80,10 @@ let nextLegend = 0;
 const rules = ref<InstanceType<typeof LegendEditor>>();
 const tab = ref<'base' | 'thematic'>('base');
 function editableRules(legend: LayerLegendEntry) {
-  return legend.type === 'category' || legend.type === 'interval';
+  return (
+    (legend.type === 'category' || legend.type === 'interval') &&
+    thematicTypes.includes(legend.type)
+  );
 }
 const labels = computed(() => legendEditorLabels(locale));
 const legendsDirty = computed(
@@ -62,12 +98,15 @@ const dirty = computed(
 );
 const line = computed(() => geometry.value === 'line');
 const point = computed(() => geometry.value === 'point');
-const layerColor = computed(() =>
-  line.value ? (draft.value.strokeColor ?? '#3399cc') : (draft.value.fillColor ?? '#ffffff66')
+const sector = computed(() => geometry.value === 'sector');
+const symbol = computed(() =>
+  sector.value ? 'sector' : line.value ? 'line' : point.value ? 'circle' : 'fill'
 );
-const dash = computed(() =>
-  draft.value.lineDash === 'dashed' ? '8 5' : draft.value.lineDash === 'dotted' ? '1 4' : undefined
-);
+const symbolStyle = computed<LayerStyle>(() => ({
+  ...draft.value,
+  fillColor: draft.value.fillColor ?? '#ffffff66',
+  strokeColor: draft.value.strokeColor ?? '#3399cc',
+}));
 const patterns = ['solid', 'dashed', 'dotted'] as const;
 const caps = ['round', 'butt', 'square'] as const;
 
@@ -87,6 +126,15 @@ function restore() {
   cancelDefault();
   editingId.value = undefined;
   invalid.value = false;
+}
+function restoreOriginalLegend() {
+  const baseline = recoverableLegend.value;
+  if (!baseline) return;
+  restore();
+  legends.value = baseline.legends ?? [];
+  activeLegendId.value = baseline.activeLegendId ?? null;
+  defaultLegendId.value = baseline.defaultLegendId ?? null;
+  if (baseline.style) draft.value = { ...baseline.style };
 }
 function newLegendId() {
   let id: string;
@@ -142,7 +190,9 @@ async function editRules(id = newLegendId()) {
   editingId.value = id;
   await nextTick();
   dialog.value
-    ?.querySelector<HTMLElement>('.gis-ui-legend-classification button[aria-pressed="true"]')
+    ?.querySelector<HTMLElement>(
+      '.gis-ui-legend-classification button[aria-pressed="true"], .gis-ui-legend-editor-title input'
+    )
     ?.focus();
 }
 function finishRules() {
@@ -181,7 +231,7 @@ function refresh() {
 }
 function close() {
   if (!saving.value) {
-    emit('close');
+    emit('close', false);
   }
 }
 function submit() {
@@ -213,11 +263,29 @@ function submit() {
     return;
   }
   if (!finishDefault() || !finishRules()) return;
+  let nextLegends = legends.value;
+  if (inheritedLegend && legendsDirty.value) {
+    try {
+      nextLegends = nextLegends.map((legend) =>
+        legend.id === inheritedId && !originalLegends.value.includes(legend)
+          ? { ...normalizeLegendDraft(legend, layer.id), id: legend.id }
+          : legend
+      );
+    } catch {
+      tab.value = 'thematic';
+      const entry = nextLegends.find(({ id }) => id === inheritedId);
+      if (entry && thematic && entry.id !== defaultLegendId.value && editableRules(entry)) {
+        void editRules(entry.id);
+      }
+      error.value = t('editor.invalid');
+      return;
+    }
+  }
   const patch = {
     ...(styleDirty.value ? { style: { ...draft.value } } : {}),
     ...(legendsDirty.value
       ? {
-          legends: legends.value,
+          legends: nextLegends,
           activeLegendId: activeLegendId.value,
           defaultLegendId: defaultLegendId.value,
         }
@@ -226,7 +294,7 @@ function submit() {
   if (Object.keys(patch).length) {
     void save(patch);
   } else {
-    close();
+    emit('close', true);
   }
 }
 </script>
@@ -284,23 +352,13 @@ function submit() {
                 </span>
               </div>
               <div class="gis-ui-layer-style-preview-grid">
-                <svg
-                  v-if="point || line || geometry === 'area'"
-                  viewBox="0 0 160 90"
-                  role="img"
-                  :aria-label="t('layer.stylePreview')"
-                  :fill="draft.fillColor ?? '#ffffff66'"
-                  :fill-opacity="draft.fillOpacity ?? 1"
-                  :stroke="draft.strokeColor ?? '#3399cc'"
-                  :stroke-opacity="draft.strokeOpacity ?? 1"
-                  :stroke-width="draft.strokeWidth ?? 1.25"
-                  :stroke-dasharray="dash"
-                  :stroke-linecap="draft.lineCap ?? 'round'"
-                >
-                  <circle v-if="point" cx="80" cy="45" :r="draft.pointRadius ?? 5" />
-                  <polyline v-else-if="line" points="24,62 58,62 95,28 136,28" fill="none" />
-                  <polygon v-else points="25,61 45,25 109,20 134,54 86,76" />
-                </svg>
+                <LegendSwatch
+                  v-if="point || line || sector || geometry === 'area'"
+                  mode="preview"
+                  :symbol="symbol"
+                  :layer-style="symbolStyle"
+                  :label="t('layer.stylePreview')"
+                />
                 <span v-else>{{ t('layer.styleNoPreview') }}</span>
               </div>
             </section>
@@ -380,7 +438,7 @@ function submit() {
                   <span>px</span>
                 </span>
               </label>
-              <div v-if="!point" class="gis-ui-layer-style-row">
+              <div v-if="!point && !sector" class="gis-ui-layer-style-row">
                 <span>{{ t('editor.lineDash') }}</span>
                 <GisSwitch
                   class="gis-ui-layer-style-options"
@@ -422,6 +480,23 @@ function submit() {
             </fieldset>
           </div>
           <div v-show="tab === 'thematic'">
+            <Tooltip
+              v-if="recoverableLegend && activeLegendId === null && defaultLegendId === null"
+              :append-to="dialog"
+              :content="t('layer.restoreOriginalLegendHint')"
+            >
+              <template #default="{ describedBy }">
+                <button
+                  type="button"
+                  class="gis-ui-layer-legend-link"
+                  :aria-describedby="describedBy"
+                  :disabled="conflict || saving"
+                  @click="restoreOriginalLegend"
+                >
+                  <SvgIcon name="reset" :size="14" />{{ t('layer.restoreOriginalLegend') }}
+                </button>
+              </template>
+            </Tooltip>
             <section class="gis-ui-layer-default-legend" :aria-label="t('layer.defaultLegend')">
               <div class="gis-ui-layer-default-legend-heading">
                 <h4>{{ t('layer.defaultLegend') }}</h4>
@@ -474,10 +549,7 @@ function submit() {
                   :disabled="conflict || saving"
                   @click="activeLegendId = null"
                 />
-                <LegendSwatch
-                  :symbol="line ? 'line' : point ? 'circle' : 'fill'"
-                  :layer-style="draft"
-                />
+                <LegendSwatch :symbol="symbol" :layer-style="symbolStyle" />
                 <span class="gis-ui-layer-default-legend-name">{{
                   defaultLegend.title || defaultLegend.items?.[0]?.label
                 }}</span>
@@ -556,10 +628,14 @@ function submit() {
                   :rules-layer-id="layer.id"
                   :menu-host="dialog"
                   :legend="editingLegend"
+                  :persisted-legend="originalLegends.find(({ id }) => id === editingId)"
                   :title="layer.title ?? layer.id"
                   :fields="layer.getFields()"
+                  :thematic-types="thematicTypes"
                   :get-field-values="(field) => layer.getFieldValues(field)"
-                  :symbol="point ? 'circle' : line ? 'line' : 'fill'"
+                  :get-field-observations="(field) => layer.getFieldObservations(field)"
+                  :symbol="symbol"
+                  :symbol-style="symbolStyle"
                   :labels="labels"
                   :blocked="conflict"
                   :saving="saving"
@@ -635,10 +711,11 @@ function submit() {
                             )
                           }}
                         </td>
-                        <td :class="{ 'gis-ui-layer-legend-line-symbol': line }">
+                        <td>
                           <LegendColorBand
                             :legend="legend"
-                            :layer-color="layerColor"
+                            :layer-style="symbolStyle"
+                            :symbol="symbol"
                             :label="t('layer.legendColumnColor')"
                           />
                         </td>
@@ -1100,10 +1177,6 @@ function submit() {
 .gis-ui-layer-legend-help:hover,
 .gis-ui-layer-legend-help:focus-visible {
   background: var(--gis-ui-hover);
-}
-.gis-ui-layer-legend-line-symbol :deep(.gis-ui-layer-legend-band:not(img)) {
-  height: 5px;
-  border: 0;
 }
 .gis-ui-layer-legend-list .gis-ui-layer-legend-control-cell {
   width: 28px;

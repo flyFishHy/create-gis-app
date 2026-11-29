@@ -113,6 +113,18 @@ $thumb-hover: rgb(148 163 184 / 50%);
   }
 }
 
+@media (any-hover: hover) {
+  .gis-ui-feature-picker:not(:hover)
+    > .gis-ui-feature-picker-list:not(.is-scrolling)
+    > .gis-ui-scroll-track {
+    pointer-events: none;
+
+    > .gis-ui-scroll-thumb:not(:focus-visible) {
+      opacity: 0;
+    }
+  }
+}
+
 @media (forced-colors: active) {
   .gis-ui-scroll-area > .gis-ui-scroll-track {
     display: none;

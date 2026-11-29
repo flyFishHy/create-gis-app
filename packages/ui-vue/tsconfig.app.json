@@ -11,7 +11,7 @@
     "rootDir": "src"
   },
   "include": ["src/**/*.ts", "src/**/*.vue"],
-  "references": [{ "path": "../core" }],
+  "references": [{ "path": "../core" }, { "path": "../geojson-style-kit" }],
   "vueCompilerOptions": {
     "strictTemplates": true
   }

@@ -1,4 +1,8 @@
-export function layerSymbol(geometry: unknown): 'line' | 'circle' | 'fill' {
+export function layerSymbol(
+  geometry: unknown,
+  type?: string
+): 'line' | 'circle' | 'fill' | 'sector' {
+  if (type === 'sector-webgl') return 'sector';
   if (typeof geometry === 'string') {
     if (/LineString$/.test(geometry)) {
       return 'line';

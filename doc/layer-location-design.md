@@ -8,11 +8,15 @@
 
 ```text
 定位按钮 → app.layers.getDataLocation(id) → MapLayerHandle.getDataLocation 可选方法
-         → MapLocation（extent/coordinate + projection）→ app.map.locate(location)
+         → MapLocation（extent/coordinate + projection）→ app.map.locate(location, { duration })
 ```
 
 getDataLocation 已是公开 LayerService API。UI 不访问 OL Map、Source 或原始 GeoJSON。
 范围按点击时的当前数据计算，不在面板里保存第二份 bbox 状态。
+
+图层管理请求 350ms 动画，系统开启「减少动态效果」时传入 0。OpenLayers 使用
+`View.fit` 平滑适配范围，使用 `View.animate` 平滑居中单点。再次定位会取消正在进行的
+视图动画，用户也可以拖动地图中断定位。
 
 ## 范围语义
 

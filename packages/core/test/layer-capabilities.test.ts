@@ -36,6 +36,15 @@ it('preserves receiver binding for partial legacy and grouped capability methods
       return this.values;
     },
   };
+  const observationOnly: MapLayerHandle = {
+    ...baseHandle(),
+    capabilities: { attributes: { getFieldObservations: () => Object.freeze([1, 1, null]) } },
+  };
+  expect(layerCapability(observationOnly, 'attributes')?.getFieldObservations?.('value')).toEqual([
+    1,
+    1,
+    null,
+  ]);
   const mixed: MapLayerHandle = { ...legacy, capabilities: { attributes: modern } };
   expect(layerCapability(mixed, 'attributes')?.getFieldValues?.('value')).toEqual(['modern']);
 });

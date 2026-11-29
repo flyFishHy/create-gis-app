@@ -165,16 +165,22 @@ it('preserves range, legend drafts and reset baseline while switching layouts an
     await nextTick();
     target.querySelector<HTMLButtonElement>('.gis-ui-legend-edit')!.click();
     await nextTick();
+    target.querySelector<HTMLButtonElement>('.gis-ui-legend-rule-tag')!.click();
+    await nextTick();
     const draft = target.querySelector<HTMLInputElement>('input[name="itemLabel-0"]')!;
     draft.value = 'Unsaved label';
     draft.dispatchEvent(new Event('input', { bubbles: true }));
     await nextTick();
+    target
+      .querySelector<HTMLButtonElement>('.gis-ui-legend-rule-popover button:last-child')!
+      .click();
     button('停靠').click();
     await nextTick();
     expect(target.querySelector('.gis-ui-layout--docked')).not.toBeNull();
-    expect(target.querySelector('input[name="itemLabel-0"]')).toBe(draft);
+    expect(target.querySelector('.gis-ui-legend-quick-editor')?.textContent).toContain(
+      'Unsaved label'
+    );
     expect(target.querySelector('.gis-ui-time-picker-trigger')).toBe(picker);
-    expect(draft.value).toBe('Unsaved label');
     expect(layer.getTimeFilter()).toBeUndefined();
     await vi.waitFor(() =>
       expect(loadWorkspaceConfig(workspaceKey, config)).toMatchObject({
@@ -196,17 +202,45 @@ it('preserves range, legend drafts and reset baseline while switching layouts an
     expect(layer.legend?.items?.[0]?.label).toBe('Original');
     target.querySelector<HTMLButtonElement>('.gis-ui-legend-edit')!.click();
     await nextTick();
+    expect(target.querySelector('input[name="legendTitle"]')).toBeNull();
+    target.querySelector<HTMLButtonElement>('.gis-ui-legend-rule-tag')!.click();
+    await nextTick();
+    const quickLabel = target.querySelector<HTMLInputElement>('input[name="itemLabel-0"]')!;
+    quickLabel.value = 'Quick label';
+    quickLabel.dispatchEvent(new Event('input', { bubbles: true }));
+    await nextTick();
+    target.querySelector<HTMLButtonElement>('.gis-ui-legend-style-settings')!.click();
+    await nextTick();
+    const styleDialog = target.querySelector('dialog[open]')!;
+    const clickStyleControl = async (label: string) => {
+      const control = [...styleDialog.querySelectorAll<HTMLButtonElement>('button')].find(
+        (button) =>
+          button.getAttribute('aria-label') === label || button.textContent?.trim() === label
+      )!;
+      control.click();
+      await nextTick();
+    };
+    await clickStyleControl('渲染与图例');
+    styleDialog.querySelector<HTMLButtonElement>('tbody button:not([role="switch"])')!.click();
+    await nextTick();
+    expect(styleDialog.querySelector<HTMLInputElement>('input[name="itemLabel-0"]')!.value).toBe(
+      'Quick label'
+    );
+    const schemeTitle = styleDialog.querySelector<HTMLInputElement>('input[name="legendTitle"]')!;
+    schemeTitle.value = 'Site classes';
+    schemeTitle.dispatchEvent(new Event('input', { bubbles: true }));
     const generate = [
-      ...target.querySelectorAll<HTMLButtonElement>('.gis-ui-legend-editor button'),
+      ...styleDialog.querySelectorAll<HTMLButtonElement>('.gis-ui-legend-editor button'),
     ].find((control) => control.textContent?.trim() === '自动生成')!;
     generate.click();
     await nextTick();
-    expect(target.querySelectorAll('input[name^="itemLabel-"]')).toHaveLength(2);
+    expect(styleDialog.querySelectorAll('input[name^="itemLabel-"]')).toHaveLength(2);
     expect(layer.legend?.items).toHaveLength(1);
-    target
-      .querySelector('.gis-ui-legend-editor')!
+    styleDialog
+      .querySelector('form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flushPromises();
+    expect(layer.legend?.title).toBe('Site classes');
     expect(layer.legend?.items?.map((item) => item.values)).toEqual([['kind-1'], ['kind-2']]);
   } finally {
     await app.dispose();

@@ -1,8 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import type { LayerInstance } from '@gis-kit/gis-core';
 import { useGISUI } from '../../use-gis-ui.js';
 import LegendEditor from '../../components/LegendEditor.vue';
+import type { LegendEditorDraft, LegendEditValue } from '../../components/legend-editor-types.js';
+import LayerStyleEditorDialog from '../layer-manager/LayerStyleEditorDialog.vue';
+import { useLayerStyleDialog } from '../layer-manager/style-editor-ownership.js';
+import { useGISApp } from '../../use-gis-app.js';
+import { legendEditorLabels } from './editor-labels.js';
 import { useLayerEditSession } from './use-layer-edit-session.js';
 import { layerSymbol } from './layer-symbol.js';
 
@@ -13,58 +18,23 @@ const { alive, conflict, base, saving, error, editorKey, reload, submit } = useL
   props.layer,
   () => emit('close')
 );
-const keys = [
-  'type',
-  'generate',
-  'generationEmpty',
-  'generationLimit',
-  'title',
-  'item',
-  'color',
-  'category',
-  'interval',
-  'continuous',
-  'image',
-  'field',
-  'value',
-  'default',
-  'layerColor',
-  'add',
-  'remove',
-  'save',
-  'cancel',
-  'invalid',
-  'min',
-  'max',
-  'uniform',
-  'search',
-  'clear',
-  'empty',
-  'missing',
-  'used',
-  'inclusive',
-  'more',
-  'moreStyle',
-  'fillOpacity',
-  'strokeColor',
-  'strokeWidth',
-  'lineWidth',
-  'lineDash',
-  'lineCap',
-  'pointRadius',
-  'solid',
-  'dashed',
-  'dotted',
-  'round',
-  'butt',
-  'square',
-  'dismissStyle',
-  'applyStyle',
-];
-const labels = computed(() => ({
-  ...Object.fromEntries(keys.map((key) => [key, ui.locale.t(`editor.${key}`)])),
-  cancel: ui.locale.t('editor.close'),
-}));
+const labels = computed(() => legendEditorLabels(ui.locale));
+const { editing, open, close } = useLayerStyleDialog(useGISApp());
+const initialDraft = shallowRef<LegendEditorDraft>();
+
+function openSettings(draft: LegendEditorDraft, opener: HTMLButtonElement) {
+  if (!alive.value || saving.value || conflict.value || editing.value) return;
+  open(props.layer, opener);
+  if (editing.value) initialDraft.value = draft;
+}
+function submitQuick(value: LegendEditValue) {
+  if (!editing.value) void submit(value);
+}
+function closeSettings(saved: boolean) {
+  close();
+  initialDraft.value = undefined;
+  if (saved) emit('close');
+}
 </script>
 
 <template>
@@ -74,7 +44,7 @@ const labels = computed(() => ({
       }}<button type="button" @click="emit('close')">{{ ui.locale.t('editor.cancel') }}</button>
     </p>
     <template v-else>
-      <div v-if="conflict && !saving" class="gis-ui-editor-conflict" role="alert">
+      <div v-if="conflict && !saving && !editing" class="gis-ui-editor-conflict" role="alert">
         {{ ui.locale.t('editor.conflict')
         }}<button type="button" @click="reload">{{ ui.locale.t('editor.reload') }}</button>
       </div>
@@ -82,17 +52,29 @@ const labels = computed(() => ({
         :key="editorKey"
         :legend="base.legend"
         :layer-style="base.style"
+        :symbol-style="base.style ? undefined : layer.style"
         :title="layer.title || layer.id"
-        :fields="layer.getFields()"
+        quick
+        :default-legend="!!base.legend && base.legend.id === layer.defaultLegendId"
+        :style-settings="layer.supportsStyleEditing?.()"
         :get-field-values="(field) => layer.getFieldValues(field)"
-        :symbol="layerSymbol(layer.getMetadata().geometryType)"
+        :symbol="layerSymbol(layer.getMetadata().geometryType, layer.type)"
         :labels="labels"
         :saving="saving"
-        :blocked="conflict"
+        :blocked="conflict || !!editing"
+        :suspended="!!editing"
         :error="error"
-        @submit="submit"
-        @cancel="emit('close')"
+        @submit="submitQuick"
+        @open-settings="openSettings"
+        @cancel="!editing && emit('close')"
       />
     </template>
+    <LayerStyleEditorDialog
+      v-if="editing"
+      :layer="layer"
+      :initial-draft="initialDraft"
+      :initial-version="base.version"
+      @close="closeSettings"
+    />
   </div>
 </template>

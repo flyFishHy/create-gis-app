@@ -674,6 +674,11 @@ interface SearchPanelProps {
 编辑会话绑定具体图层实例及打开时的版本，外部提交后需重新加载草稿。图层移除或
 被同 ID 实例替换后，旧会话失效。重置基准沿用已挂载面板首次看到的图例和样式。
 
+快捷编辑仅作用于当前生效图例。「样式设置」复用图层管理的弹框，默认打开基础样式。
+完整编辑器使用图层声明的分类类型和样式几何元数据。扇区显示扇形预览、填充和描边，并提供频点分类编辑。
+打开弹框只传递草稿，并暂停快捷提交。取消恢复原快捷草稿，保存通过版本校验一次提交基础样式和图例配置，再回到正常态。
+字段切换、分类类型、自动生成、色板、分级算法和专题方案管理由弹框的「渲染与图例」负责。
+
 工作区导出使用配置中仍存活的图层实例、父子关系和图层自身显隐设置。运行时新增
 和替换的图层留在当前会话。浏览器自动保存等待最后一次可恢复变更后 250 毫秒，
 在工作区卸载或 Runtime 销毁时写入待保存配置。
@@ -681,7 +686,7 @@ interface SearchPanelProps {
 职责：
 
 -   展示图层对应的图例。
--   支持分类、连续、分段、无数据项。
+-   支持分类、连续、分段、无数据项。图例统一使用标准符号，基础样式预览展示实际渲染参数。
 -   支持折叠和按图层分组。
 -   支持图例项开关（仅当图例定义声明支持交互）。
 
@@ -753,7 +758,8 @@ Toolbar 不应把地图交互实现写在按钮组件里。
 
 `FeaturePicker.vue` 由 `GISUIRoot` 的地图槽统一挂载。Runtime 汇总一次点击的
 本地和图层查询结果后，只有多命中才在点击位置打开候选列表。列表显示要素名称和
-图层标题，靠近视口边缘时调整位置。用户选择一项后关闭列表，通过现有选中状态
+图层标题，靠近视口边缘时调整位置。列表使用 ScrollArea，溢出时在指针悬停于弹窗、
+滚动条获得键盘焦点或拖动滚动条时显示滚动条。用户选择一项后关闭列表，通过现有选中状态
 打开右侧 Properties。单命中直接进入 Properties。Escape 取消选择器并保留已有
 选中项。旧 `ui.panels` 中的 `popup` 配置被忽略。
 
@@ -1758,6 +1764,8 @@ ScrollArea 公开导出并接入 PanelShell 正文、搜索结果和 Select 菜�
 滑块宽 3px，支持悬停的设备在鼠标移入对应面板时显示，拖拽或滑块获得键盘焦点时保持可见。
 
 图层管理提供基础样式入口，按 Runtime 的样式编辑能力显示，根层和子层共享弹窗。
+「定位到图层」通过 MapService 请求 350ms 视图动画。系统开启「减少动态效果」时立即定位。
+OpenLayers 对数据范围同时平移和缩放，对单点只平移。连续点击时以最后一次定位为准。
 弹窗展示本地草稿预览并通过实例版本校验提交。支持专题编辑的图层可在同一弹窗中
 编辑枚举分类、区间分级或单一符号，两页签的草稿一次提交。
 「渲染与图例」包含默认图例和专题方案。默认图例可创建、改名或删除，符号跟随基础样式，
@@ -1807,17 +1815,24 @@ Escape 成功取消工具后，工作区释放工具栏按钮上的焦点。
 
 图例面板默认直接展示每层图例卡片：标题、编辑/重置，
 条目为颜色符号与名称或实际区间。线使用横条、面使用方形、点使用圆点。
-编辑态保持卡片位置，标题始终是不可编辑的图层标题；枚举/区间为字段行右侧文字，
-不提供类型切换。字段行不显示“指标”题目，查看态为普通文本，编辑态原位换为字段选择器。
-枚举每组为颜色、多选匹配值、显示名称、删除；区间显式展示 [min,max) 并可编辑是否
-包含上限。预览指标使用次级文字色，条目小于标题，字段分类的末行用“未匹配值”表示回退色。
-统一样式只展示常规色块，编辑字段选择器使用“不按字段分类”。
+编辑态保持卡片位置，主标题优先显示专题方案名称，副标题显示图层和指标。专题方案名称在完整样式设置中编辑。
+默认图例共用同一规则行。移除后可撤销，保存时只删除默认图例。
+专题规则清空后，底部依次显示新增规则、撤销和样式设置。保存后回到默认图例，或者收起无图例的卡片。整个面板为空时使用通用空状态，引导用户前往图层管理的样式设置。无数据项在样式设置中配置。
+正常态和快捷编辑统一使用专题方案名称，默认图例使用图层名称。面板整体为空时用一条提示引导用户前往样式设置。
+字段与枚举或区间类型在两种状态下均以普通文本展示。
+枚举行展示颜色、匹配值选择和规则操作。区间行展现颜色、上下限、开闭括号和规则操作。
+标签图标旁的弹层可编辑显示名称或恢复默认名称，改动进入当前草稿。默认名称由匹配值或区间生成。
+预览指标使用次级文字色。已配置的无数据项排在规则列表末尾，规则之间留白，分割线放在底部操作区上方。
+未匹配值直接使用基础样式。
+统一样式只展示常规色块。
 Grid 分配规则列，窄卡片内部换行。独立 GisMultiSelect 保留标量类型，支持搜索、连续
 多选、清空、键盘，其他分组占用的值禁选；当前数据缺少的已选值保留并提示。
 弹层在同主题根节点下定位，避免被面板滚动区裁剪，靠近底部向上展开，卸载清理监听。
-编辑动作保留保存和关闭，保存按钮仅改变图标颜色。卡片底部“更多”打开图层级样式弹窗，
-按面、线、点显示填充不透明度、描边、线型、端点或半径设置。应用更新当前草稿，
-保存一次提交顶层 style 和 legend。关闭取消草稿，查看态重置恢复卡片初次加载定义。
+编辑动作保留保存和关闭，查看态重置恢复卡片初次加载定义。
+卡片底部的「样式设置」在基础样式页打开完整弹框，保存同时提交样式和图例草稿，取消回到快捷编辑。
+图例卡片的“样式设置”与图层面板共用图层样式对话框。对话框通过 getFieldObservations
+读取完整观测，由 @gis-kit/thematic 生成类别、等间隔或分位数规则。生成只更新草稿，沿用等价规则 ID；观测能力不可用时回退到唯一值入口。
+详情见 [Runtime 图例编辑集成设计](./thematic-runtime-integration-design.md)。
 
 
 Docked workbench revision: Header spans the full width. Layers and Legend share one continuous left aside with a divider and independent scrolling; Properties occupies the right aside. Search/time and icon+text tools share a single center action row, with status below the center map. Docked regions use continuous surfaces with square corners. Overlay uses separate floating surfaces. The left rail stays presented without collapse/restore controls. Properties is initially visible, can be closed without clearing selection, and reopens on a new selection through PanelService. There is no separate sidebar collapse state. Toolbar overflow is measured with ResizeObserver and localized labels; trailing actions move into a keyboard-operable More menu using the same tool definitions. At 800px and below, panels stack below the map in a scrollable workspace without covering it.

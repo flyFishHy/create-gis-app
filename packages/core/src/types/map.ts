@@ -23,7 +23,7 @@ export interface MapAdapter {
   onPointerMove?(
     listener: (coordinate: readonly [number, number] | undefined) => void
   ): Unsubscribe;
-  locate?(location: MapLocation): void;
+  locate?(location: MapLocation, options?: MapLocateOptions): void;
   addPopupOverlay?(element: HTMLElement, anchor: MapOverlayAnchor): Unsubscribe;
   readonly name: string;
   create(config: MapConfig): void | Promise<void>;
@@ -42,7 +42,7 @@ export interface MapAdapter {
 
 export interface MapService {
   onPointerMove(listener: (coordinate: readonly [number, number] | undefined) => void): Unsubscribe;
-  locate(location: MapLocation): void;
+  locate(location: MapLocation, options?: MapLocateOptions): void;
   addPopupOverlay(element: HTMLElement, anchor: MapOverlayAnchor): Unsubscribe | undefined;
   readonly isReady: boolean;
   getView(): MapViewService;
@@ -63,4 +63,9 @@ export interface MapLocation {
   readonly projection?: string;
   readonly coordinate?: readonly [number, number];
   readonly extent?: readonly [number, number, number, number];
+}
+
+export interface MapLocateOptions {
+  /** Animation duration in milliseconds. Omit or use zero for immediate positioning. */
+  readonly duration?: number;
 }

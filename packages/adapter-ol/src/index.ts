@@ -2,6 +2,7 @@ export { createOLAdapter, createOLLayerHandle, useOLMap } from './ol-adapter.js'
 export type {
   OLLayerHandleOptions,
   PreparedLayerUpdate,
+  AppliedOLStyle,
 } from './layers/common/create-layer-handle.js';
 export type {
   GeoJSONLayerConfig,

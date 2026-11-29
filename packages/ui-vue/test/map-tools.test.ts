@@ -94,10 +94,21 @@ describe('Dashboard status and query placement', () => {
         await pick([point, route]);
         await nextTick();
         const choices = dialog()!.querySelectorAll<HTMLButtonElement>(
-          '.gis-ui-feature-picker-choice'
+          '.gis-ui-scroll-viewport .gis-ui-feature-picker-choice'
         );
         expect(choices).toHaveLength(2);
         expect(choices[1]?.textContent).toContain('Routes');
+        const viewport = dialog()!.querySelector<HTMLElement>('.gis-ui-scroll-viewport')!;
+        expect(dialog()!.querySelector('[role="scrollbar"]')).toBeNull();
+        Object.defineProperties(viewport, {
+          clientHeight: { value: 160 },
+          scrollHeight: { value: 480 },
+        });
+        viewport.dispatchEvent(new Event('scroll'));
+        await nextTick();
+        const scrollbar = dialog()!.querySelector('[role="scrollbar"]');
+        expect(scrollbar?.getAttribute('aria-controls')).toBe(viewport.id);
+        expect(scrollbar?.getAttribute('aria-valuemax')).toBe('320');
         expect(app.interactions.getSelection()?.id).toBe('station');
         choices[1]!.click();
         await nextTick();

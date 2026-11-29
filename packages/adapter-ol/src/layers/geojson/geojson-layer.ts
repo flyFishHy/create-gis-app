@@ -60,6 +60,7 @@ export async function createGeoJSONLayer(
         attributes: {
           getFields: properties.getFields,
           getFieldValues: properties.getFieldValues,
+          getFieldObservations: properties.getFieldObservations,
         },
         temporal: {
           getTimeDimensions: properties.getTimeDimensions,

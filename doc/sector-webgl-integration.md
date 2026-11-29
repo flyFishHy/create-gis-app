@@ -19,7 +19,7 @@
 
 ## Runtime 接入示例
 
-仓库的 [basic-vue 示例](../examples/basic-vue/README.md) 在 [appConfig.json](../examples/basic-vue/src/appConfig.json) 的 `layers` 中声明 **小区扇区**，启动时加载丹佛采样站周边 120 个模拟站点的 1,464 条工参。分类图例的数字 `id` 对应频点，示例插件用同一份颜色配置绘制扇区。图层树使用可选的 `source.extent` 定位数据，经纬度范围按西、南、东、北填写。已保存的工作区仍使用其自身配置。
+仓库的 [basic-vue 示例](../examples/basic-vue/README.md) 在 [appConfig.json](../examples/basic-vue/src/appConfig.json) 的 `layers` 中声明 **小区扇区**，启动时加载丹佛采样站周边 120 个模拟站点的 1,464 条工参。分类图例使用 `field: 'frequency'` 和规则 `values` 中的数字频点。图层树使用可选的 `source.extent` 定位数据，经纬度范围按西、南、东、北填写。加载已保存或导入的示例工作区时，会将旧式数字 ID 图例迁移成频点规则。
 
 先安装 OpenLayers adapter 和业务插件，再把应用配置传给 `app.init()`。下面给出最小图层工厂示例，实际实现见 [sector-layer.ts](../examples/basic-vue/src/sector-layer.ts)。
 
@@ -99,7 +99,7 @@ app.use(sectorPlugin);
 - 工厂等待首批数据准备完成后返回 handle。默认图层的加载错误会走应用初始化失败流程。运行时临时增加图层仍可使用 `app.layers.add()`。移除用 `await app.layers.remove(id)`，由 Runtime 负责从地图移除并调用 handle 的清理回调。
 - `identify` 使用 Runtime 提供的 CSS 像素，并保留扇区图层返回的前后顺序和重复频点记录。选择回调把 `recordId` 送回扇区图层绘制高亮。复用 Runtime 的单击链路即可，页面无需另绑一套单击拾取。
 - 示例的 `LayerConfig.options` 只传原生 handle 支持的 `opacity`。首版将字段映射、几何、图例和数据 URL 校验保持在业务插件。若需要从配置驱动更多扇区选项，可在自定义配置和 `normalize` 中明确字段及错误路径。配置只保存可序列化数据。
-- 需要动态图例、过滤或换数据时，业务插件可按图层 ID 持有活动实例，对外提供窄接口，转调 `setStyle`、`setGeometry`、`setFilter`、`setData`，销毁时更新该映射。Runtime 的 `prepareUpdate` 要求同步提交和回滚。异步扇区更新适合先走业务入口，再按需单独设计 Runtime 编辑能力、图例结构适配和版本同步。
+- 实际示例通过 `createOLLayerHandle` 的 `applyStyleAsync` 绑定 Runtime 的基础样式和频点分类，等待 `setStyle` 完成后发布新状态。图例快捷编辑与图层管理的「样式设置」共用该链路。业务插件仍可按需接入 `setGeometry`、`setFilter` 和 `setData`。
 - 换数据或重新排圈成功后，首版可清理该业务层当前的 Runtime 选择和临时候选。同频点记录、过滤记录和超限记录都可能仍能通过 `getRecord(id)` 查询。后续要精确保留选择时，需要额外暴露可绘制记录的查询能力，再接入 `canSelectFeature`。
 
 ## 普通 OpenLayers 验证

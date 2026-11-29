@@ -19,6 +19,7 @@ it('edits supported root and hidden child layers, preserving excluded fields and
               { name: 'score', type: 'number' },
             ],
             getFieldValues: (field) => (field === 'kind' ? ['a', 'b'] : [1, 10, 20]),
+            getFieldObservations: (field) => (field === 'kind' ? ['b', 'a', 'b', null] : [1, 20]),
             getMetadata: () => ({ styleGeometry: config.id === 'root' ? 'point' : 'line' }),
             commitUpdate(patch) {
               if (patch.style?.strokeWidth === 13) {
@@ -171,7 +172,7 @@ it('edits supported root and hidden child layers, preserving excluded fields and
     expect(commits).toHaveBeenCalledOnce();
     expect(commits.mock.calls[0]?.[0]).toMatchObject({
       style: { strokeWidth: 9, fillColor: '#a78bfa', fillOpacity: 0.45 },
-      legend: { type: 'category', field: 'kind', items: [{ values: ['a'] }, { values: ['b'] }] },
+      legend: { type: 'category', field: 'kind', items: [{ values: ['b'] }, { values: ['a'] }] },
     });
     click('Style settings Root');
     await nextTick();
@@ -205,7 +206,9 @@ it('edits supported root and hidden child layers, preserving excluded fields and
     expect(
       [...list.querySelectorAll('tbody tr > *')].slice(1, 4).map((cell) => cell.textContent)
     ).toEqual(['Root', 'kind', 'Category']);
-    expect(list.querySelectorAll('.gis-ui-layer-legend-band span')).toHaveLength(2);
+    expect(
+      list.querySelectorAll('.gis-ui-layer-legend-symbols .gis-ui-legend-swatch circle')
+    ).toHaveLength(2);
     expect(open()!.querySelector('.gis-ui-legend-editor')).toBeNull();
     expect(open()!.querySelector('nav [aria-current="page"]')?.textContent).toBe(
       'Thematic schemes'
@@ -260,6 +263,7 @@ it('edits supported root and hidden child layers, preserving excluded fields and
       'score',
     ]);
     expect(app.layers.get('root')?.legend?.field).toBe('kind');
+    expect(app.layers.get('root')?.legends[2]?.ranges).toHaveLength(5);
 
     click('Style settings Root');
     await nextTick();

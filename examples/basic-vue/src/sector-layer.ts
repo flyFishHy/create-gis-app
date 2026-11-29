@@ -1,6 +1,12 @@
 import { createOLLayerHandle, useOLMap } from '@gis-kit/adapter-ol';
 import type { GISPlugin, LayerConfig, MapLocation } from '@gis-kit/gis-core';
 import { SectorWebGLLayer } from '@gis-kit/ol-extensions';
+import {
+  frequencyField,
+  migrateSectorLegend,
+  toSectorBaseStyle,
+  toSectorLegend,
+} from './sector-style.js';
 
 function readSource(config: LayerConfig): { url: string; location?: MapLocation } {
   const source = config.source;
@@ -47,7 +53,10 @@ export const sectorPlugin: GISPlugin = {
       {
         normalize(config) {
           readSource(config);
-          return config;
+          toSectorBaseStyle(config.style);
+          const legend = config.legend && migrateSectorLegend(config.legend);
+          toSectorLegend(legend);
+          return legend ? { ...config, legend } : config;
         },
         async create(context, config) {
           const { url, location } = readSource(config);
@@ -55,19 +64,11 @@ export const sectorPlugin: GISPlugin = {
           if (map.getView().getProjection().getCode() !== 'EPSG:3857') {
             throw new Error('扇区图层需要 EPSG:3857 地图视图');
           }
-          const items =
-            config.legend?.type === 'category'
-              ? (config.legend.items ?? []).flatMap(({ id, color }) => {
-                  const value = Number(id);
-                  return color && Number.isFinite(value) && value > 0 ? [{ value, color }] : [];
-                })
-              : [];
+          let palette = toSectorLegend(config.legend);
           const layer = new SectorWebGLLayer({
-            fields: { id: 'cellId', azimuth: 'azimuth', frequency: 'frequency' },
+            fields: { id: 'cellId', azimuth: 'azimuth', frequency: frequencyField },
             geometry: { radius: 100, ringGap: 30, maxRings: 3, angles: [60] },
-            style: {
-              legend: items.length ? { type: 'category', field: 'frequency', items } : null,
-            },
+            style: { ...toSectorBaseStyle(config.style), legend: palette },
           });
           let stopSelection: (() => void) | undefined;
           const dispose = () => {
@@ -82,6 +83,8 @@ export const sectorPlugin: GISPlugin = {
           try {
             unregisterPending = resources.add(dispose);
             await layer.setData(url);
+            const frequencies = layer.getFrequencyValues();
+            let baseStyle = layer.getBaseStyle();
             stopSelection = app.interactions.onSelect((selected) => {
               const businessLayer = !selected?.source || selected.source === 'layer';
               const id = businessLayer && selected?.layerId === config.id ? selected.id : undefined;
@@ -89,10 +92,57 @@ export const sectorPlugin: GISPlugin = {
             });
             const handle = createOLLayerHandle(context, layer, config, {
               dispose,
-              capabilities: location
-                ? { location: { getDataLocation: () => location } }
-                : undefined,
+              async applyStyleAsync({ style, legend }, signal) {
+                const nextPalette = legend === undefined ? palette : toSectorLegend(legend);
+                const paletteChanged = JSON.stringify(nextPalette) !== JSON.stringify(palette);
+                if (style === undefined && !paletteChanged) return;
+                await layer.setStyle(
+                  {
+                    ...(style === undefined ? {} : toSectorBaseStyle(style)),
+                    ...(paletteChanged ? { legend: nextPalette } : {}),
+                  },
+                  signal
+                );
+                return {
+                  commit() {
+                    palette = nextPalette;
+                    baseStyle = layer.getBaseStyle();
+                  },
+                  async rollback() {
+                    await layer.setStyle(
+                      {
+                        ...(style === undefined ? {} : baseStyle),
+                        ...(paletteChanged ? { legend: palette } : {}),
+                      },
+                      signal
+                    );
+                  },
+                };
+              },
+              capabilities: {
+                ...(location && { location: { getDataLocation: () => location } }),
+                styling: {
+                  getStyle: () => baseStyle,
+                  editable: true,
+                  thematic: ['category'],
+                },
+                attributes: {
+                  getFields: () => [{ name: frequencyField, type: 'number' }],
+                  getFieldValues: (field) => (field === frequencyField ? frequencies : []),
+                },
+                legend: {
+                  resolveLegend(legend) {
+                    if (!legend.useLayerStyle || legend.items?.length !== 1 || legend.field) {
+                      return legend;
+                    }
+                    const color = baseStyle?.fillColor;
+                    return { ...legend, items: [{ ...legend.items[0]!, color }] };
+                  },
+                },
+              },
             });
+            const getMetadata = handle.getMetadata;
+            handle.getMetadata = () => ({ ...getMetadata?.(), styleGeometry: 'sector' });
             handle.identify = ({ pixel, signal }) => {
               if (signal.aborted) return [];
               return layer.pick(map, [pixel[0], pixel[1]]).hits.map((hit) => ({

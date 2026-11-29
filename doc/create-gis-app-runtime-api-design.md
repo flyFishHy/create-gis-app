@@ -751,6 +751,7 @@ Promise 表示"实例已创建并加入运行时"，数据是否全部加载完�
 释放 Handle，回滚错误通过 `cleanupErrors` 返回，原始错误保留在 `cause`。
 
 Handle 可实现同步 `commitUpdate`，一次写入 patch 中的引擎属性，失败时恢复旧值。
+需要等待 Worker 或 GPU 更新的 handle 可实现 `commitUpdateAsync(patch, signal)`，同样负责完整 patch 和失败恢复。Core 等待提交完成再发布状态和版本，移除图层时取消进行中的提交。
 图层实例持有单层状态与更新队列。分组显隐和 zIndex 先生成纯计算计划，再执行引擎写入，
 失败时按逆序补偿。旧异步 update 执行期间，同一引擎层的同步写入返回 busy。
 句柄使用独立的方法契约组合能力组。每组需声明实际支持的方法，Core 在适配边界按原始句柄
@@ -1194,6 +1195,8 @@ SearchService 由 App 构造，app.search === app.context.search，支持 init �
 
 MapLocation 的 projection 省略时明确表示当前地图投影；外部 Provider 推荐显式标注。
 MapService.locate 复用已有视图能力或调用 Adapter 跨投影定位，Core 无引擎投影依赖。
+第二个参数 `{ duration }` 可向 Adapter 请求定位动画，单位为毫秒。省略或传入 0
+时立即定位。没有 locate 钩子的 Adapter 继续使用现有视图能力立即定位。
 
 LayerConfig.legend 是可序列化图层业务元数据，LayerInstance.legend 和图层快照提供当前
 只读图例。LayerUpdate.legend 完整替换，null 删除；解析输入克隆并冻结，使用现有更新队列
@@ -1766,7 +1769,8 @@ Vue UI 的 TimeFilterPicker 根据选定的 IANA 时区计算左闭右开的 Uni
 ### 默认 GIS 能力收敛
 
 属性内容标题直接从只读图层快照解析；搜索结果不透明度、图层排序动画及 ScrollArea
-均由 Vue UI 管理。ScrollArea 复用浏览器 overflow，通过组件内部观察器同步透明轨道上的细滑块，
+均由 Vue UI 管理。要素候选弹窗也使用 ScrollArea，列表溢出时在悬停、键盘聚焦滚动条或拖动时显示滚动条。
+ScrollArea 复用浏览器 overflow，通过组件内部观察器同步透明轨道上的细滑块，
 图层与图例面板的悬停显隐也由 Vue UI 处理。卸载释放观察器及拖拽资源，不向 Core 增加
 DOM、滚动或动画状态。
 
@@ -1818,6 +1822,10 @@ LayerInstance.getFields 通过 Adapter 可选能力读取当前字段描述，�
 LayerInstance.getFieldValues(field) 通过可选 handle 能力按需读取当前源的唯一标量值，
 返回冻结副本；不随地图视野、图层显隐或渲染过滤减少，不写入 AppState。数据更新后
 下次读取使用新数据。OL 在规则变化时建立多值查找表，绘制时按严格类型匹配。
+LayerInstance.getFieldObservations(field) 通过可选 attributes 能力读取已加载源的完整字段观测，
+每个 Feature 一项并保留重复值。缺字段和显式空值分别用 undefined 和 null 表达，
+非标量和非有限值用冻结的无效标记表示。观测快照独立于渲染过滤，生成后不进入 AppState。
+详情见 [Runtime 图例编辑集成设计](./thematic-runtime-integration-design.md)。
 上述契约取代历史 options.style 与“分类渲染未实现”的描述。
 
 Docked workbench, sidebar collapse and toolbar overflow remain presentation responsibilities in ui-vue; no Runtime or adapter API changes.

@@ -48,7 +48,8 @@ export class LayerInstanceImpl implements LayerInstance {
   private disposal?: Promise<void>;
   private updates: Promise<void> = Promise.resolve();
   private pendingUpdates = 0;
-  private legacyUpdateInProgress = false;
+  private asyncUpdateInProgress = false;
+  private updateController?: AbortController;
   private currentLegends: readonly LayerLegendEntry[];
   private currentActiveLegendId: string | null;
   private currentDefaultLegendId: string | null;
@@ -156,13 +157,18 @@ export class LayerInstanceImpl implements LayerInstance {
     return (
       this.status === 'ready' &&
       layerCapability(this.handle, 'styling')?.editable === true &&
-      (typeof this.handle?.commitUpdate === 'function' || typeof this.handle?.update === 'function')
+      (typeof this.handle?.commitUpdate === 'function' ||
+        typeof this.handle?.commitUpdateAsync === 'function' ||
+        typeof this.handle?.update === 'function')
     );
   }
   supportsThematicEditing(): boolean {
-    return (
-      this.supportsStyleEditing() && layerCapability(this.handle, 'styling')?.thematic === true
-    );
+    return this.getThematicLegendTypes().length > 0;
+  }
+  getThematicLegendTypes(): readonly ('category' | 'interval')[] {
+    if (!this.supportsStyleEditing()) return [];
+    const thematic = layerCapability(this.handle, 'styling')?.thematic;
+    return thematic === true ? ['category', 'interval'] : (thematic ?? []);
   }
   getFields() {
     return layerCapability(this.handle, 'attributes')?.getFields?.() ?? [];
@@ -182,6 +188,11 @@ export class LayerInstanceImpl implements LayerInstance {
       ),
     ]);
   }
+  getFieldObservations(field: string) {
+    if (this.currentStatus !== 'ready') return undefined;
+    return layerCapability(this.handle, 'attributes')?.getFieldObservations?.(field);
+  }
+
   get version(): number {
     return this.currentVersion;
   }
@@ -399,6 +410,7 @@ export class LayerInstanceImpl implements LayerInstance {
     if (
       (patch.options !== undefined || patch.style !== undefined) &&
       !this.handle?.commitUpdate &&
+      !this.handle?.commitUpdateAsync &&
       !this.handle?.update
     ) {
       throw new GISRuntimeError({
@@ -446,21 +458,29 @@ export class LayerInstanceImpl implements LayerInstance {
     };
     const handle = this.handle;
     const commitUpdate = handle?.commitUpdate;
+    const commitUpdateAsync = handle?.commitUpdateAsync;
     if (Object.keys(enginePatch).length) {
       if (commitUpdate) {
         commitUpdate.call(handle, enginePatch);
-      } else if (handle?.update) {
-        this.legacyUpdateInProgress = true;
+      } else if (commitUpdateAsync || handle?.update) {
+        this.asyncUpdateInProgress = true;
         try {
-          await handle.update(enginePatch);
+          if (commitUpdateAsync) {
+            const controller = new AbortController();
+            this.updateController = controller;
+            await commitUpdateAsync.call(handle, enginePatch, controller.signal);
+          } else {
+            await handle?.update?.(enginePatch);
+          }
         } finally {
-          this.legacyUpdateInProgress = false;
+          this.updateController = undefined;
+          this.asyncUpdateInProgress = false;
         }
       }
     }
     this.assertActive();
     this.options.transact(() => {
-      if (!commitUpdate) {
+      if (!commitUpdate && !commitUpdateAsync) {
         this.commitCommonUpdate(patch);
       }
       if (patch.visible !== undefined) {
@@ -557,6 +577,7 @@ export class LayerInstanceImpl implements LayerInstance {
       return Promise.reject(error);
     }
     this.currentStatus = 'disposed';
+    this.updateController?.abort(new DOMException('Layer was disposed.', 'AbortError'));
     // Prevent queued commits immediately, but release the handle only after active work settles.
     this.disposal = this.updates.then(() => this.options.onDispose());
     this.options.changed();
@@ -578,7 +599,7 @@ export class LayerInstanceImpl implements LayerInstance {
   }
 
   assertIdle(): void {
-    if (this.legacyUpdateInProgress) {
+    if (this.asyncUpdateInProgress) {
       throw new GISRuntimeError({
         code: 'APP_INVALID_STATE',
         message: `Layer "${this.id}" is processing an asynchronous adapter update.`,

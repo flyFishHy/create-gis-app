@@ -21,6 +21,9 @@ export interface LayerField {
   readonly type: 'string' | 'number' | 'boolean';
 }
 
+/** One loaded feature's attribute value, projected away from the map engine. */
+export type FieldObservation = LegendValue | null | undefined | { readonly kind: 'invalid' };
+
 export interface LayerConfig {
   readonly style?: LayerStyle;
   readonly legend?: LayerLegend;
@@ -68,6 +71,7 @@ export interface LayerInstance {
   readonly style: LayerStyle | undefined;
   supportsStyleEditing?(): boolean;
   supportsThematicEditing?(): boolean;
+  getThematicLegendTypes?(): readonly ('category' | 'interval')[];
   /** Stored legend definition before adapter presentation is resolved. */
   readonly legendConfig?: LayerLegend;
   readonly legends: readonly LayerLegendEntry[];
@@ -75,6 +79,8 @@ export interface LayerInstance {
   readonly defaultLegendId: string | null;
   getFields(): readonly LayerField[];
   getFieldValues(field: string): readonly LegendValue[];
+  /** Full loaded-source snapshot. Undefined when unavailable. */
+  getFieldObservations(field: string): readonly FieldObservation[] | undefined;
   readonly version: number;
   readonly legend: LegendDefinition | undefined;
   readonly id: string;

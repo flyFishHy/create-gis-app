@@ -7,6 +7,14 @@ import type {
 } from './data/snapshot.js';
 import type { Rgba, SectorFilter, SectorLayerOptions, SectorStyle } from './types.js';
 
+export const defaultSectorPaint = {
+  fillColor: '#2563eb',
+  fillOpacity: 0.8,
+  strokeColor: '#334155',
+  strokeOpacity: 1,
+  strokeWidth: 1,
+} as const;
+
 function color(value: string, opacity = 1): Rgba {
   const rgba = fromString(value);
   if (!rgba.every(Number.isFinite)) throw new TypeError(`Invalid sector color: ${value}`);
@@ -16,11 +24,14 @@ function color(value: string, opacity = 1): Rgba {
 function unitInterval(value: number): boolean {
   return value >= 0 && value <= 1;
 }
+export function resolveSectorFillColor(style?: SectorStyle): string {
+  return style?.fillColor ?? style?.legend?.defaultColor ?? defaultSectorPaint.fillColor;
+}
 
 export function normalizePaint(style: SectorStyle = {}): SectorPaint {
-  const width = style.strokeWidth ?? 1;
-  const opacity = style.strokeOpacity ?? 1;
-  const fillOpacity = style.fillOpacity ?? 0.8;
+  const width = style.strokeWidth ?? defaultSectorPaint.strokeWidth;
+  const opacity = style.strokeOpacity ?? defaultSectorPaint.strokeOpacity;
+  const fillOpacity = style.fillOpacity ?? defaultSectorPaint.fillOpacity;
   if (
     !Number.isFinite(Math.fround(width)) ||
     width < 0 ||
@@ -29,7 +40,11 @@ export function normalizePaint(style: SectorStyle = {}): SectorPaint {
   ) {
     throw new RangeError('Invalid sector stroke width or opacity.');
   }
-  return { width, color: color(style.strokeColor ?? '#334155', opacity), fillOpacity };
+  return {
+    width,
+    color: color(style.strokeColor ?? defaultSectorPaint.strokeColor, opacity),
+    fillOpacity,
+  };
 }
 
 export function normalizeConfig(options: SectorLayerOptions): PrepareConfig {
@@ -57,12 +72,12 @@ export function normalizeConfig(options: SectorLayerOptions): PrepareConfig {
     throw new RangeError('Invalid sector geometry or fill opacity.');
   }
 
-  const fill = color(style.fillColor ?? '#2563eb');
   const source = style.legend;
+  const fill = color(resolveSectorFillColor(style));
   let legend: PreparedLegend | null = null;
   if (source) {
     if (!source.field.trim()) throw new TypeError('Sector legend field must be non-empty.');
-    const fallback = source.defaultColor === undefined ? fill : color(source.defaultColor);
+    const noData = source.noData?.color === undefined ? undefined : color(source.noData.color);
     if (source.type === 'range') {
       const ranges = source.items
         .map(({ min, max, color: css }) => ({ min, max, color: color(css) }))
@@ -77,7 +92,7 @@ export function normalizeConfig(options: SectorLayerOptions): PrepareConfig {
           throw new RangeError('Sector legend ranges must be finite, increasing, and disjoint.');
         }
       });
-      legend = { type: 'range', field: source.field, ranges, fallback };
+      legend = { type: 'range', field: source.field, ranges, noData };
     } else {
       const colors = new Map<string | number, Rgba>();
       for (const item of source.items) {
@@ -89,7 +104,13 @@ export function normalizeConfig(options: SectorLayerOptions): PrepareConfig {
         }
         colors.set(item.value, color(item.color));
       }
-      legend = { type: 'category', field: source.field, colors, fallback };
+      legend = {
+        type: 'category',
+        field: source.field,
+        numericFrequency: source.field === fields.frequency,
+        colors,
+        noData,
+      };
     }
   }
   return { fields: { ...fields }, radius, ringGap, maxRings, angles: [...angles], fill, legend };

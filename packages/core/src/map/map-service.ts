@@ -4,6 +4,7 @@ import type {
   MapService,
   MapViewService,
   MapLocation,
+  MapLocateOptions,
   MapOverlayAnchor,
 } from '../types.js';
 import type { AppStatus, MapConfig, MapStateSnapshot, Unsubscribe } from '../types.js';
@@ -175,7 +176,7 @@ export class MapServiceImpl implements MapService {
     };
   }
 
-  locate(location: MapLocation): void {
+  locate(location: MapLocation, options?: MapLocateOptions): void {
     const adapter = this.requireReadyAdapter('locate on the map');
     if (
       location.coordinate &&
@@ -192,8 +193,15 @@ export class MapServiceImpl implements MapService {
     ) {
       throw new GISRuntimeError({ code: 'CONFIG_INVALID', message: 'Invalid location extent.' });
     }
+    const duration = options?.duration;
+    if (duration !== undefined && (!Number.isFinite(duration) || duration < 0)) {
+      throw new GISRuntimeError({
+        code: 'CONFIG_INVALID',
+        message: 'Location animation duration must be a finite, non-negative number.',
+      });
+    }
     if (adapter.locate) {
-      adapter.locate(location);
+      adapter.locate(location, options);
     } else {
       if (location.projection && location.projection !== this.snapshot().projection) {
         throw new GISRuntimeError({

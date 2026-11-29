@@ -31,12 +31,16 @@ export type SectorLegend =
       type: 'range';
       field: string;
       items: readonly { min: number; max: number; color: string }[];
+      noData?: { color?: string };
+      /** @deprecated Set SectorStyle.fillColor. Used only when base fill is omitted. */
       defaultColor?: string;
     }
   | {
       type: 'category';
       field: string;
       items: readonly { value: CellId; color: string }[];
+      noData?: { color?: string };
+      /** @deprecated Set SectorStyle.fillColor. Used only when base fill is omitted. */
       defaultColor?: string;
     };
 

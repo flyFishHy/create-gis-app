@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@gis-kit/gis-core": "workspace:*",
+    "@gis-kit/thematic": "workspace:*",
     "@js-temporal/polyfill": "0.5.1",
     "dayjs": "1.11.19",
     "element-plus": "2.11.8"

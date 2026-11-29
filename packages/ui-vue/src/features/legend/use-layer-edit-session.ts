@@ -4,7 +4,16 @@ import type { LegendEditValue } from '../../components/legend-editor-types.js';
 import { useAppState } from '../../use-app-state.js';
 import { useGISApp } from '../../use-gis-app.js';
 
-export function useLayerEditSession(layer: LayerInstance, complete: () => void) {
+export const legendBaselines = new WeakMap<
+  LayerInstance,
+  Pick<LayerUpdate, 'legends' | 'activeLegendId' | 'defaultLegendId' | 'style'>
+>();
+
+export function useLayerEditSession(
+  layer: LayerInstance,
+  complete: () => void,
+  initialVersion = layer.version
+) {
   const { layers } = useGISApp();
   const current = useAppState((state) => state.layers.find((entry) => entry.id === layer.id));
   const saving = ref(false);
@@ -16,28 +25,25 @@ export function useLayerEditSession(layer: LayerInstance, complete: () => void) 
   });
 
   function read() {
-    const { layerId: _layerId, type, ...legend } = layer.legend ?? { type: undefined };
     const style = layer.style;
     return {
-      legend: type ? { ...legend, type } : undefined,
+      legend: layer.legendConfig,
       style:
         style &&
         typeof style.fillColor === 'string' &&
         typeof style.strokeColor === 'string' &&
-        typeof style.strokeWidth === 'number' &&
-        typeof style.pointRadius === 'number'
+        typeof style.strokeWidth === 'number'
           ? {
               ...style,
               fillColor: style.fillColor,
               strokeColor: style.strokeColor,
               strokeWidth: style.strokeWidth,
-              pointRadius: style.pointRadius,
             }
           : undefined,
       version: layer.version,
     };
   }
-  const base = shallowRef(read());
+  const base = shallowRef({ ...read(), version: initialVersion });
   const isCurrent = () => layers.get(layer.id) === layer && layer.status === 'ready';
   const alive = computed(() => current.value?.status === 'ready' && isCurrent());
   const conflict = computed(() => alive.value && current.value?.version !== base.value.version);

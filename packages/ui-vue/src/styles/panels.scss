@@ -278,32 +278,7 @@
   font-size: var(--gis-ui-font-sm);
 }
 
-.gis-ui-legend-items i,
-.gis-ui-legend-no-data i,
-.gis-ui-legend-stop i {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  border: 1px solid var(--gis-ui-border);
-  border-radius: 4px;
-  box-shadow: 0 0 12px color-mix(in srgb, currentColor 18%, transparent);
-}
-
 .gis-ui-legend-items {
-  .symbol-line {
-    height: 3px;
-    border: 0;
-  }
-
-  .symbol-circle {
-    border-radius: 50%;
-  }
-
-  .symbol-square {
-    border-radius: 0;
-  }
-
   .is-disabled {
     opacity: 0.45;
   }

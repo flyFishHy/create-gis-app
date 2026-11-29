@@ -1,18 +1,32 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { LayerLegendEntry } from '@gis-kit/gis-core';
-const props = defineProps<{ legend: LayerLegendEntry; layerColor: string; label: string }>();
-const bandColors = computed(() => {
+import type { LayerLegendEntry, LayerStyle } from '@gis-kit/gis-core';
+import LegendSwatch from '../../components/LegendSwatch.vue';
+import { legendItemSymbol } from '../../components/legend-symbol.js';
+
+const props = defineProps<{
+  legend: LayerLegendEntry;
+  layerStyle: LayerStyle;
+  symbol: string;
+  label: string;
+}>();
+const symbols = computed(() => {
   const definition = props.legend;
   if (definition?.type === 'interval') {
-    return [...(definition.ranges ?? [])].sort((a, b) => a.min - b.min).map((row) => row.color);
+    return [...(definition.ranges ?? [])]
+      .sort((a, b) => a.min - b.min)
+      .map(({ id, color }) => ({ id, color, symbol: props.symbol }));
   }
   if (definition?.type === 'category') {
     const items = definition.items ?? [];
     if (!items.length || (!definition.field && definition.useLayerStyle && items.length === 1)) {
-      return [props.layerColor];
+      return [{ id: definition.id, color: undefined, symbol: props.symbol }];
     }
-    return items.map((item) => item.color ?? props.layerColor);
+    return items.map(({ id, color, symbol }) => ({
+      id,
+      color,
+      symbol: legendItemSymbol(props.symbol, symbol),
+    }));
   }
   return [];
 });
@@ -40,13 +54,25 @@ const continuousBand = computed(() => {
     class="gis-ui-layer-legend-band"
   />
   <div
-    v-else-if="continuousBand || bandColors.length"
+    v-else-if="continuousBand"
     class="gis-ui-layer-legend-band"
     role="img"
     :aria-label="label"
     :style="{ background: continuousBand }"
+  />
+  <div
+    v-else-if="symbols.length"
+    class="gis-ui-layer-legend-symbols"
+    role="img"
+    :aria-label="label"
   >
-    <span v-for="(color, index) in bandColors" :key="index" :style="{ backgroundColor: color }" />
+    <LegendSwatch
+      v-for="entry in symbols"
+      :key="entry.id"
+      :color="entry.color"
+      :symbol="entry.symbol"
+      :layer-style="layerStyle"
+    />
   </div>
   <span v-else>—</span>
 </template>
@@ -62,7 +88,11 @@ const continuousBand = computed(() => {
   border-radius: 99px;
   object-fit: contain;
 }
-.gis-ui-layer-legend-band span {
-  flex: 1;
+.gis-ui-layer-legend-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 16px;
+  max-width: 92px;
 }
 </style>

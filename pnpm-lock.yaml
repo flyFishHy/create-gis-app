@@ -262,6 +262,8 @@ importers:
 
   packages/core: {}
 
+  packages/geojson-style-kit: {}
+
   packages/ol-extensions:
     dependencies:
       flatbush:
@@ -296,6 +298,9 @@ importers:
       '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../core
+      '@gis-kit/thematic':
+        specifier: workspace:*
+        version: link:../geojson-style-kit
       '@js-temporal/polyfill':
         specifier: 0.5.1
         version: 0.5.1

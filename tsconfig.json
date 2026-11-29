@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "./packages/core" },
+    { "path": "./packages/geojson-style-kit" },
     { "path": "./packages/adapter-ol" },
     { "path": "./packages/ol-extensions" },
     { "path": "./packages/ol-vue" },

@@ -1,19 +1,39 @@
-import type { MapLocation, MapStateSnapshot, MapViewService, Unsubscribe } from '@gis-kit/gis-core';
+import type {
+  MapLocation,
+  MapLocateOptions,
+  MapStateSnapshot,
+  MapViewService,
+  Unsubscribe,
+} from '@gis-kit/gis-core';
 import type OlMap from 'ol/Map.js';
 import type View from 'ol/View.js';
 import { unByKey } from 'ol/Observable.js';
+import { inAndOut } from 'ol/easing.js';
 import { getPointResolution, transform, transformExtent } from 'ol/proj.js';
 
-export function locateOLView(view: View, location: MapLocation): void {
+export function locateOLView(
+  view: View,
+  location: MapLocation,
+  { duration = 0 }: MapLocateOptions = {}
+): void {
   const projection = view.getProjection();
   const from = location.projection ?? projection;
   if (location.extent) {
-    view.fit(transformExtent([...location.extent], from, projection), {
+    const extent = transformExtent([...location.extent], from, projection);
+    view.cancelAnimations();
+    view.fit(extent, {
       padding: [24, 24, 24, 24],
       maxZoom: Math.max(view.getZoom() ?? 0, 16),
+      ...(duration > 0 ? { duration, easing: inAndOut } : {}),
     });
   } else if (location.coordinate) {
-    view.setCenter(transform([...location.coordinate], from, projection));
+    const center = transform([...location.coordinate], from, projection);
+    view.cancelAnimations();
+    if (duration > 0) {
+      view.animate({ center, duration, easing: inAndOut });
+    } else {
+      view.setCenter(center);
+    }
   }
 }
 

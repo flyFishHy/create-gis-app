@@ -1,4 +1,5 @@
 import type {
+  FieldObservation,
   LayerField,
   LayerTimeDimension,
   LayerTimeFilter,
@@ -11,6 +12,8 @@ import type VectorSource from 'ol/source/Vector.js';
 import type Projection from 'ol/proj/Projection.js';
 import { transformExtent } from 'ol/proj.js';
 import { unByKey } from 'ol/Observable.js';
+
+const invalidObservation = Object.freeze({ kind: 'invalid' } as const);
 
 export function createVectorProperties(
   vectorSource: VectorSource,
@@ -93,6 +96,20 @@ export function createVectorProperties(
     cachedFieldValues = { field, values: snapshot };
     return snapshot;
   };
+  const getFieldObservations: NonNullable<MapLayerHandle['getFieldObservations']> = (field) => {
+    const observations = vectorSource.getFeatures().map((feature): FieldObservation => {
+      const value: unknown = feature.get(field);
+      if (
+        value == null ||
+        typeof value === 'string' ||
+        typeof value === 'boolean' ||
+        (typeof value === 'number' && Number.isFinite(value))
+      )
+        return value;
+      return invalidObservation;
+    });
+    return Object.freeze(observations);
+  };
   const setTimeFilter: NonNullable<MapLayerHandle['setTimeFilter']> = (filter) => {
     if (filter) {
       const dimension = timeDimensions().find((item) => item.field === filter.field);
@@ -165,6 +182,7 @@ export function createVectorProperties(
   return {
     getFields,
     getFieldValues,
+    getFieldObservations,
     getTimeDimensions: timeDimensions,
     getTimeFilter: () => timeFilter && { ...timeFilter },
     setTimeFilter,
