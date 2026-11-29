@@ -2,6 +2,7 @@ import { createApp, nextTick, type App as VueApp, type Component, type ShallowRe
 import type { GISApp, ResourceScope, UIAdapter } from '@joinmap/gis-core';
 import GISUIRoot from '../GISUIRoot.vue';
 import type { BuiltinLayoutName, GISUIContext } from '../types.js';
+import { mapViewportTargets } from '../workspace/map-viewport-targets.js';
 
 type VueUIRootProps = {
   runtime: GISApp;
@@ -34,6 +35,7 @@ export class VueUIAdapter implements UIAdapter {
   private vueApp?: VueApp;
   private disposed = false;
   private mounted = false;
+  private pendingDetach?: { viewport: HTMLElement | undefined };
   private host?: { render: (visible: boolean) => void; target: () => Element | undefined };
 
   constructor(readonly rootProps: VueUIRootProps) {}
@@ -70,28 +72,37 @@ export class VueUIAdapter implements UIAdapter {
   }
 
   async unmount(): Promise<void> {
-    if (!this.mounted) {
+    if (!this.mounted && !this.pendingDetach) {
       return;
     }
-    this.mounted = false;
-    const vueApp = this.vueApp;
-    this.vueApp = undefined;
+    const runtime = this.rootProps.runtime;
     const errors: unknown[] = [];
-    try {
-      if (vueApp) {
-        vueApp.unmount();
-      } else if (this.host) {
-        this.host.render(false);
-        await nextTick();
+    if (this.mounted) {
+      this.mounted = false;
+      this.pendingDetach = { viewport: mapViewportTargets.get(runtime) };
+      const vueApp = this.vueApp;
+      this.vueApp = undefined;
+      try {
+        if (vueApp) {
+          vueApp.unmount();
+        } else if (this.host) {
+          this.host.render(false);
+          await nextTick();
+        }
+      } catch (error) {
+        errors.push(error);
       }
-    } catch (error) {
-      errors.push(error);
     }
     try {
-      const map = this.rootProps.runtime.map;
-      if (map.isReady) {
-        map.setTarget(undefined);
+      // A viewport normally detaches itself. Fall back for custom layouts or a failed detach.
+      const current = mapViewportTargets.get(runtime);
+      if (runtime.map.isReady && current === this.pendingDetach?.viewport) {
+        runtime.map.setTarget(undefined);
+        if (current && mapViewportTargets.get(runtime) === current) {
+          mapViewportTargets.delete(runtime);
+        }
       }
+      this.pendingDetach = undefined;
     } catch (error) {
       errors.push(error);
     }

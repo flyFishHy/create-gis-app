@@ -2,6 +2,60 @@ import { expect, it, vi } from 'vitest';
 import { createGISApp } from '../src/index.js';
 import { createFakeLayerDefinition, createFakeMapPlugin, FakeMapAdapter } from './fake-map.js';
 
+it('rejects ordering a disposing layer before touching the engine', async () => {
+  const adapter = new FakeMapAdapter();
+  let release!: () => void;
+  let detached!: () => void;
+  const beforeRelease = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const disposing = new Promise<void>((resolve) => {
+    detached = resolve;
+  });
+  const app = createGISApp().use(
+    createFakeMapPlugin(adapter, {
+      test: createFakeLayerDefinition(({ id }) => ({
+        setVisible() {},
+        setZIndex() {},
+        async dispose() {
+          if (id === 'removing') {
+            detached();
+            await beforeRelease;
+          }
+        },
+      })),
+    })
+  );
+  await app.init({
+    layers: [
+      { id: 'removing', type: 'test' },
+      { id: 'remaining', type: 'test' },
+    ],
+  });
+  const removal = app.layers.remove('removing');
+  const setOrder = vi.spyOn(adapter, 'setLayerOrder');
+  try {
+    await disposing;
+    expect(() => app.layers.setOrder(['remaining', 'removing'])).toThrow(
+      expect.objectContaining({
+        code: 'APP_INVALID_STATE',
+        stage: 'layer-order',
+        detail: { layerId: 'removing', reason: 'busy' },
+      })
+    );
+    expect(setOrder).not.toHaveBeenCalled();
+    expect(adapter.handles).toHaveLength(1);
+    release();
+    await removal;
+    app.layers.setOrder(['remaining']);
+    expect(setOrder).toHaveBeenCalledOnce();
+  } finally {
+    release();
+    await removal;
+    await app.dispose();
+  }
+});
+
 it('keeps services available after UI mount and unmount', async () => {
   const app = createGISApp();
   app.use(createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() }));

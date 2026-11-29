@@ -10,6 +10,49 @@ import { usePanelHeader, type GISUIContext } from '@joinmap/ui-vue';
 const Content = defineComponent({ render: () => h('p', 'Panel content') });
 
 describe('Vue panel system', () => {
+  it('recreates the panel body when the same ID and component are registered again in one tick', async () => {
+    const unmount = vi.fn();
+    let mounts = 0;
+    const component = defineComponent({
+      setup() {
+        const instance = ++mounts;
+        onUnmounted(unmount);
+        return () => h('span', { class: 'test-panel-instance' }, String(instance));
+      },
+    });
+    const definition = { id: 'replaceable', component, defaultVisible: true, keepMounted: true };
+    let replace: (() => void) | undefined;
+    const app = createGISApp().use(
+      createVueUI({
+        extensions: [
+          {
+            name: 'replaceable',
+            install({ panels }) {
+              let unregister = panels.register(definition);
+              replace = () => {
+                unregister();
+                unregister = panels.register(definition);
+              };
+              return () => unregister();
+            },
+          },
+        ],
+      })
+    );
+    const target = document.createElement('div');
+    try {
+      await app.init({});
+      await app.mount(target);
+      expect(target.querySelector('.test-panel-instance')?.textContent).toBe('1');
+      replace?.();
+      await nextTick();
+      expect(unmount).toHaveBeenCalledOnce();
+      expect(target.querySelector('.test-panel-instance')?.textContent).toBe('2');
+    } finally {
+      await app.dispose();
+    }
+  });
+
   it('applies config overrides and supports registration cleanup and panel state changes', () => {
     const registry = new PanelRegistry([
       { id: 'summary', visible: true, position: 'right', order: 7 },

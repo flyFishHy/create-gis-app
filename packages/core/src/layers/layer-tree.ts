@@ -59,6 +59,11 @@ export class LayerTree {
     return true;
   }
 
+  isActiveId(id: string): boolean {
+    const node = this.nodes.get(id);
+    return node !== undefined && this.isActive(node);
+  }
+
   snapshot(): readonly LayerTreeItem[] {
     const nodes = [...this.nodes.values()];
     const rank = new Map(nodes.map((node, index) => [node, index]));

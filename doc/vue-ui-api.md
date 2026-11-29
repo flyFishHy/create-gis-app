@@ -255,6 +255,11 @@ and its derived accents. Overlay defaults to frosted glass. Docked defaults to
 solid surfaces and applies glass to its outer regions when selected. A non-empty
 `title.subtitle` displays beside `title.content` as a badge with a pulsing dot on
 wider viewports. The dot stays still when reduced motion is requested.
+
+The layer and legend style dialogs use a 16% tint on their modal backdrop. Set
+`--gis-ui-dialog-backdrop` on the workspace container or the dialog's `::backdrop`
+to customize it, for example `rgb(2 6 23 / 8%)` or `transparent`.
+
 The built-in `time` panel uses `TimeFilterPicker`. It accepts any calendar hour,
 day, ISO week, month or year, including on workspaces with no map layers.
 The expanded panel follows the dashboard's frosted, liquid, or solid surface.
@@ -354,8 +359,31 @@ styles and order. Closing a group hides its descendants while preserving their
 switches. Child toggles remain available under a closed group. Their pressed
 state shows the child's setting, and row dimming follows effective visibility.
 Reopening the group uses the current child settings. Settings contain an opacity
-slider only; style/legend editing belongs to LegendPanel. 0–100% maps to LayerService.update
-options.opacity 0–1 (100% is opaque).
+slider. Editable root and child layers also expose a palette button for base style
+settings beside their names, including when hidden. The dialog previews draft
+symbols and saves style through the original layer instance. On layers with
+thematic editing support, the dialog also edits category and interval rules.
+Rendering & Legends separates the default legend from field-based schemes.
+The default legend can be created, renamed, or deleted. Its symbol follows
+base styling and shows when there is no selected scheme. The scheme list shows
+names, fields, types and color strips.
+Selecting the default legend clears the selected scheme in the dialog draft.
+Edit opens a rule editor within the tab. Done Editing returns to the list with
+the changes in the dialog draft. The breadcrumb shows the list and the
+current edit or creation mode. Each row has a leading circular Active switch. Turning a switch
+on selects that legend, and turning the active switch off restores base styling
+after save.
+If the scheme list is empty, the tab shows the shared panel empty state with a
+New Thematic Scheme action. New schemes offer category and interval rendering.
+The first scheme is selected in the draft. Deleting it clears the selection.
+LegendPanel shows the effective legend. Both tabs save their drafts together.
+The tabs, rendering modes, line pattern and line cap use segmented switches.
+Fill and outline use the shared opacity slider. The controls map 0–100% to
+stored opacity from 0 to 1. Stroke
+width and point radius use numeric pixel inputs. The dialog follows the
+workspace panel material. Existing continuous and image legends keep their
+presentation settings. The
+opacity slider maps 0–100% to Runtime opacity 0–1 (100% is opaque).
 Rapid input coalesces pending slider values; committed values are read from layer
 metadata. A group slider applies a uniform value to leaf children. The unframed
 readout shows a percentage for a common value and a dash when children differ.
@@ -375,12 +403,18 @@ Only outermost rows have grip-vertical drag handles. Dropping above/below anothe
 root reorders whole subtrees, without reparenting children. Up/Down on a focused
 handle provides keyboard ordering. Group zIndex positions its leaf block while
 preserving relative child order; larger zIndex values appear higher in the list.
-An explicit move uses the existing Runtime setOrder and normalizes leaf zIndex.
+Keyboard and drag actions send a sibling move through Runtime. LayerManager
+converts the visible front-to-back drop position into Runtime's back-to-front
+position. Runtime keeps groups together and normalizes leaf zIndex.
 LayerManager displays Runtime's `layers.getTree()` in front-to-back order and
-uses `layers.getLeaves()` to apply group opacity. Workspace export saves each
+uses `layers.getOpacity()` and `layers.setOpacity()` for the opacity control.
+Group opacity is unavailable if any leaf lacks the synchronous opacity capability.
+Layer panels read optional adapter features through the public Runtime layer methods.
+Workspace export saves each
 configured layer's own visibility setting.
 Synchronous layer actions can report a busy layer while a custom adapter's
 legacy update is in progress.
+Ordering can also report a busy layer while Runtime is removing a branch.
 Keyed root rows use a TransitionGroup for 240ms position transitions after sorting;
 drag opacity and insertion highlights transition separately without changing row
 height. The system reduced-motion preference disables these movements.
@@ -390,19 +424,15 @@ layer title (initially appConfig.layers[].title, including nested layers). Renam
 updates it; external/tool selections fall back to layerId, and empty selection
 has no heading. This remains outside custom feature renderers.
 
-Each Legend group opens the connected LayerEditor within the legend panel.
-LayerManager has no legend/style editor entry. LayerEditor wraps the independent
-LegendEditor, submitting complete base style and legend together in one
-version-checked update. Cancelling changes no Runtime state. Titles and legend
-type are fixed in this editor. Category/interval colors drive map classification;
-fieldless single-category swatches edit the uniform base color. More opens a
-layer style dialog for vector symbols. Applying the dialog updates the draft.
-External updates require reload, deletion or ID replacement blocks submission,
-and failures preserve the draft. The separate properties panel still shows features.
-With local workspace storage enabled, committed edits are included in the saved
-workspace configuration. A click on a supported classification rule filters the
-layer to that rule. Clicking it again shows all classes. The rule combines with
-the time filter and applies to the map and local search.
+The style dialog submits changed top-level style and legend fields in one
+version-checked update. Restore Draft returns to the values loaded in the dialog.
+Cancel discards the draft. External updates require reloading, a removed or
+replaced layer blocks saving, and failures preserve the draft. With local
+workspace storage enabled, committed edits are included in the saved configuration.
+
+LegendPanel provides its original inline legend editing and rule filtering.
+Clicking a supported rule toggles filtering for the map and local search,
+in combination with the time filter.
 
 ## Inline legend cards
 

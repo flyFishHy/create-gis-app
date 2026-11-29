@@ -79,4 +79,28 @@ describe('GIS app config JSON Schema', () => {
     expect(validate(config({ id: 'a', label: 'A', values: [1], value: 1 }))).toBe(false);
     expect(validate(config({ id: 'a', label: 'A' }))).toBe(false);
   });
+
+  it('validates stroke opacity in the schema and Runtime', async () => {
+    const schema = JSON.parse(await readFile(schemaPath, 'utf8'));
+    const validate = new Ajv2020({ allErrors: true }).compile(schema);
+    const config = (strokeOpacity: number) => ({
+      layers: [{ id: 'data', type: 'geojson', style: { strokeOpacity } }],
+    });
+    expect(validate(config(0))).toBe(true);
+    expect(parseGISAppConfig(config(0)).layers?.[0]?.style?.strokeOpacity).toBe(0);
+    expect(validate(config(1.25))).toBe(false);
+    expect(() => parseGISAppConfig(config(1.25))).toThrow(
+      'Stroke opacity must be between 0 and 1.'
+    );
+  });
+
+  it('accepts named legend entries and rejects mixed legacy and list configuration', async () => {
+    const schema = JSON.parse(await readFile(schemaPath, 'utf8'));
+    const validate = new Ajv2020({ allErrors: true }).compile(schema);
+    const legend = { id: 'kind', type: 'category' };
+    const layer = { id: 'layer', type: 'geojson', legends: [legend], activeLegendId: 'kind' };
+    expect(validate({ layers: [layer] })).toBe(true);
+    expect(validate({ layers: [{ ...layer, legends: [{ type: 'category' }] }] })).toBe(false);
+    expect(validate({ layers: [{ ...layer, legend }] })).toBe(false);
+  });
 });

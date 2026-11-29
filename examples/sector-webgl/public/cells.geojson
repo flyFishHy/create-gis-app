@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-n1", "azimuth": 0, "frequency": 3500 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-n2", "azimuth": 360, "frequency": 3500 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-n3", "azimuth": 0, "frequency": 2600 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-n4", "azimuth": 0, "frequency": 1800 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-n5", "azimuth": 0, "frequency": 900 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-se1", "azimuth": 120, "frequency": 3500 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-se2", "azimuth": 120, "frequency": 2600 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-sw1", "azimuth": 240, "frequency": 3500 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.95, 34.26] },
+      "properties": { "cellId": "central-sw2", "azimuth": 240, "frequency": 2600 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.945, 34.263] },
+      "properties": { "cellId": "west-e1", "azimuth": 90, "frequency": 3500 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.945, 34.263] },
+      "properties": { "cellId": "west-e2", "azimuth": 90, "frequency": 2600 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.945, 34.263] },
+      "properties": { "cellId": "west-sw", "azimuth": 230, "frequency": 1800 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.955, 34.258] },
+      "properties": { "cellId": "east-n", "azimuth": 0, "frequency": 3500 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [108.955, 34.258] },
+      "properties": { "cellId": "east-w", "azimuth": 270, "frequency": 2600 }
+    }
+  ]
+}

@@ -56,13 +56,21 @@ export class AppStateImpl {
     ) as unknown as AppStateSnapshot['interactions'];
     this.refresh();
   }
-  batch<T>(operation: () => T): T {
+  batch<T>(operation: () => T, onRefreshError?: (cause: unknown) => void): T {
     this.depth++;
     try {
       return operation();
     } finally {
       this.depth--;
-      this.refresh();
+      if (onRefreshError) {
+        try {
+          this.refresh();
+        } catch (cause) {
+          onRefreshError(cause);
+        }
+      } else {
+        this.refresh();
+      }
     }
   }
   snapshot(): DeepReadonly<AppStateSnapshot> {

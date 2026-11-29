@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OpacitySlider from '../../components/OpacitySlider.vue';
 import PanelEmpty from '../../components/PanelEmpty.vue';
 import { computed, onBeforeUnmount, shallowRef, useId, watch } from 'vue';
 import type { LayerInstance } from '@joinmap/gis-core';
@@ -11,6 +12,9 @@ import { usePanelHeader } from '../../use-panel-header.js';
 import LayerChildren from './LayerChildren.vue';
 import { useAppState } from '../../use-app-state.js';
 import { useLayerOpacity } from './use-layer-opacity.js';
+import LayerStyleEntry from './LayerStyleEntry.vue';
+import LayerStyleEditorDialog from './LayerStyleEditorDialog.vue';
+import { useLayerStyleDialog } from './style-editor-ownership.js';
 
 const app = useGISApp();
 const ui = useGISUI();
@@ -24,6 +28,11 @@ const keyword = shallowRef('');
 const expanded = shallowRef(new Set<string>());
 const error = shallowRef<string>();
 const detailsId = useId();
+const {
+  editing: editingStyle,
+  open: editStyle,
+  close: closeStyleEditor,
+} = useLayerStyleDialog(app);
 let pointerDrag: { layer: LayerInstance; id: number; x: number; y: number } | undefined;
 watch(snapshot, () => {
   const next = new Set([...expanded.value].filter((id) => app.layers.has(id)));
@@ -285,6 +294,7 @@ function pointerUp(event: PointerEvent) {
           <span class="gis-ui-layer-name" :title="row.layer.title ?? row.layer.id">{{
             row.layer.title ?? row.layer.id
           }}</span>
+          <LayerStyleEntry :layer="row.layer" @edit="editStyle" />
           <button
             type="button"
             class="gis-ui-layer-grip"
@@ -330,39 +340,30 @@ function pointerUp(event: PointerEvent) {
           :id="detailsId + '-' + row.layer.id"
           class="gis-ui-layer-settings"
         >
-          <div
-            class="gis-ui-layer-opacity"
+          <OpacitySlider
+            :input-id="detailsId + '-opacity-' + row.layer.id"
+            :model-value="opacity(row.layer)"
+            :disabled="!supportsOpacity(row.layer)"
+            :label="ui.locale.t('layer.opacity') + ' ' + (row.layer.title ?? row.layer.id)"
+            :mixed-label="ui.locale.t('layer.mixed')"
             :title="
               supportsOpacity(row.layer) ? undefined : ui.locale.t('layer.opacityUnavailable')
             "
-          >
-            <SvgIcon name="opacity" :size="16" :title="ui.locale.t('layer.opacity')" />
-            <input
-              :id="detailsId + '-opacity-' + row.layer.id"
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              :style="{ '--gis-ui-opacity-progress': (opacity(row.layer) ?? 100) + '%' }"
-              :value="opacity(row.layer) ?? 100"
-              :disabled="!supportsOpacity(row.layer)"
-              :aria-label="ui.locale.t('layer.opacity') + ' ' + (row.layer.title ?? row.layer.id)"
-              :aria-valuetext="
-                opacity(row.layer) === null
-                  ? ui.locale.t('layer.mixed')
-                  : (opacity(row.layer) ?? 100) + '%'
-              "
-              @input="changeOpacity(row.layer, $event)"
-            />
-            <output>{{ opacity(row.layer) != null ? opacity(row.layer) + '%' : '—' }}</output>
-          </div>
+            @update:model-value="changeOpacity(row.layer, $event)"
+          />
           <LayerChildren
             v-if="row.children.length"
             :nodes="row.children"
             @toggle="toggleVisibility"
+            @edit-style="editStyle"
           />
         </div>
       </li>
     </TransitionGroup>
+    <LayerStyleEditorDialog
+      v-if="editingStyle"
+      :layer="editingStyle.layer"
+      @close="closeStyleEditor"
+    />
   </div>
 </template>

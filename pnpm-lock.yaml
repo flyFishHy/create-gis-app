@@ -229,6 +229,9 @@ importers:
       '@joinmap/gis-core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@joinmap/ol-extensions':
+        specifier: workspace:*
+        version: link:../../packages/ol-extensions
       '@joinmap/ui-vue':
         specifier: workspace:*
         version: link:../../packages/ui-vue
@@ -238,6 +241,15 @@ importers:
       vue:
         specifier: ^3.5.45
         version: 3.5.45(typescript@5.9.3)
+
+  examples/sector-webgl:
+    dependencies:
+      '@joinmap/ol-extensions':
+        specifier: workspace:*
+        version: link:../../packages/ol-extensions
+      ol:
+        specifier: 10.11.0
+        version: 10.11.0
 
   packages/adapter-ol:
     dependencies:
@@ -249,6 +261,16 @@ importers:
         version: 10.11.0
 
   packages/core: {}
+
+  packages/ol-extensions:
+    dependencies:
+      flatbush:
+        specifier: 4.5.0
+        version: 4.5.0
+    devDependencies:
+      ol:
+        specifier: 10.11.0
+        version: 10.11.0
 
   packages/ol-vue:
     dependencies:
@@ -1091,6 +1113,12 @@ packages:
   flat-cache@4.0.1:
     resolution: {integrity: sha512-f7ccFPK3SXFHpx15UIGyRJ/FJQctuKZ0zVuN3frBo4HnK3cay9VEW0R6yPYFHC0AgqhukPzKjq22t5DmAyqGyw==}
     engines: {node: '>=16'}
+
+  flatbush@4.5.0:
+    resolution: {integrity: sha512-K7JSilGr4lySRLdJqKY45fu0m/dIs6YAAu/ESqdMsnW3pI0m3gpa6oRc6NDXW161Ov9+rIQjsuyOt5ObdIfgwg==}
+
+  flatqueue@3.1.0:
+    resolution: {integrity: sha512-Ia4qIYrrsEqIRx3c3XhkT+QDLQuUV5ovsr6ah1rIgKT5wclhoGK3lAMS1bWRAWxlx7wtlTBpV7QXB5d9fOSRxA==}
 
   flatted@3.4.4:
     resolution: {integrity: sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==}
@@ -2590,6 +2618,12 @@ snapshots:
     dependencies:
       flatted: 3.4.4
       keyv: 4.5.4
+
+  flatbush@4.5.0:
+    dependencies:
+      flatqueue: 3.1.0
+
+  flatqueue@3.1.0: {}
 
   flatted@3.4.4: {}
 

@@ -20,7 +20,7 @@ export function filterLayerTree(nodes: readonly LayerNode[], keyword: string): L
   });
 }
 
-/** UI order is front-to-back; Runtime setOrder receives back-to-front IDs. */
+/** UI order is front-to-back. */
 export function layerTree(service: LayerService): LayerNode[] {
   const build = (items: readonly LayerTreeItem[]): LayerNode[] =>
     [...items].reverse().map((item) => ({
@@ -46,11 +46,14 @@ export function moveLayer(service: LayerService, layer: LayerInstance, direction
   const nodes = layerTree(service);
   const siblings = layerSiblings(nodes, layer);
   const index = siblings?.findIndex((node) => node.layer === layer) ?? -1;
-  if (!siblings || index < 0 || !siblings[index + direction]) {
+  const target = index < 0 ? undefined : siblings?.[index + direction];
+  if (!target) {
     return;
   }
-  [siblings[index], siblings[index + direction]] = [siblings[index + direction]!, siblings[index]!];
-  applyTreeOrder(service, nodes);
+  service.move(layer.id, {
+    targetId: target.layer.id,
+    position: direction < 0 ? 'after' : 'before',
+  });
 }
 
 export function reorderRootLayers(
@@ -59,25 +62,14 @@ export function reorderRootLayers(
   target: LayerInstance,
   after: boolean
 ): void {
-  const nodes = layerTree(service);
-  const from = nodes.findIndex((node) => node.layer === source);
-  if (from < 0 || source === target || !nodes.some((node) => node.layer === target)) {
+  if (
+    source === target ||
+    source.parentId !== null ||
+    target.parentId !== null ||
+    service.get(source.id) !== source ||
+    service.get(target.id) !== target
+  ) {
     return;
   }
-  const [node] = nodes.splice(from, 1);
-  const to = nodes.findIndex((candidate) => candidate.layer === target) + (after ? 1 : 0);
-  nodes.splice(to, 0, node!);
-  applyTreeOrder(service, nodes);
-}
-
-function applyTreeOrder(service: LayerService, nodes: LayerNode[]) {
-  const ids: string[] = [];
-  function append(list: LayerNode[]) {
-    for (const node of [...list].reverse()) {
-      append(node.children);
-      ids.push(node.layer.id);
-    }
-  }
-  append(nodes);
-  service.setOrder(ids);
+  service.move(source.id, { targetId: target.id, position: after ? 'before' : 'after' });
 }

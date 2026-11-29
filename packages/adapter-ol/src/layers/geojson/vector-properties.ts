@@ -27,6 +27,7 @@ export function createVectorProperties(
   let cachedSummary:
     | {
         geometryType?: string;
+        styleGeometry?: 'point' | 'line' | 'area';
         hasDataLocation: boolean;
         dimensions: {
           field: string;
@@ -104,9 +105,32 @@ export function createVectorProperties(
     }
     setTimePredicate(timeFilter ? matchesTimeFilter : undefined);
   };
+  function styleGeometry() {
+    let family: 'point' | 'line' | 'area' | undefined;
+    for (const feature of vectorSource.getFeatures()) {
+      const type = feature.getGeometry()?.getType();
+      if (!type) {
+        continue;
+      }
+      const next =
+        type === 'Point' || type === 'MultiPoint'
+          ? 'point'
+          : type === 'LineString' || type === 'MultiLineString'
+            ? 'line'
+            : type === 'Polygon' || type === 'MultiPolygon'
+              ? 'area'
+              : undefined;
+      if (!next || (family && family !== next)) {
+        return undefined;
+      }
+      family = next;
+    }
+    return family;
+  }
   const getMetadata = () => {
     cachedSummary ??= {
       geometryType: vectorSource.getFeatures()[0]?.getGeometry()?.getType(),
+      styleGeometry: styleGeometry(),
       hasDataLocation: !!vectorSource.getExtent()?.every(Number.isFinite),
       dimensions: timeDimensions().map(({ field, values }) => ({
         field,
@@ -117,6 +141,7 @@ export function createVectorProperties(
     };
     return {
       geometryType: cachedSummary.geometryType,
+      styleGeometry: cachedSummary.styleGeometry,
       hasDataLocation: cachedSummary.hasDataLocation,
       time: {
         dimensions: cachedSummary.dimensions.map((item) => ({ ...item })),

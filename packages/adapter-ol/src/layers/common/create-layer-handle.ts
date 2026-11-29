@@ -3,6 +3,7 @@ import type {
   JsonValue,
   LayerCapabilities,
   LayerConfig,
+  LayerOpacityCapability,
   MapLayerHandle,
 } from '@joinmap/gis-core';
 import type BaseLayer from 'ol/layer/Base.js';
@@ -117,6 +118,15 @@ export function validateStaticLegend(patch: Pick<EngineLayerPatch, 'legend' | 's
   return undefined;
 }
 
+export function createLayerOpacityCapability(layer: BaseLayer): LayerOpacityCapability {
+  return {
+    getOpacity: () => layer.getOpacity(),
+    setOpacity(value): undefined {
+      layer.setOpacity(value);
+    },
+  };
+}
+
 export function createLayerHandle(
   layer: BaseLayer,
   config: LayerConfig,
@@ -143,6 +153,10 @@ export function createLayerHandle(
   return {
     capabilities: {
       legend: { resolveLegend: (legend) => resolveSingleSymbolLegend(legend, defaultVectorStyle) },
+      ...(!options.validateOptions &&
+        !options.prepareUpdate && {
+          opacity: createLayerOpacityCapability(layer),
+        }),
       ...options.capabilities,
     },
     setVisible: (visible) => layer.setVisible(visible),

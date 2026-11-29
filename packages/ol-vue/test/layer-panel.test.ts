@@ -78,15 +78,34 @@ it('expands layer settings and updates actual OL opacity, including a mixed grou
       .querySelector('button[aria-label="切换图层显隐 Layer A"]')!
       .closest('.gis-ui-layer-child')!;
     expect(settings.contains(child)).toBe(true);
-    expect(child.querySelectorAll('button')).toHaveLength(1);
+    expect(child.querySelectorAll('button')).toHaveLength(2);
+    const styleEntry = child.querySelector<HTMLButtonElement>(
+      'button[aria-label="样式设置 Layer A"]'
+    )!;
+    expect(styleEntry).toBeTruthy();
     expect(
       child.querySelector('input, .gis-ui-layer-locate, .gis-ui-layer-grip, .gis-ui-layer-expand')
     ).toBeNull();
     expect(settings.querySelector('button[aria-label="切换图层显隐 Nested child"]')).not.toBeNull();
-    child.querySelector<HTMLButtonElement>('button')!.click();
+    child.querySelector<HTMLButtonElement>('.gis-ui-layer-visibility')!.click();
     await nextTick();
     expect(app.layers.get('a')!.visible).toBe(false);
     expect(app.layers.get('b')!.visible).toBe(true);
+    styleEntry.click();
+    await nextTick();
+    const editor = target.querySelector<HTMLDialogElement>('.gis-ui-layer-style-dialog')!;
+    expect(editor.textContent).toContain('暂无符号预览');
+    const width = editor.querySelector<HTMLInputElement>('input[name="strokeWidth"]')!;
+    width.value = '4';
+    width.dispatchEvent(new Event('input', { bubbles: true }));
+    await nextTick();
+    editor
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await flushPromises();
+    expect(app.layers.get('a')!.style?.strokeWidth).toBe(4);
+    expect(app.layers.get('a')!.legend).toBeUndefined();
+    expect(target.querySelector('.gis-ui-layer-style-dialog')).toBeNull();
     const locate = row.querySelector<HTMLButtonElement>('.gis-ui-layer-locate')!;
     expect(locate.disabled).toBe(true);
     expect(locate.querySelectorAll('svg circle')).toHaveLength(2);

@@ -9,23 +9,53 @@ import type { LegendDefinition, LegendValue } from './legend.js';
 import type { MapLocation } from './map.js';
 import type { FeatureReference, LayerIdentifyHit, LayerIdentifyQuery } from './interaction.js';
 
-export interface MapLayerHandle {
+interface FeatureMethods {
   identify?(
     query: LayerIdentifyQuery
   ): readonly LayerIdentifyHit[] | Promise<readonly LayerIdentifyHit[]>;
   canSelectFeature?(feature: FeatureReference): boolean;
+}
+
+interface StylingMethods {
   getStyle?(): LayerStyle | undefined;
+}
+
+interface AttributesMethods {
   getFields?(): readonly LayerField[];
   getFieldValues?(field: string): readonly LegendValue[];
+}
+
+interface LocationMethods {
   /** Current finite data coverage, preferably in the current map projection. */
   getDataLocation?(): MapLocation | undefined;
+}
+
+interface LegendReadMethods {
   resolveLegend?(legend: LegendDefinition): LegendDefinition;
+}
+
+interface TemporalMethods {
   getTimeDimensions?(): readonly LayerTimeDimension[];
   getTimeFilter?(): LayerTimeFilter | undefined;
   setTimeFilter?(filter: LayerTimeFilter | undefined): void;
+}
+
+interface LegendFilterMethods {
   supportsLegendFilter?(): boolean;
   getLegendFilter?(): string | undefined;
   setLegendFilter?(ruleId: string | undefined): void;
+}
+
+/** Engine handle. Inherited flat methods are supported for legacy adapters. */
+export interface MapLayerHandle
+  extends
+    FeatureMethods,
+    AttributesMethods,
+    TemporalMethods,
+    StylingMethods,
+    LocationMethods,
+    LegendReadMethods,
+    LegendFilterMethods {
   setVisible(visible: boolean): void;
   setZIndex(zIndex: number): void;
   /** Synchronously applies the entire patch, restoring previous engine state on failure. */
@@ -37,16 +67,32 @@ export interface MapLayerHandle {
   readonly capabilities?: Readonly<Partial<LayerCapabilities>>;
 }
 
-export type EngineLayerPatch = Omit<LayerUpdate, 'expectedVersion'>;
+export type EngineLayerPatch = Omit<
+  LayerUpdate,
+  'expectedVersion' | 'legends' | 'activeLegendId' | 'defaultLegendId'
+>;
+
+export interface LayerOpacityCapability {
+  getOpacity(): number;
+  /** Writes synchronously. Core may call this again to restore a previous value. */
+  setOpacity(value: number): undefined;
+}
+
+type AtLeastOne<Methods> = {
+  [Key in keyof Methods]-?: Required<Pick<Methods, Key>> & Omit<Methods, Key>;
+}[keyof Methods];
 
 export interface LayerCapabilities {
-  readonly feature: Pick<MapLayerHandle, 'identify' | 'canSelectFeature'>;
-  readonly attributes: Pick<MapLayerHandle, 'getFields' | 'getFieldValues'>;
-  readonly location: Required<Pick<MapLayerHandle, 'getDataLocation'>>;
-  readonly legend: Pick<
-    MapLayerHandle,
-    'resolveLegend' | 'supportsLegendFilter' | 'getLegendFilter' | 'setLegendFilter'
-  >;
-  readonly temporal: Pick<MapLayerHandle, 'getTimeDimensions' | 'getTimeFilter' | 'setTimeFilter'>;
-  readonly styling: Required<Pick<MapLayerHandle, 'getStyle'>>;
+  readonly opacity: LayerOpacityCapability;
+  readonly feature: AtLeastOne<FeatureMethods>;
+  readonly attributes: AtLeastOne<AttributesMethods>;
+  readonly location: Required<LocationMethods>;
+  readonly legend: AtLeastOne<LegendReadMethods & LegendFilterMethods>;
+  readonly temporal: AtLeastOne<TemporalMethods>;
+  readonly styling: Required<StylingMethods> & {
+    /** The handle accepts complete base styles through its update hook. */
+    readonly editable?: true;
+    /** Accepts category and interval rendering rules through the legend update. */
+    readonly thematic?: true;
+  };
 }

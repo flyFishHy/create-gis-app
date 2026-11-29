@@ -5,6 +5,7 @@ import type {
   GISAppConfig,
   LayerConfig,
   LayerLegend,
+  LayerLegendEntry,
   LayerStyle,
   LegendDefinition,
   LegendItem,
@@ -60,6 +61,43 @@ function validateLayerConfig(item: unknown, path: string, ids?: Set<string>): vo
   }
   if (item.zIndex !== undefined && typeof item.zIndex !== 'number') {
     throw configError('Layer zIndex must be a number.', `${path}.zIndex`);
+  }
+  if (
+    item.legend !== undefined &&
+    (item.legends !== undefined ||
+      item.activeLegendId !== undefined ||
+      item.defaultLegendId !== undefined)
+  ) {
+    throw configError('Use either legend or legends with activeLegendId.', `${path}.legend`);
+  }
+  if (
+    item.legends !== undefined ||
+    item.activeLegendId !== undefined ||
+    item.defaultLegendId !== undefined
+  ) {
+    const legends = normalizeLayerLegends(
+      item.legends === undefined ? [] : item.legends,
+      item.id,
+      `${path}.legends`
+    );
+    const activeLegendId = validateActiveLegendId(
+      item.activeLegendId ?? null,
+      legends,
+      `${path}.activeLegendId`
+    );
+    const candidates = legends.filter(isDefaultLegend);
+    const implied =
+      item.defaultLegendId === undefined && activeLegendId !== null && candidates.length === 1
+        ? candidates[0]!.id
+        : null;
+    item.defaultLegendId = validateDefaultLegendId(
+      item.defaultLegendId === undefined ? implied : item.defaultLegendId,
+      legends,
+      implied === activeLegendId ? null : activeLegendId,
+      `${path}.defaultLegendId`
+    );
+    item.activeLegendId = implied === activeLegendId ? null : activeLegendId;
+    item.legends = legends;
   }
   if (item.legend !== undefined) {
     const original = item.legend as LayerLegend;
@@ -379,6 +417,77 @@ export function normalizeLayerLegend(
   );
 }
 
+export function normalizeLayerLegends(
+  value: unknown,
+  layerId: string,
+  path = 'legends'
+): readonly LayerLegendEntry[] {
+  if (!Array.isArray(value)) {
+    throw configError('Legends must be an array.', path);
+  }
+  const ids = new Set<string>();
+  return Object.freeze(
+    value.map((entry: unknown, index) => {
+      const entryPath = `${path}[${index}]`;
+      if (
+        !isPlainObject(entry) ||
+        typeof entry.id !== 'string' ||
+        !entry.id.trim() ||
+        ids.has(entry.id)
+      ) {
+        throw configError('Each legend requires a unique non-empty id.', `${entryPath}.id`);
+      }
+      ids.add(entry.id);
+      const { layerId: _layerId, ...legend } = normalizeLayerLegend(
+        entry as LayerLegend,
+        layerId,
+        entryPath
+      );
+      return Object.freeze(legend);
+    })
+  );
+}
+
+export function validateActiveLegendId(
+  value: unknown,
+  legends: readonly LayerLegendEntry[],
+  path = 'activeLegendId'
+): string | null {
+  if (value === null || (typeof value === 'string' && legends.some(({ id }) => id === value))) {
+    return value;
+  }
+  throw configError('Active legend id must reference a configured legend or be null.', path);
+}
+
+export function isDefaultLegend(legend: LayerLegend): boolean {
+  return (
+    legend.type === 'category' &&
+    legend.useLayerStyle === true &&
+    !legend.field &&
+    legend.items?.length === 1
+  );
+}
+
+export function validateDefaultLegendId(
+  value: unknown,
+  legends: readonly LayerLegendEntry[],
+  activeLegendId: string | null,
+  path = 'defaultLegendId'
+): string | null {
+  if (
+    value === null ||
+    (typeof value === 'string' &&
+      value !== activeLegendId &&
+      legends.some((legend) => legend.id === value && isDefaultLegend(legend)))
+  ) {
+    return value;
+  }
+  throw configError(
+    'Default legend must reference a separate, linked single-symbol legend or be null.',
+    path
+  );
+}
+
 export function normalizeLayerStyle(value: LayerStyle, path = 'style'): LayerStyle {
   validateJsonValue(value, path, new WeakSet());
   if (!isPlainObject(value)) {
@@ -393,9 +502,10 @@ export function normalizeLayerStyle(value: LayerStyle, path = 'style'): LayerSty
       if (typeof item !== 'number' || !Number.isFinite(item) || item <= 0) {
         throw configError('Style sizes must be positive.', `${path}.${key}`);
       }
-    } else if (key === 'fillOpacity') {
+    } else if (key === 'fillOpacity' || key === 'strokeOpacity') {
       if (typeof item !== 'number' || item < 0 || item > 1) {
-        throw configError('Fill opacity must be between 0 and 1.', `${path}.${key}`);
+        const label = key === 'fillOpacity' ? 'Fill' : 'Stroke';
+        throw configError(`${label} opacity must be between 0 and 1.`, `${path}.${key}`);
       }
     } else if (key === 'lineDash') {
       if (item !== 'solid' && item !== 'dashed' && item !== 'dotted') {

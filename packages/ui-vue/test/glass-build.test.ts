@@ -83,6 +83,11 @@ it('preserves floating backdrop filters without animating their overlay containe
   expect(pickerGlass?.[2]).toContain('--gis-ui-material-filter');
   const statusGlass = rules.find(([, selector]) => selector?.includes('.gis-ui-status-content'));
   expect(statusGlass?.[2]).toContain('--gis-ui-glass-blur');
+  const dialogBackdrop = styleRules.find(([, selector]) =>
+    /\.gis-ui-legend-style-dialog::?backdrop\b/.test(selector ?? '')
+  );
+  expect(dialogBackdrop?.[2]).toMatch(/background:\s*var\(--gis-ui-dialog-backdrop\s*,/);
+  expect(dialogBackdrop?.[2]).toMatch(/(?:\/\s*(?:16%|\.16)|,\s*0?\.16\)|#02061729)/);
   const animations = styleRules.filter((rule) =>
     /(?:^|;)\s*animation(?:-name)?\s*:/.test(rule[2]!)
   );

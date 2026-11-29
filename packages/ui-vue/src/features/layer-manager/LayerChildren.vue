@@ -3,9 +3,13 @@ import type { LayerInstance } from '@joinmap/gis-core';
 import type { LayerNode } from './layer-tree.js';
 import { useGISUI } from '../../use-gis-ui.js';
 import SvgIcon from '../../components/SvgIcon.vue';
+import LayerStyleEntry from './LayerStyleEntry.vue';
 
 defineProps<{ nodes: readonly LayerNode[] }>();
-const emit = defineEmits<{ toggle: [layer: LayerInstance] }>();
+const emit = defineEmits<{
+  toggle: [layer: LayerInstance];
+  editStyle: [layer: LayerInstance, opener: HTMLButtonElement];
+}>();
 const ui = useGISUI();
 </script>
 
@@ -30,11 +34,16 @@ const ui = useGISUI();
         <span class="gis-ui-layer-name" :title="node.layer.title || node.layer.id">{{
           node.layer.title || node.layer.id
         }}</span>
+        <LayerStyleEntry
+          :layer="node.layer"
+          @edit="(layer, opener) => emit('editStyle', layer, opener)"
+        />
       </div>
       <LayerChildren
         v-if="node.children.length"
         :nodes="node.children"
         @toggle="emit('toggle', $event)"
+        @edit-style="(layer, opener) => emit('editStyle', layer, opener)"
       />
     </li>
   </ul>

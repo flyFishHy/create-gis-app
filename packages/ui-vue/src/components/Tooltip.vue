@@ -7,6 +7,7 @@ const props = withDefaults(
     content: string;
     delay?: number;
     placement?: 'left' | 'right' | 'bottom';
+    appendTo?: HTMLElement;
   }>(),
   { delay: 180, placement: 'right' }
 );
@@ -119,7 +120,7 @@ onBeforeUnmount(() => {
   >
     <slot :described-by="open ? id : undefined" />
   </span>
-  <Teleport to="body">
+  <Teleport :to="appendTo ?? 'body'">
     <span
       v-if="open"
       :id="id"

@@ -10,7 +10,7 @@ import { bindVectorData } from './vector-data-sync.js';
 import { registerVectorSearch } from './vector-search.js';
 import type { LayerBinding } from '../common/layer-binding.js';
 import { loadOwnedDataSet } from '../common/layer-data.js';
-import { createLayerHandle } from '../common/create-layer-handle.js';
+import { createLayerHandle, createLayerOpacityCapability } from '../common/create-layer-handle.js';
 import { createVectorStyling } from './vector-styling.js';
 
 export async function createGeoJSONLayer(
@@ -53,7 +53,8 @@ export async function createGeoJSONLayer(
       dispose: () => resources.dispose(),
       prepareUpdate: vector.prepareUpdate,
       capabilities: {
-        styling: vector.styling,
+        opacity: createLayerOpacityCapability(vectorLayer),
+        styling: { ...vector.styling, thematic: true },
         legend: vector.legend,
         feature: vector.feature,
         attributes: {

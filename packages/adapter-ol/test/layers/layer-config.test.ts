@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createGISApp, defineLayerType } from '@joinmap/gis-core';
 import type { LayerConfig } from '@joinmap/gis-core';
 import Heatmap from 'ol/layer/Heatmap.js';
+import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
 import { createOLAdapter, createOLLayerHandle } from '../../src/index.js';
 import type { XYZLayerConfig } from '../../src/index.js';
@@ -26,6 +27,42 @@ const xyz = {
 
 // @ts-expect-error XYZ configuration requires a URL.
 const invalidXYZ: XYZLayerConfig = { id: 'missing-url', type: 'xyz', source: {} };
+
+it('uses the custom OL update strategy for single-layer opacity', async () => {
+  const applied = vi.fn();
+  const app = createGISApp()
+    .use(createOLAdapter({ tools: false }))
+    .use({
+      name: 'custom-opacity-hook',
+      install(runtime, _options, scope) {
+        runtime.registerLayerType(
+          'custom',
+          {
+            create(context, config) {
+              return createOLLayerHandle(context, new VectorLayer(), config, {
+                prepareUpdate: (patch) => ({
+                  apply: () => applied(patch.options?.opacity),
+                  rollback: () => undefined,
+                }),
+              });
+            },
+          },
+          scope
+        );
+      },
+    });
+  await app.init({
+    layers: [{ id: 'group', type: 'GROUP', children: [{ id: 'custom', type: 'custom' }] }],
+  });
+  try {
+    expect(app.layers.getOpacity('group')).toBeUndefined();
+    await app.layers.setOpacity('custom', 0.6);
+    expect(applied).toHaveBeenCalledExactlyOnceWith(0.6);
+    expect(app.layers.getOpacity('custom')).toBe(0.6);
+  } finally {
+    await app.dispose();
+  }
+});
 
 it.each([
   [invalidXYZ, 'source.url'],

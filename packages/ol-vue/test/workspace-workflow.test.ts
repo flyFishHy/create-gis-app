@@ -1,11 +1,23 @@
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { createGISApp, parseGISAppConfig } from '@joinmap/gis-core';
-import { createOLAdapter } from '../../adapter-ol/src/index.js';
+import { createOLAdapter, useOLMap } from '../../adapter-ol/src/index.js';
 import { createVueUI, loadWorkspaceConfig } from '../../ui-vue/src/index.js';
 
 const workspaceKey = 'test.workspace-workflow';
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
 const config = parseGISAppConfig({
   ui: { layout: 'overlay-dashboard' },
   layers: [
@@ -38,15 +50,60 @@ const config = parseGISAppConfig({
   ],
 });
 
+it('clears only the legend filter on activation and rolls back a failed OL commit', async () => {
+  const app = createGISApp().use(createOLAdapter({ tools: false }));
+  await app.init(config);
+  try {
+    const layer = app.layers.get('sites')!;
+    const olLayer = useOLMap(app)
+      .getLayers()
+      .getArray()
+      .find((entry) => entry.get('gisLayerId') === 'sites')!;
+    const [start, end] = layer.getTimeDimensions()[0]!.values as readonly [number, number];
+    const timeFilter = { field: 'observed_at', start, end };
+    layer.setTimeFilter(timeFilter);
+    layer.setLegendFilter('original');
+    const backup = { ...layer.legends[0]!, id: 'backup', title: 'Backup' };
+    const fallback = {
+      id: 'base',
+      type: 'category',
+      useLayerStyle: true,
+      items: [{ id: 'base-symbol', label: 'Base symbol' }],
+    } as const;
+    const before = layer.version;
+    const render = olLayer.getRevision();
+    await layer.update({ legends: [...layer.legends, backup, fallback], defaultLegendId: 'base' });
+    expect(olLayer.getRevision()).toBe(render);
+    expect(layer.getLegendFilter()).toBe('original');
+    vi.spyOn(olLayer, 'setZIndex').mockImplementationOnce(() => {
+      throw new Error('OL write failed');
+    });
+    await expect(layer.update({ activeLegendId: 'backup', zIndex: 5 })).rejects.toThrow(
+      'OL write failed'
+    );
+    expect(layer.version).toBe(before + 1);
+    expect(layer.legend?.id).toBe('sites');
+    expect(layer.getLegendFilter()).toBe('original');
+    expect(layer.getTimeFilter()).toEqual(timeFilter);
+    await layer.update({ activeLegendId: 'backup' });
+    expect(layer.legend?.id).toBe('backup');
+    expect(layer.getLegendFilter()).toBeUndefined();
+    expect(layer.getTimeFilter()).toEqual(timeFilter);
+    layer.setLegendFilter('original');
+    await layer.update({ activeLegendId: null });
+    expect(layer.legend?.id).toBe('base');
+    expect(layer.supportsLegendFilter()).toBe(false);
+    expect(layer.getLegendFilter()).toBeUndefined();
+    expect(layer.getTimeFilter()).toEqual(timeFilter);
+    await layer.update({ style: { fillColor: '#885522' } });
+    expect(layer.legend?.items?.[0]?.color).toBe('#885522');
+    expect(layer.legends).toHaveLength(3);
+  } finally {
+    await app.dispose();
+  }
+});
+
 it('preserves range, legend drafts and reset baseline while switching layouts and invalidates stale results', async () => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    }
-  );
   const app = createGISApp()
     .use(createOLAdapter())
     .use(createVueUI({ workspaceStorageKey: workspaceKey }));
@@ -124,7 +181,7 @@ it('preserves range, legend drafts and reset baseline while switching layouts an
         ui: { layout: 'docked-dashboard' },
         layers: [
           {
-            legend: { items: [{ label: 'Changed' }] },
+            legends: [{ items: [{ label: 'Changed' }] }],
             options: { opacity: 0.55 },
           },
         ],
@@ -155,6 +212,5 @@ it('preserves range, legend drafts and reset baseline while switching layouts an
     await app.dispose();
     target.remove();
     localStorage.removeItem(workspaceKey);
-    vi.unstubAllGlobals();
   }
 });

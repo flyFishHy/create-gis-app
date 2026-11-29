@@ -29,6 +29,8 @@ function select(value: string) {
       :class="{ 'is-active': option.value === modelValue }"
       :aria-pressed="option.value === modelValue"
       :aria-label="option.ariaLabel ?? option.label ?? option.value"
+      :disabled="option.disabled"
+      :title="option.disabled ? option.ariaLabel : undefined"
       @click="select(option.value)"
     >
       <SvgIcon v-if="option.icon" :name="option.icon" :size="15" />

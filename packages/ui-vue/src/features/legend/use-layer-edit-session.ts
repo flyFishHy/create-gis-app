@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
-import type { LayerInstance } from '@joinmap/gis-core';
+import type { LayerInstance, LayerUpdate } from '@joinmap/gis-core';
 import type { LegendEditValue } from '../../components/legend-editor-types.js';
 import { useAppState } from '../../use-app-state.js';
 import { useGISApp } from '../../use-gis-app.js';
@@ -48,7 +48,9 @@ export function useLayerEditSession(layer: LayerInstance, complete: () => void) 
     error.value = '';
   }
 
-  async function submit(value: LegendEditValue) {
+  async function save(
+    patch: Pick<LayerUpdate, 'style' | 'legend' | 'legends' | 'activeLegendId' | 'defaultLegendId'>
+  ) {
     if (saving.value || !isCurrent() || conflict.value) {
       return;
     }
@@ -57,8 +59,7 @@ export function useLayerEditSession(layer: LayerInstance, complete: () => void) 
     try {
       await layer.update({
         expectedVersion: base.value.version,
-        legend: value.legend,
-        ...(value.style ? { style: { ...value.style } } : {}),
+        ...patch,
       });
       if (!stopped && isCurrent()) {
         complete();
@@ -73,5 +74,8 @@ export function useLayerEditSession(layer: LayerInstance, complete: () => void) 
       }
     }
   }
-  return { alive, conflict, base, saving, error, editorKey, reload, submit };
+  function submit(value: LegendEditValue) {
+    return save({ legend: value.legend, ...(value.style ? { style: { ...value.style } } : {}) });
+  }
+  return { alive, conflict, base, saving, error, editorKey, reload, submit, save };
 }

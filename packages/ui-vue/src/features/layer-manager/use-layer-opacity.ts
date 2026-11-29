@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, shallowReactive, type Ref } from 'vue';
+import { onBeforeUnmount, shallowReactive, type Ref } from 'vue';
 import type {
   DeepReadonly,
   LayerInstance,
@@ -13,9 +13,6 @@ export function useLayerOpacity(
 ) {
   const drafts = shallowReactive(new Map<LayerInstance, number>());
   const jobs = new Map<LayerInstance, { next: number | undefined }>();
-  const committed = computed(
-    () => new Map(snapshot.value.map((layer) => [layer.id, layer.metadata.opacity]))
-  );
   onBeforeUnmount(() => {
     jobs.clear();
     drafts.clear();
@@ -26,19 +23,13 @@ export function useLayerOpacity(
     if (draft !== undefined) {
       return draft;
     }
-    const values = layers.getLeaves(layer.id).map((leaf) => committed.value.get(leaf.id));
-    const first = values[0];
-    if (
-      typeof first !== 'number' ||
-      values.some((value) => typeof value !== 'number' || !Number.isFinite(value))
-    ) {
-      return undefined;
-    }
-    return values.every((value) => value === first) ? Math.round(first * 100) : null;
+    void snapshot.value;
+    const value = layers.getOpacity(layer.id);
+    return typeof value === 'number' ? Math.round(value * 100) : value;
   }
 
-  function changeOpacity(layer: LayerInstance, event: Event) {
-    const value = Math.max(0, Math.min(100, Number((event.target as HTMLInputElement).value)));
+  function changeOpacity(layer: LayerInstance, percentage: number) {
+    const value = Math.max(0, Math.min(100, percentage));
     if (!Number.isFinite(value) || layers.get(layer.id) !== layer || opacity(layer) === undefined) {
       return;
     }
@@ -59,13 +50,7 @@ export function useLayerOpacity(
       while (job.next !== undefined && active()) {
         const value = job.next / 100;
         job.next = undefined;
-        const results = await Promise.allSettled(
-          layers.getLeaves(layer.id).map((target) => target.update({ options: { opacity: value } }))
-        );
-        const failure = results.find((result) => result.status === 'rejected');
-        if (failure) {
-          throw failure.reason;
-        }
+        await layers.setOpacity(layer.id, value);
       }
     } catch (cause) {
       if (active()) {

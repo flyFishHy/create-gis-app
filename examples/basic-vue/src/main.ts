@@ -2,6 +2,7 @@ import { createGISApp, parseGISAppConfig } from '@joinmap/gis-core';
 import { createOLAdapter } from '@joinmap/adapter-ol';
 import { createVueUI, loadWorkspaceConfig } from '@joinmap/ui-vue';
 import appConfig from './appConfig.json';
+import { sectorPlugin } from './sector-layer.js';
 import 'ol/ol.css';
 import '@joinmap/ui-vue/style.css';
 import './style.css';
@@ -12,6 +13,7 @@ const saved = loadWorkspaceConfig(workspaceStorageKey, defaults);
 function createApp() {
   return createGISApp({ id: 'basic-vue-example', name: 'GIS Runtime Example' })
     .use(createOLAdapter({ zoomControl: false }))
+    .use(sectorPlugin)
     .use(createVueUI({ workspaceStorageKey }));
 }
 let app = createApp();

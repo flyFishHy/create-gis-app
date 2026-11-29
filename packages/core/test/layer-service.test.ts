@@ -4,6 +4,87 @@ import type { LayerConfig, MapLayerHandle } from '../src/types.js';
 import { createFakeLayerDefinition, createFakeMapPlugin, FakeMapAdapter } from './fake-map.js';
 
 describe('LayerService', () => {
+  it('rolls back the whole branch if its first snapshot cannot be read', async () => {
+    const adapter = new FakeMapAdapter();
+    const failure = new Error('metadata read failed');
+    const getMetadata = vi
+      .fn(() => ({}))
+      .mockImplementationOnce(() => {
+        throw failure;
+      });
+    const dispose = vi.fn();
+    const app = createGISApp().use(
+      createFakeMapPlugin(adapter, {
+        test: createFakeLayerDefinition(() => ({
+          setVisible() {},
+          setZIndex() {},
+          dispose,
+          getMetadata,
+        })),
+      })
+    );
+    const config = {
+      id: 'group',
+      type: 'GROUP',
+      children: [{ id: 'leaf', type: 'test' }],
+    };
+    await app.init({});
+    const events = vi.fn();
+    app.layers.subscribe(events);
+    try {
+      await expect(app.layers.add(config)).rejects.toBe(failure);
+      expect(app.layers.getTree()).toEqual([]);
+      expect(app.context.state.snapshot().layers).toEqual([]);
+      expect(adapter.handles).toEqual([]);
+      expect(dispose).toHaveBeenCalledOnce();
+      expect(events).not.toHaveBeenCalled();
+      await app.layers.add(config);
+      expect(app.layers.getChildren('group').map(({ id }) => id)).toEqual(['leaf']);
+    } finally {
+      await app.dispose();
+    }
+  });
+
+  it('publishes a child with the parent visibility observed after attachment', async () => {
+    const adapter = new FakeMapAdapter();
+    const writes = vi.fn();
+    const app = createGISApp().use(
+      createFakeMapPlugin(adapter, {
+        test: createFakeLayerDefinition(({ id }) => ({
+          setVisible: id === 'new-child' ? writes : () => {},
+          setZIndex() {},
+          dispose() {},
+        })),
+      })
+    );
+    await app.init({
+      layers: [
+        {
+          id: 'group',
+          type: 'GROUP',
+          visible: false,
+          children: [{ id: 'existing', type: 'test' }],
+        },
+      ],
+    });
+    const attach = adapter.addLayer.bind(adapter);
+    vi.spyOn(adapter, 'addLayer').mockImplementationOnce((handle) => {
+      attach(handle);
+      app.layers.setVisibility('group', true);
+    });
+    try {
+      const child = await app.layers.addChild('group', { id: 'new-child', type: 'test' });
+      expect(child.ownVisible).toBe(true);
+      expect(child.visible).toBe(true);
+      expect(writes.mock.calls).toEqual([[false], [true]]);
+      expect(app.context.state.snapshot().layers.find(({ id }) => id === child.id)?.visible).toBe(
+        true
+      );
+    } finally {
+      await app.dispose();
+    }
+  });
+
   it('reserves later descendants before the first factory starts', async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {

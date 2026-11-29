@@ -1,5 +1,6 @@
 import { layerCapability } from './layer-capabilities.js';
-import { applyEngineEffects } from './layer-engine-effects.js';
+import { applyEngineEffects, type LayerEngineEffect } from './layer-engine-effects.js';
+import { planLayerMove } from './layer-order.js';
 import type { ServiceDependencies } from '../context/service-dependencies.js';
 import { GISRuntimeError } from '../errors.js';
 import type {
@@ -9,6 +10,7 @@ import type {
   LayerConfig,
   LayerIdentifyQuery,
   LayerInstance,
+  LayerMoveIntent,
   LayerService,
   LayerTypeDefinition,
   LayerUpdate,
@@ -27,6 +29,18 @@ export type LayerEvent = {
 };
 type LayerListener = (event: LayerEvent) => void;
 
+function isOpacity(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+function legacyOpacity(instance: LayerInstanceImpl): number | undefined {
+  const handle = instance.getInternalHandle();
+  if (handle?.commitUpdate || handle?.update) {
+    const value = handle.getMetadata?.().opacity;
+    return isOpacity(value) ? value : undefined;
+  }
+}
+
 export class LayerServiceImpl implements LayerService {
   private readonly tasks = new Set<Promise<LayerInstance>>();
   private readonly definitions = new Map<string, LayerTypeDefinition>();
@@ -36,6 +50,7 @@ export class LayerServiceImpl implements LayerService {
   private mutationEvents?: LayerEvent[];
   private readonly queuedMutationEvents: LayerEvent[] = [];
   private mutationDepth = 0;
+  private opacityWriteInProgress = false;
 
   constructor(
     private readonly map: MapService,
@@ -46,6 +61,7 @@ export class LayerServiceImpl implements LayerService {
       context: () => this.context,
       definition: (type) => this.definitions.get(type),
       assertCanMutate: (action) => this.assertCanMutate(action),
+      assertCanDispose: () => this.assertOpacityIdle(),
       layerNotFound: (id) => this.layerNotFound(id),
       changed: () => this.changed(),
       publish: (event) => this.publish(event),
@@ -58,6 +74,11 @@ export class LayerServiceImpl implements LayerService {
     return this.dependencies.context();
   }
   private changed(): void {
+    this.reconcileSelection();
+    this.dependencies.state.refresh();
+  }
+
+  private reconcileSelection(): void {
     const selected = this.context.interactions.getSelection();
     if (
       selected &&
@@ -66,26 +87,38 @@ export class LayerServiceImpl implements LayerService {
     ) {
       this.context.interactions.clearSelection();
     }
-    this.dependencies.state.refresh();
   }
 
-  private batchMutation(operation: () => void): void {
+  private batchMutation(
+    operation: () => void,
+    recoverProjection?: (cause: unknown) => boolean
+  ): void {
     if (this.mutationEvents) {
       operation();
       return;
     }
     const events: LayerEvent[] = [];
+    let queuedAt = 0;
     this.mutationDepth++;
     try {
-      this.dependencies.state.batch(() => {
-        this.mutationEvents = events;
-        try {
-          operation();
-        } finally {
-          this.mutationEvents = undefined;
-          this.queuedMutationEvents.push(...events);
-        }
-      });
+      this.dependencies.state.batch(
+        () => {
+          this.mutationEvents = events;
+          try {
+            operation();
+          } finally {
+            this.mutationEvents = undefined;
+            queuedAt = this.queuedMutationEvents.length;
+            this.queuedMutationEvents.push(...events);
+          }
+        },
+        recoverProjection &&
+          ((cause) => {
+            if (!recoverProjection(cause)) {
+              this.queuedMutationEvents.splice(queuedAt, events.length);
+            }
+          })
+      );
     } finally {
       if (--this.mutationDepth === 0) {
         this.flushMutationEvents();
@@ -221,6 +254,147 @@ export class LayerServiceImpl implements LayerService {
     return Object.freeze(this.tree.leaves(id));
   }
 
+  getOpacity(id: string): number | null | undefined {
+    if (!this.tree.isActiveId(id)) {
+      return undefined;
+    }
+    const group = this.tree.getGroup(id);
+    const values = this.tree.leaves(id).map((leaf) => {
+      if (!this.tree.isActiveId(leaf.id)) {
+        return undefined;
+      }
+      const capability = leaf.getInternalHandle()?.capabilities?.opacity;
+      if (capability) {
+        return capability.getOpacity();
+      }
+      return group ? undefined : legacyOpacity(leaf);
+    });
+    const first = values[0];
+    if (!isOpacity(first) || !values.every(isOpacity)) {
+      return undefined;
+    }
+    return values.every((value) => value === first) ? first : null;
+  }
+
+  async setOpacity(id: string, opacity: number): Promise<void> {
+    this.assertCanMutate('set layer opacity');
+    if (!isOpacity(opacity)) {
+      throw new GISRuntimeError({
+        code: 'CONFIG_INVALID',
+        message: 'Layer opacity must be a finite number between 0 and 1.',
+        stage: 'layer-opacity',
+        detail: { layerId: id, opacity },
+      });
+    }
+    const source = this.tree.get(id);
+    if (!source) {
+      throw this.layerNotFound(id);
+    }
+    const leaves = this.tree.leaves(id);
+    if (!leaves.length) {
+      throw this.unsupportedOpacity(id);
+    }
+    if (
+      !this.tree.getGroup(id) &&
+      this.tree.isActiveId(id) &&
+      !source.getInternalHandle()?.capabilities?.opacity &&
+      legacyOpacity(source) !== undefined
+    ) {
+      return source.update({ options: { opacity } });
+    }
+    this.commitOpacity(leaves, opacity);
+  }
+
+  private commitOpacity(leaves: LayerInstanceImpl[], opacity: number): void {
+    this.assertOpacityIdle(true);
+    const effects = leaves.map((leaf) => this.prepareOpacity(leaf, opacity));
+    this.batchMutation(
+      () => {
+        this.opacityWriteInProgress = true;
+        try {
+          applyEngineEffects(effects, 'layer-opacity');
+          for (const leaf of leaves) {
+            leaf.recordOpacityWrite();
+            this.mutationEvents?.push({ type: 'update', id: leaf.id });
+          }
+        } finally {
+          this.opacityWriteInProgress = false;
+        }
+        try {
+          this.reconcileSelection();
+        } catch (cause) {
+          this.reportOpacityProjection(
+            cause,
+            'Could not reconcile selection after updating opacity.'
+          );
+        }
+      },
+      (cause) => {
+        try {
+          this.dependencies.state.refresh();
+        } catch (retryError) {
+          this.reportOpacityProjection(
+            cause,
+            'Could not refresh layer state after updating opacity.',
+            [retryError]
+          );
+          return false;
+        }
+        this.reportOpacityProjection(
+          cause,
+          'Layer state refreshed after retrying an opacity projection.'
+        );
+        return true;
+      }
+    );
+  }
+
+  private reportOpacityProjection(
+    cause: unknown,
+    message: string,
+    cleanupErrors?: unknown[]
+  ): void {
+    this.context.events.emit('app:error', {
+      error: new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message,
+        stage: 'layer-opacity-projection',
+        cause,
+        cleanupErrors,
+      }),
+    });
+  }
+
+  private prepareOpacity(leaf: LayerInstanceImpl, opacity: number): LayerEngineEffect {
+    if (!this.tree.isActiveId(leaf.id)) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message: `Layer "${leaf.id}" is being disposed.`,
+        stage: 'layer-opacity',
+        detail: { layerId: leaf.id, reason: 'busy' },
+      });
+    }
+    leaf.assertOpacityReady();
+    const capability = leaf.getInternalHandle()?.capabilities?.opacity;
+    const previous = capability?.getOpacity();
+    if (!capability || !isOpacity(previous)) {
+      throw this.unsupportedOpacity(leaf.id);
+    }
+    return {
+      apply: () => capability.setOpacity(opacity),
+      rollback: () => capability.setOpacity(previous),
+    };
+  }
+
+  private unsupportedOpacity(id: string): GISRuntimeError {
+    return new GISRuntimeError({
+      code: 'CONFIG_INVALID',
+      message: `Layer "${id}" does not support this opacity operation.`,
+      stage: 'layer-opacity',
+      detail: { layerId: id, reason: 'unsupported' },
+    });
+  }
+
   canSelectFeature(feature: FeatureReference): boolean {
     if (feature.source && feature.source !== 'layer') {
       return true;
@@ -323,6 +497,47 @@ export class LayerServiceImpl implements LayerService {
         detail: { path: 'layers.order' },
       });
     }
+    this.applyOrder(ids);
+  }
+
+  move(id: string, intent: LayerMoveIntent): void {
+    this.assertCanMutate('move layers');
+    const source = this.tree.get(id);
+    const target = this.tree.get(intent.targetId);
+    if (!source || !target) {
+      throw this.layerNotFound(source ? intent.targetId : id);
+    }
+    if (
+      source.parentId !== target.parentId ||
+      (intent.position !== 'before' && intent.position !== 'after')
+    ) {
+      throw new GISRuntimeError({
+        code: 'CONFIG_INVALID',
+        message: 'A layer move requires siblings and a position of before or after.',
+        stage: 'layer-order',
+        detail: { layerId: id, targetId: intent.targetId, position: intent.position },
+      });
+    }
+    if (source === target) {
+      return;
+    }
+    const { ids, emptyGroupZIndices } = planLayerMove(this.tree.snapshot(), source, intent);
+    this.applyOrder(ids, emptyGroupZIndices);
+  }
+
+  private applyOrder(
+    ids: readonly string[],
+    emptyGroupZIndices?: ReadonlyMap<string, number>
+  ): void {
+    const removing = ids.find((id) => !this.tree.isActiveId(id));
+    if (removing !== undefined) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message: `Cannot order layers while layer "${removing}" is being disposed.`,
+        stage: 'layer-order',
+        detail: { layerId: removing, reason: 'busy' },
+      });
+    }
     const adapter = this.map.getAdapter();
     const leaves = ids
       .map((id) => this.tree.get(id)!)
@@ -349,6 +564,9 @@ export class LayerServiceImpl implements LayerService {
       'layer-order'
     );
     leaves.forEach(({ instance }, index) => instance.recordZIndex(index));
+    for (const [id, zIndex] of emptyGroupZIndices ?? []) {
+      this.tree.get(id)!.recordZIndex(zIndex);
+    }
     this.tree.setOrder(ids);
     this.emit({ type: 'order' });
   }
@@ -378,6 +596,7 @@ export class LayerServiceImpl implements LayerService {
   }
 
   private assertCanMutate(action: string): void {
+    this.assertOpacityIdle();
     const status = this.dependencies.state.status;
     if (!['initializing', 'ready', 'mounted', 'unmounted'].includes(status)) {
       throw new GISRuntimeError({
@@ -385,6 +604,17 @@ export class LayerServiceImpl implements LayerService {
           status === 'disposed' || status === 'disposing' ? 'APP_DISPOSED' : 'APP_INVALID_STATE',
         message: `Cannot ${action} while the app is ${status}.`,
         stage: 'layer-operation',
+      });
+    }
+  }
+
+  private assertOpacityIdle(includingLayerMutation = false): void {
+    if (this.opacityWriteInProgress || (includingLayerMutation && this.mutationEvents)) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message: 'A layer transaction is writing to the map adapter.',
+        stage: 'layer-opacity',
+        detail: { reason: 'busy' },
       });
     }
   }

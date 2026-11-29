@@ -84,3 +84,53 @@ it('uses application defaults when saved workspace JSON is invalid', () => {
     localStorage.removeItem(key);
   }
 });
+
+it('exports and restores every legend even when the layer has no active legend', async () => {
+  const app = createApp();
+  const restored = createApp();
+  const key = 'ui-workspace-legends';
+  try {
+    const legends = [
+      {
+        id: 'kind',
+        type: 'category',
+        field: 'kind',
+        items: [{ id: 'a', label: 'A', values: ['a'] }],
+      },
+      {
+        id: 'other',
+        type: 'category',
+        title: 'Uniform',
+        useLayerStyle: true,
+        items: [{ id: 'uniform', label: 'Uniform' }],
+      },
+    ] as const;
+    await app.init({
+      layers: [
+        { id: 'layer', type: 'test', legends, activeLegendId: 'kind', defaultLegendId: 'other' },
+      ],
+    });
+    expect(captureWorkspaceConfig(app).layers?.[0]).toMatchObject({
+      legends,
+      activeLegendId: 'kind',
+    });
+    await app.layers.update('layer', { activeLegendId: null });
+    const exported = captureWorkspaceConfig(app);
+    expect(exported.layers?.[0]).toMatchObject({
+      legends,
+      activeLegendId: null,
+      defaultLegendId: 'other',
+    });
+    expect(exported.layers?.[0]).not.toHaveProperty('legend');
+    localStorage.setItem(key, JSON.stringify(exported));
+    await restored.init(loadWorkspaceConfig(key, {}));
+    const layer = restored.layers.get('layer')!;
+    expect(layer.legends).toEqual(legends);
+    expect(layer.legend?.title).toBe('Uniform');
+    await layer.update({ activeLegendId: 'kind' });
+    expect(layer.legend?.field).toBe('kind');
+  } finally {
+    localStorage.removeItem(key);
+    await Promise.all([app.dispose(), restored.dispose()]);
+  }
+});

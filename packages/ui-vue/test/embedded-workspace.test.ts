@@ -8,6 +8,49 @@ import { createVueUI } from '../src/vue-ui.js';
 import GISWorkspace from '../src/GISWorkspace.vue';
 import type { GISUIContext } from '../src/types.js';
 
+it('detaches the workbench viewport once on Runtime unmount', async () => {
+  const map = new FakeMapAdapter();
+  const setTarget = vi.spyOn(map, 'setTarget');
+  const app = createGISApp().use(createFakeMapPlugin(map)).use(createVueUI());
+  try {
+    await app.init({ map: { center: [0, 0], zoom: 2 } });
+    await app.mount(document.createElement('div'));
+    expect(map.target).toBeInstanceOf(HTMLElement);
+    setTarget.mockClear();
+    await app.unmount();
+    expect(setTarget).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(map.target).toBeUndefined();
+  } finally {
+    await app.dispose();
+  }
+});
+
+it('retries detaching a custom map target after an unmount failure', async () => {
+  const map = new FakeMapAdapter();
+  const app = createGISApp().use(createFakeMapPlugin(map)).use(createVueUI());
+  await app.init({ map: { center: [0, 0], zoom: 2 } });
+  const host = document.createElement('div');
+  const release = getVueUIAdapter(app).bindHost(
+    () => {},
+    () => host
+  );
+  try {
+    await app.mount(host);
+    app.map.setTarget(host);
+    const setTarget = vi.spyOn(map, 'setTarget').mockImplementationOnce(() => {
+      throw new Error('Detach failed');
+    });
+    await expect(app.unmount()).rejects.toThrow('Detach failed');
+    expect(map.target).toBe(host);
+    await app.unmount();
+    expect(setTarget.mock.calls).toEqual([[undefined], [undefined]]);
+    expect(map.target).toBeUndefined();
+  } finally {
+    await app.dispose();
+    release();
+  }
+});
+
 it('rolls back initialized UI extensions and pre-init search registrations after install failure', async () => {
   const app = createGISApp(),
     cleanup = vi.fn();

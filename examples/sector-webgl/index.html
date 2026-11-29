@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenLayers 扇形图层</title>
+    <style>
+      html,
+      body,
+      #map {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #map {
+        background: #edf2f6;
+      }
+      #sample-controls {
+        position: absolute;
+        bottom: 1rem;
+        left: 1rem;
+        padding: 0.6rem 0.8rem;
+        background: white;
+        color: #172b4d;
+        font:
+          14px system-ui,
+          sans-serif;
+        border-radius: 4px;
+      }
+      #message {
+        margin: 0.4rem 0 0;
+      }
+      #hits {
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+        max-height: 45%;
+        overflow: auto;
+        background: white;
+        color: #172b4d;
+        border-radius: 4px;
+        padding: 0.75rem 1rem;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      #hits ul {
+        margin: 0.35rem 0 0;
+        padding-left: 1.25rem;
+      }
+      #hits button[aria-pressed='true'] {
+        background: #ffe1a3;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="sample-controls">
+      <label for="dataset">样例数据</label>
+      <select id="dataset">
+        <option value="small">小样本（14 条）</option>
+        <option value="dense">城市密集（20 万条）</option>
+      </select>
+      <p id="message" role="status">正在加载工参数据…</p>
+    </div>
+    <section id="hits" aria-label="命中工参" hidden>
+      <strong id="hits-title">命中工参</strong>
+      <ul></ul>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

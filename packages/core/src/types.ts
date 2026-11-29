@@ -2,7 +2,9 @@ export type {
   LayerConfig,
   LayerField,
   LayerInstance,
+  LayerMoveIntent,
   LayerLegend,
+  LayerLegendEntry,
   LayerService,
   LayerStyle,
   LayerTimeDimension,
@@ -11,7 +13,12 @@ export type {
   LayerTypeDefinition,
   LayerUpdate,
 } from './types/layer.js';
-export type { EngineLayerPatch, LayerCapabilities, MapLayerHandle } from './types/layer-handle.js';
+export type {
+  EngineLayerPatch,
+  LayerCapabilities,
+  LayerOpacityCapability,
+  MapLayerHandle,
+} from './types/layer-handle.js';
 export type {
   LegendDefinition,
   LegendItem,

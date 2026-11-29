@@ -160,6 +160,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "radio-sectors",
+      "type": "sector-webgl",
+      "title": "小区扇区",
+      "zIndex": 30,
+      "source": { "url": "./data/cells.geojson", "extent": [-105.01, 39.726, -104.971, 39.754] },
+      "options": { "opacity": 0.85 },
+      "legend": {
+        "type": "category",
+        "items": [
+          { "id": "3500", "label": "3500", "color": "#f79219", "symbol": "fill" },
+          { "id": "2600", "label": "2600", "color": "#14a18c", "symbol": "fill" },
+          { "id": "1800", "label": "1800", "color": "#1f7acc", "symbol": "fill" },
+          { "id": "900", "label": "900", "color": "#9b73d2", "symbol": "fill" }
+        ]
+      }
     }
   ],
   "ui": {

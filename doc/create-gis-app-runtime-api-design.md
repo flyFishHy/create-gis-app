@@ -715,6 +715,10 @@ LayerService 不负责绘制图例，也不负责实现图层树 UI。
 `getTree()` 提供不可变的绘制顺序视图，`getChildren()` 与 `getLeaves()`
 提供分组查询。创建事务在第一个工厂执行前预留整个分支的 ID。
 显式排序先提交引擎，失败时尝试恢复旧顺序和受影响叶子的 zIndex。
+图层或其祖先销毁期间，显式排序返回 busy，避免把已解除挂载的句柄写回引擎。
+分组透明度由 LayerService 统一执行。所有叶子需提供可读取且可同步恢复的透明度能力。
+Runtime 先校验冲突与旧值，写入失败时逆序补偿，成功后统一提交叶子版本并发出更新事件。
+已提交的透明度更新通过 app:error 单独报告状态投影异常。快照重试失败时暂不发布本次更新事件。
 
 ### 10.2 公共接口
 
@@ -728,6 +732,7 @@ export interface LayerService {
   list(options?: LayerListOptions): LayerInstance[]
   setVisibility(id: string, visible: boolean): void
   setOrder(ids: string[]): void
+  move(id: string, intent: LayerMoveIntent): void
   clear(): Promise<void>
   subscribe(listener: LayerChangeListener): Unsubscribe
 }
@@ -746,9 +751,10 @@ Promise 表示"实例已创建并加入运行时"，数据是否全部加载完�
 释放 Handle，回滚错误通过 `cleanupErrors` 返回，原始错误保留在 `cause`。
 
 Handle 可实现同步 `commitUpdate`，一次写入 patch 中的引擎属性，失败时恢复旧值。
-实例入口将写操作交给 LayerOperations。分组更新先计划显隐与排序，再执行引擎写入，
+图层实例持有单层状态与更新队列。分组显隐和 zIndex 先生成纯计算计划，再执行引擎写入，
 失败时按逆序补偿。旧异步 update 执行期间，同一引擎层的同步写入返回 busy。
-句柄通过类型化 capability 组提供可选能力，Core 在边界兼容旧式平铺方法。
+句柄使用独立的方法契约组合能力组。每组需声明实际支持的方法，Core 在适配边界按原始句柄
+绑定旧式平铺方法，图层实例继续提供统一的公开调用方式。
 插件可通过 `defineLayerType` 绑定同步配置预检与图层工厂，创建前校验完整输入分支。
 Core 在其成功返回后才提交元数据和版本。旧的异步 `update` 钩子仍可用，
 该路径由 Core 在钩子完成后调用显隐和 zIndex setter。
@@ -758,6 +764,12 @@ Core 在其成功返回后才提交元数据和版本。旧的异步 `update` �
 
 Vue 图例编辑绑定打开时的 LayerInstance，通过实例的 `update` 提交
 `expectedVersion`。图层移除会使旧实例失效，同 ID 的新实例需重新打开编辑。
+
+基础样式的编辑入口查询 `LayerInstance.supportsStyleEditing()`。适配器可通过
+`styling.editable` 声明支持完整基础样式写入，具体修改继续通过图层更新队列提交。
+支持分类和区间着色的适配器额外声明 `styling.thematic`，由
+`supportsThematicEditing()` 查询。编辑使用声明式 `legendConfig`，展示读取解析后的
+`legend`。
 
 初始图层和动态新增复用公共字段校验。动态新增在调用异步工厂前冻结 JSON 配置
 快照，包含子层、样式及内联数据。图层工厂负责解释各自的数据源字段。
@@ -1836,5 +1848,12 @@ Docked 左侧图层/图例固定呈现，不提供整列收起；右侧属性默
 LayerService 的递归显隐能力。分组自身的 visible 由当前子图层派生，任意后代可见时显示为可见，
 切换单个子图层不会修改兄弟层。AppState 与 UI 读取同一可见值。
 
-图层 style 增加 fillOpacity、lineDash 和 lineCap。Core 校验数值范围和枚举，OpenLayers
-在基础样式和分类样式中应用填充 alpha 乘数、线型和端点。
+图层 style 支持 fillOpacity、strokeOpacity、lineDash 和 lineCap。Core 校验数值范围和
+枚举。OpenLayers 对基础样式和分类样式的填充及描边颜色应用对应的 alpha 乘数，
+并应用线型和端点。
+
+图层以 `legends` 保存图例配置，`activeLegendId` 选择专题方案，`defaultLegendId`
+引用随基础样式显示的无字段单项 category 图例。当前图例优先取启用项，否则取默认项。
+列表变更和选择可在同一次版本校验更新中提交。适配器只接收当前图例。其 ID 变化时，
+OpenLayers 清除图例规则过滤，保留时间过滤，提交失败通过原事务回滚。旧 `legend`
+输入转换成默认项或当前启用项，旧更新操作作用于当前图例。

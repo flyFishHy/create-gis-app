@@ -44,6 +44,9 @@ export function captureWorkspaceConfig(app: GISApp): Readonly<GISAppConfig> {
     }
     const {
       legend: _legend,
+      legends: _legends,
+      activeLegendId: _activeLegendId,
+      defaultLegendId: _defaultLegendId,
       style: _style,
       children: _children,
       zIndex: _order,
@@ -54,14 +57,19 @@ export function captureWorkspaceConfig(app: GISApp): Readonly<GISAppConfig> {
       return [];
     }
     const { opacity } = layer.metadata;
-    const { layerId: _layerId, ...legend } = layer.legend ?? {};
     return [
       {
         ...original,
         title: layer.title ?? config.title,
         visible: layer.ownVisible,
         ...(children ? { children } : { zIndex: layer.zIndex }),
-        ...(layer.legend ? { legend: legend as LayerConfig['legend'] } : {}),
+        ...(layer.legends.length || config.legends || config.legend
+          ? {
+              legends: layer.legends,
+              activeLegendId: layer.activeLegendId,
+              defaultLegendId: layer.defaultLegendId,
+            }
+          : {}),
         ...(layer.style ? { style: layer.style } : {}),
         ...(typeof opacity === 'number' ? { options: { ...config.options, opacity } } : {}),
       },

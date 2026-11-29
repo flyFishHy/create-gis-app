@@ -128,6 +128,7 @@ export interface GisSwitchOption {
   readonly label?: string;
   readonly icon?: string;
   readonly ariaLabel?: string;
+  readonly disabled?: boolean;
 }
 
 export interface LocaleService {

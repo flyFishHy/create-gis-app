@@ -1,12 +1,7 @@
-<script lang="ts">
-import type { GISApp } from '@joinmap/gis-core';
-
-const mapTargets = new WeakMap<GISApp, HTMLElement>();
-</script>
-
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useGISApp } from '../use-gis-app.js';
+import { mapViewportTargets } from '../workspace/map-viewport-targets.js';
 
 const app = useGISApp();
 
@@ -15,17 +10,19 @@ const target = ref<HTMLElement>();
 onMounted(() => {
   if (app.map.isReady && target.value) {
     app.map.setTarget(target.value);
-    mapTargets.set(app, target.value);
+    mapViewportTargets.set(app, target.value);
   }
 });
 
 onBeforeUnmount(() => {
-  if (!target.value || mapTargets.get(app) !== target.value) {
+  if (!target.value || mapViewportTargets.get(app) !== target.value) {
     return;
   }
-  mapTargets.delete(app);
   if (app.map.isReady) {
     app.map.setTarget(undefined);
+  }
+  if (mapViewportTargets.get(app) === target.value) {
+    mapViewportTargets.delete(app);
   }
 });
 </script>

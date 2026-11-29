@@ -18,6 +18,7 @@ interface LayerCreationPort {
   context(): AppContext;
   definition(type: string): LayerTypeDefinition | undefined;
   assertCanMutate(action: string): void;
+  assertCanDispose(): void;
   layerNotFound(id: string): GISRuntimeError;
   changed(): void;
   publish(event: LayerEvent): void;
@@ -54,6 +55,12 @@ async function releaseLayer(
   return errors;
 }
 
+function adapterLayerConfig(config: LayerConfig): LayerConfig {
+  const { legend, legends, activeLegendId, defaultLegendId, ...rest } = config;
+  const active = legend ?? legends?.find(({ id }) => id === (activeLegendId ?? defaultLegendId));
+  return { ...rest, ...(active ? { legend: active } : {}) };
+}
+
 export class LayerCreation {
   private readonly pending = new Set<string>();
 
@@ -87,7 +94,8 @@ export class LayerCreation {
       return config;
     }
     try {
-      const normalized = normalizeLayerInput(definition.normalize(config));
+      const input = config.legends ? Object.freeze(adapterLayerConfig(config)) : config;
+      const normalized = normalizeLayerInput(definition.normalize(input));
       if (
         normalized.id !== config.id ||
         normalized.type !== config.type ||
@@ -95,7 +103,16 @@ export class LayerCreation {
       ) {
         throw new Error('Layer normalization must preserve the layer identity and topology.');
       }
-      return normalized;
+      if (!config.legends) {
+        return normalized;
+      }
+      const { legend: _legend, ...adapterFields } = normalized;
+      return Object.freeze({
+        ...adapterFields,
+        legends: config.legends,
+        activeLegendId: config.activeLegendId ?? null,
+        defaultLegendId: config.defaultLegendId ?? null,
+      });
     } catch (cause) {
       const detail = cause instanceof GISRuntimeError ? cause.detail : undefined;
       const field =
@@ -126,32 +143,35 @@ export class LayerCreation {
       attachments: [],
       cleanupErrors: [],
     };
+    let published = false;
     try {
       this.reserve(config, addition);
       const root = await this.createLayer(config, addition);
       this.port.assertCanMutate('publish a layer');
-      if (parent) {
-        if (!this.tree.isActive(parent)) {
-          throw this.port.layerNotFound(parent.instance.id);
-        }
-        root.instance.inheritVisibility(parent.instance.visible);
+      const initialParentVisibility = parent && this.parentVisibility(parent);
+      if (initialParentVisibility !== undefined) {
+        root.instance.inheritVisibility(initialParentVisibility);
       }
       for (const attach of addition.attachments) {
         attach();
       }
       this.port.assertCanMutate('publish a layer');
-      if (parent && !this.tree.isActive(parent)) {
-        throw this.port.layerNotFound(parent.instance.id);
+      if (parent) {
+        this.reconcileParentVisibility(root, parent, initialParentVisibility);
       }
-      const entries = addition.staged.splice(0);
       // Publish the complete tree before any observer can read its children.
-      this.tree.publish(entries, root, parent);
+      this.tree.publish(addition.staged, root, parent);
+      published = true;
       this.port.changed();
+      const entries = addition.staged.splice(0);
       for (const { instance } of entries) {
         this.port.publish({ type: 'add', id: instance.id });
       }
       return root.instance;
     } catch (cause) {
+      if (published) {
+        this.unpublishStaged(addition);
+      }
       await this.releaseStaged(addition);
       if (addition.cleanupErrors.length) {
         const error = cause instanceof GISRuntimeError ? cause : undefined;
@@ -171,6 +191,45 @@ export class LayerCreation {
         this.pending.delete(id);
       }
       addition.reserved.clear();
+    }
+  }
+
+  private parentVisibility(parent: Extract<LayerNode, { kind: 'group' }>): boolean {
+    if (!this.tree.isActive(parent)) {
+      throw this.port.layerNotFound(parent.instance.id);
+    }
+    return parent.instance.visible;
+  }
+
+  private reconcileParentVisibility(
+    root: LayerNode,
+    parent: Extract<LayerNode, { kind: 'group' }>,
+    applied: boolean | undefined
+  ): void {
+    const current = this.parentVisibility(parent);
+    if (current === applied) {
+      return;
+    }
+    root.instance.inheritVisibility(current);
+    this.port.assertCanMutate('publish a layer');
+    if (this.parentVisibility(parent) !== current) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message: 'Parent visibility changed while publishing the layer.',
+        stage: 'layer-create',
+        detail: { layerId: root.instance.id, parentId: parent.instance.id },
+      });
+    }
+  }
+
+  private unpublishStaged(addition: LayerAddition): void {
+    for (const node of [...addition.staged].reverse()) {
+      this.tree.remove(node);
+    }
+    try {
+      this.port.changed();
+    } catch (error) {
+      addition.cleanupErrors.push(error);
     }
   }
 
@@ -231,19 +290,21 @@ export class LayerCreation {
   }
 
   private async createLayer(inputConfig: LayerConfig, addition: LayerAddition): Promise<LayerNode> {
-    const config =
-      inputConfig.legend === undefined
-        ? inputConfig
-        : Object.freeze({
-            ...inputConfig,
-            legend: normalizeLayerLegend(inputConfig.legend, inputConfig.id),
-          });
+    const config = inputConfig;
     if (config.type === 'GROUP') {
       return this.addGroup(config, addition);
     }
     const definition = this.requireDefinition(config, `layers.${config.id}`);
     const adapter = this.port.map.getAdapter();
-    const handle = await definition.create(this.port.context(), config);
+    const adapterConfig = adapterLayerConfig(config);
+    const active = adapterConfig.legend;
+    const handle = await definition.create(
+      this.port.context(),
+      Object.freeze({
+        ...adapterConfig,
+        ...(active ? { legend: normalizeLayerLegend(active, config.id) } : {}),
+      })
+    );
     let attachAttempted = false;
     try {
       this.port.assertCanMutate('finish adding a layer');
@@ -284,6 +345,7 @@ export class LayerCreation {
         parentId: () => node.parent?.instance.id ?? null,
         transact: (operation) => this.port.batchMutation(operation),
         assertMutable: () => this.assertMutable(node),
+        assertCanDispose: () => this.port.assertCanDispose(),
       });
       const node: LayerNode = { kind: 'leaf', instance, parent: undefined };
       addition.staged.push(node);
@@ -343,6 +405,7 @@ export class LayerCreation {
       parentId: () => node.parent?.instance.id ?? null,
       transact: (operation) => this.port.batchMutation(operation),
       assertMutable: () => this.assertMutable(node),
+      assertCanDispose: () => this.port.assertCanDispose(),
       children: () => groupChildren(node),
       leaves: () => layerLeaves(node),
     });

@@ -326,7 +326,7 @@ button.gis-ui-legend-rule[aria-pressed='true'] {
   font: var(--gis-ui-font-sm, 13px)/1.45 var(--gis-ui-font-family, system-ui, sans-serif);
 }
 .gis-ui-legend-style-dialog::backdrop {
-  background: rgb(2 6 23 / 55%);
+  background: var(--gis-ui-dialog-backdrop, rgb(2 6 23 / 16%));
 }
 .gis-ui-legend-style-header {
   display: flex;

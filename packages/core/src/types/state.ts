@@ -1,4 +1,4 @@
-import type { LayerInstance, LayerStyle, LegendDefinition } from '../types.js';
+import type { LayerInstance, LayerLegendEntry, LayerStyle, LegendDefinition } from '../types.js';
 import type { AppStatus, DeepReadonly, JsonValue, Unsubscribe } from './common.js';
 import type { DataSet } from './data.js';
 import type { FeatureReference } from './interaction.js';
@@ -28,6 +28,9 @@ export interface LayerStateSnapshot {
   readonly status: LayerInstance['status'];
   readonly metadata: Readonly<Record<string, JsonValue>>;
   readonly legend: LegendDefinition | null;
+  readonly legends: readonly LayerLegendEntry[];
+  readonly activeLegendId: string | null;
+  readonly defaultLegendId: string | null;
 }
 
 export interface DataStateSnapshot {

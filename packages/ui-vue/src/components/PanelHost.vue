@@ -12,6 +12,7 @@ const badge = shallowRef(''),
   refresh = shallowRef<() => void>();
 provide(PanelHeaderKey, { badge, refresh });
 const definition = computed(() => ui.panels.get(props.id));
+const registrationKey = computed(() => definition.value && Symbol(definition.value.id));
 const state = computed(() => ui.panels.getState(props.id));
 const displayTitle = computed(() => {
   const title = definition.value?.title;
@@ -54,7 +55,7 @@ const panelStyle = computed(() => {
       ]"
     >
       <div v-if="definition.unframed" v-show="!state.collapsed" class="gis-ui-panel-content">
-        <component :is="definition.component" v-bind="definition.props" />
+        <component :is="definition.component" :key="registrationKey" v-bind="definition.props" />
       </div>
       <PanelShell
         v-else
@@ -98,7 +99,7 @@ const panelStyle = computed(() => {
             <SvgIcon name="refresh" :size="16" />
           </button>
         </template>
-        <component :is="definition.component" v-bind="definition.props" />
+        <component :is="definition.component" :key="registrationKey" v-bind="definition.props" />
       </PanelShell>
     </div>
   </Transition>

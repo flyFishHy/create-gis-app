@@ -15,6 +15,7 @@ import LegendAction from './LegendAction.vue';
 import LegendStyleDialog from './LegendStyleDialog.vue';
 import GisSelect from './GisSelect.vue';
 import GisMultiSelect from './GisMultiSelect.vue';
+import GisSwitch from './GisSwitch.vue';
 import SvgIcon from './SvgIcon.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -29,6 +30,9 @@ const props = defineProps<{
   blocked?: boolean;
   error?: string;
   labels?: Readonly<Record<string, string>>;
+  rulesOnly?: boolean;
+  menuHost?: HTMLElement;
+  rulesLayerId?: string;
 }>();
 const emit = defineEmits<{ submit: [value: LegendEditValue]; cancel: [] }>();
 const defaults: Record<string, string> = {
@@ -51,6 +55,8 @@ const defaults: Record<string, string> = {
   min: 'Minimum',
   max: 'Maximum',
   uniform: 'No classification',
+  selectField: 'Select a field',
+  emptyRules: 'Add or generate rules for this field.',
   search: 'Search values',
   clear: 'Clear selection',
   empty: 'No matching values',
@@ -114,6 +120,9 @@ const classified = computed(
   () => !!draft.value.field && (draft.value.type === 'category' || draft.value.type === 'interval')
 );
 const uniform = computed(() => !draft.value.field && draft.value.type === 'category');
+const ruleSignature = () => JSON.stringify(draft.value);
+const initialRules = ruleSignature();
+const rulesDirty = computed(() => !props.legend || ruleSignature() !== initialRules);
 const convertingToUniform = computed(() => uniform.value && !!props.legend?.field);
 const colorLabel = computed(() => (classified.value ? text('default') : text('layerColor')));
 const defaultColor = computed({
@@ -138,7 +147,7 @@ const fieldOptions = computed(() => {
   if (draft.value.field && !choices.some((field) => field.value === draft.value.field)) {
     choices.unshift({ value: draft.value.field, label: draft.value.field });
   }
-  if (draft.value.type === 'category') {
+  if (draft.value.type === 'category' && !props.rulesOnly) {
     choices.unshift({ value: '', label: text('uniform') });
   }
   return choices;
@@ -186,7 +195,8 @@ function setType(type: string) {
     )
       ? draft.value.field
       : undefined;
-  draft.value = { type, field };
+  const { id, title, noData } = draft.value;
+  draft.value = props.rulesOnly ? { id, title, noData, type, field } : { type, field };
   validation.value = '';
   refreshValues();
 }
@@ -295,12 +305,12 @@ function remove(index: number) {
 }
 function changeItem(index: number, patch: Partial<LegendItem>) {
   const usesLayerStyle = !draft.value.field && items.value.length === 1 && !!props.layerStyle;
-  if (usesLayerStyle && patch.color) {
+  if (!props.rulesOnly && usesLayerStyle && patch.color) {
     defaultColor.value = patch.color;
   }
   draft.value = {
     ...draft.value,
-    useLayerStyle: usesLayerStyle,
+    useLayerStyle: props.rulesOnly ? draft.value.useLayerStyle : usesLayerStyle,
     items: items.value.map((item, itemIndex) =>
       itemIndex === index ? { ...item, ...patch } : item
     ),
@@ -319,6 +329,44 @@ function validColor(value: string) {
   node.style.color = value;
   return !!node.style.color;
 }
+function readChanges(): { legend?: LayerLegend } | undefined {
+  validation.value = '';
+  if (!rulesDirty.value) {
+    return {};
+  }
+  try {
+    let legend = draft.value;
+    if (
+      !legend.field ||
+      (legend.type === 'interval' ? !ranges.value.length : !items.value.length)
+    ) {
+      throw new Error('A field and rules are required.');
+    }
+    if (
+      items.value.some((item) => item.color && !validColor(item.color)) ||
+      ranges.value.some((range) => !validColor(range.color))
+    ) {
+      throw new Error('Invalid rule color.');
+    }
+    if (legend.type === 'interval') {
+      legend = { ...legend, ranges: [...ranges.value].sort((a, b) => a.min - b.min) };
+    }
+    const normalized = parseGISAppConfig({
+      layers: [
+        {
+          id: props.rulesLayerId ?? 'draft',
+          type: 'geojson',
+          legend: JSON.parse(JSON.stringify(legend)),
+        },
+      ],
+    }).layers?.[0]?.legend;
+    return normalized ? { legend: normalized } : undefined;
+  } catch {
+    validation.value = text('invalid');
+    return undefined;
+  }
+}
+defineExpose({ rulesDirty, readChanges });
 function submit() {
   if (props.saving || props.blocked) {
     return;
@@ -373,8 +421,14 @@ refreshValues();
 </script>
 
 <template>
-  <form v-bind="$attrs" class="gis-ui-legend-editor gis-ui-legend-card" @submit.prevent="submit">
-    <header class="gis-ui-legend-card-header">
+  <component
+    :is="rulesOnly ? 'div' : 'form'"
+    v-bind="$attrs"
+    class="gis-ui-legend-editor gis-ui-legend-card"
+    :class="{ 'gis-ui-legend-embedded-rules': rulesOnly }"
+    @submit.prevent="submit"
+  >
+    <header v-if="!rulesOnly" class="gis-ui-legend-card-header">
       <h3 :title="title ?? draft.title">{{ title ?? draft.title ?? text('title') }}</h3>
       <div class="gis-ui-legend-card-actions">
         <LegendAction
@@ -394,29 +448,51 @@ refreshValues();
     </header>
     <p v-if="error || validation" class="gis-ui-error" role="alert">{{ error || validation }}</p>
     <fieldset :disabled="saving || blocked" class="gis-ui-legend-rule-settings">
+      <div v-if="rulesOnly" class="gis-ui-legend-classification">
+        <span>{{ text('type') }}</span>
+        <GisSwitch
+          :group-label="text('type')"
+          :model-value="draft.type"
+          :options="typeOptions"
+          @update:model-value="draft.type !== $event && setType($event)"
+        />
+      </div>
+      <label v-if="rulesOnly" class="gis-ui-legend-editor-title">
+        <span>{{ text('title') }}</span>
+        <input
+          :value="draft.title"
+          name="legendTitle"
+          @input="draft = { ...draft, title: ($event.target as HTMLInputElement).value }"
+        />
+      </label>
       <GisSelect
-        v-if="!legend"
+        v-if="!rulesOnly && !legend"
         :model-value="draft.type"
         :options="typeOptions"
         :label="text('type')"
         floating
         @update:model-value="setType"
       />
-      <div class="gis-ui-legend-metric">
+      <div class="gis-ui-legend-metric" :class="{ 'gis-ui-legend-editor-field': rulesOnly }">
+        <span v-if="rulesOnly">{{ text('field') }}</span>
         <GisSelect
           v-if="draft.type === 'category' || draft.type === 'interval'"
           :model-value="draft.field ?? ''"
           :options="fieldOptions"
           :label="text('field')"
           :disabled="saving || blocked"
-          :placeholder="text('uniform')"
+          :placeholder="text(rulesOnly ? 'selectField' : 'uniform')"
           floating
+          :append-to="menuHost"
           @update:model-value="setField"
         />
         <span v-else class="gis-ui-legend-metric-value">{{ draft.field }}</span>
-        <span v-if="!uniform" class="gis-ui-legend-mode">{{ text(draft.type) }}</span>
+        <span v-if="!rulesOnly && !uniform" class="gis-ui-legend-mode">{{ text(draft.type) }}</span>
       </div>
       <div v-if="draft.type === 'interval'" class="gis-ui-legend-rule-list">
+        <p v-if="rulesOnly && !ranges.length" class="gis-ui-legend-empty-rules">
+          {{ text(classified ? 'emptyRules' : 'selectField') }}
+        </p>
         <div v-for="(range, index) in ranges" :key="range.id" class="gis-ui-legend-rule-row">
           <LegendColor
             :model-value="range.color"
@@ -434,7 +510,11 @@ refreshValues();
               :aria-label="`${text('min')} ${index + 1}`"
               :value="range.min"
               @input="
-                changeRange(index, { min: Number(($event.target as HTMLInputElement).value) })
+                changeRange(index, {
+                  min: rulesOnly
+                    ? ($event.target as HTMLInputElement).valueAsNumber
+                    : Number(($event.target as HTMLInputElement).value),
+                })
               "
             /><span>,</span
             ><input
@@ -445,7 +525,11 @@ refreshValues();
               :aria-label="`${text('max')} ${index + 1}`"
               :value="range.max"
               @input="
-                changeRange(index, { max: Number(($event.target as HTMLInputElement).value) })
+                changeRange(index, {
+                  max: rulesOnly
+                    ? ($event.target as HTMLInputElement).valueAsNumber
+                    : Number(($event.target as HTMLInputElement).value),
+                })
               "
             /><button
               type="button"
@@ -458,6 +542,13 @@ refreshValues();
               {{ range.includeMax ? ']' : ')' }}
             </button>
           </div>
+          <input
+            v-if="rulesOnly"
+            :name="`rangeLabel-${index}`"
+            :aria-label="`${text('item')} ${index + 1}`"
+            :value="range.label"
+            @input="changeRange(index, { label: ($event.target as HTMLInputElement).value })"
+          />
           <LegendAction
             icon="close"
             :disabled="saving || blocked"
@@ -467,9 +558,14 @@ refreshValues();
         </div>
       </div>
       <div
-        v-else-if="draft.type === 'category' && !convertingToUniform && items.length"
+        v-else-if="
+          draft.type === 'category' && (rulesOnly || (!convertingToUniform && items.length))
+        "
         class="gis-ui-legend-rule-list"
       >
+        <p v-if="rulesOnly && !items.length" class="gis-ui-legend-empty-rules">
+          {{ text(classified ? 'emptyRules' : 'selectField') }}
+        </p>
         <div
           v-for="(item, index) in items"
           :key="item.id"
@@ -487,6 +583,7 @@ refreshValues();
             :model-value="item.values ?? []"
             :options="options(index)"
             :label="`${text('value')} ${index + 1}`"
+            :append-to="menuHost"
             :disabled="saving || blocked"
             :placeholder="text('value')"
             :search-text="text('search')"
@@ -542,16 +639,23 @@ refreshValues();
         }}</span>
       </div>
       <div
-        v-if="classified || (layerStyle && draft.type !== 'image')"
+        v-if="rulesOnly || classified || (layerStyle && draft.type !== 'image')"
         class="gis-ui-legend-editor-footer"
       >
-        <button v-if="classified" type="button" class="gis-ui-legend-add" @click="add">
+        <button
+          v-if="rulesOnly || classified"
+          type="button"
+          class="gis-ui-legend-add"
+          :disabled="!classified"
+          @click="add"
+        >
           <SvgIcon name="plus" :size="13" />{{ text('add') }}
         </button>
         <button
-          v-if="classified && getFieldValues"
+          v-if="(rulesOnly || classified) && getFieldValues"
           type="button"
           class="gis-ui-legend-add"
+          :disabled="!classified"
           @click="generate"
         >
           {{ text('generate') }}
@@ -567,7 +671,8 @@ refreshValues();
         </button>
       </div>
     </fieldset>
-  </form>
+    <slot v-if="rulesOnly" name="actions" />
+  </component>
   <LegendStyleDialog
     v-if="advanced"
     :layer-style="style"
@@ -578,3 +683,72 @@ refreshValues();
     @close="advanced = false"
   />
 </template>
+
+<style scoped>
+.gis-ui-legend-embedded-rules {
+  --gis-ui-legend-editor-control-height: 34px;
+}
+.gis-ui-legend-embedded-rules .gis-ui-legend-rule-settings {
+  gap: 10px;
+}
+.gis-ui-legend-embedded-rules .gis-ui-legend-rule-list {
+  max-block-size: clamp(72px, 18dvh, 144px);
+  align-content: start;
+  overflow: auto;
+  padding: 2px;
+}
+.gis-ui-legend-empty-rules {
+  margin: 0;
+  padding: 5px 0;
+  color: var(--gis-ui-text-muted);
+}
+.gis-ui-legend-embedded-rules .gis-ui-legend-add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.gis-ui-legend-classification,
+.gis-ui-legend-editor-title,
+.gis-ui-legend-metric.gis-ui-legend-editor-field {
+  display: grid;
+  grid-template-columns: var(--gis-ui-layer-edit-label-width, 90px) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--gis-ui-text);
+  font-size: var(--gis-ui-font-sm);
+}
+.gis-ui-legend-embedded-rules .gis-ui-legend-editor-title input,
+.gis-ui-legend-editor-field :deep(.gis-ui-select-trigger) {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--gis-ui-legend-editor-control-height);
+  min-height: var(--gis-ui-legend-editor-control-height);
+  padding-inline: 8px;
+  border: 1px solid var(--gis-ui-border);
+  border-radius: 6px;
+  background: var(--gis-ui-surface);
+  font-size: var(--gis-ui-font-sm);
+}
+.gis-ui-legend-classification .gis-ui-switch {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+.gis-ui-legend-embedded-rules .gis-ui-legend-rule-row {
+  grid-template-columns: 22px minmax(0, 1.4fr) minmax(0, 0.8fr) 22px;
+}
+@media (max-width: 410px) {
+  .gis-ui-legend-embedded-rules
+    :is(.gis-ui-legend-category-row:not(.is-uniform), .gis-ui-legend-rule-row) {
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+    row-gap: 4px;
+  }
+  .gis-ui-legend-embedded-rules :is(input[name^='itemLabel-'], input[name^='rangeLabel-']) {
+    box-sizing: border-box;
+  }
+  .gis-ui-legend-embedded-rules
+    :is(.gis-ui-legend-category-row:not(.is-uniform), .gis-ui-legend-rule-row)
+    > input {
+    grid-area: 2 / 2 / auto / -1;
+  }
+}
+</style>

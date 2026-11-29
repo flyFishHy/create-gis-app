@@ -5,6 +5,7 @@ import type BaseLayer from 'ol/layer/Base.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import {
   createLayerHandle,
+  createLayerOpacityCapability,
   type OLLayerHandleOptions,
 } from './layers/common/create-layer-handle.js';
 import { createVectorStyling } from './layers/geojson/vector-styling.js';
@@ -104,7 +105,11 @@ export function createOLLayerHandle(
       prepareUpdate: vector.prepareUpdate,
     });
     Object.assign(handle, vector.styling, vector.legend, vector.feature, {
-      capabilities: options.capabilities,
+      capabilities: {
+        ...(!options.validateOptions && { opacity: createLayerOpacityCapability(layer) }),
+        styling: vector.styling,
+        ...options.capabilities,
+      },
     });
     return adapter.layerCollection.trackLayer({ id: config.id, layer, handle });
   }

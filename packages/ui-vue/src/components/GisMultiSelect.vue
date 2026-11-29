@@ -17,6 +17,7 @@ const props = withDefaults(
     clearText?: string;
     emptyText?: string;
     missingText?: string;
+    appendTo?: HTMLElement;
   }>(),
   {
     placeholder: 'Select values',
@@ -76,7 +77,8 @@ async function show() {
   emit('open');
   query.value = '';
   active.value = 0;
-  target.value = root.value?.closest<HTMLElement>('.gis-ui-root') ?? document.body;
+  target.value =
+    props.appendTo ?? root.value?.closest<HTMLElement>('.gis-ui-root') ?? document.body;
   const css = getComputedStyle(trigger.value);
   theme.value = Object.fromEntries(
     Array.from(css)

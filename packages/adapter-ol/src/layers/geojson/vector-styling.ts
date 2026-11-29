@@ -13,6 +13,7 @@ import Fill from 'ol/style/Fill.js';
 import CircleStyle from 'ol/style/Circle.js';
 import { asArray as parseColor } from 'ol/color.js';
 import { findVectorFeature } from '../../interactions/feature-reference.js';
+import type { PreparedLayerUpdate } from '../common/create-layer-handle.js';
 import {
   defaultVectorStyle,
   resolveSingleSymbolLegend,
@@ -21,6 +22,16 @@ import {
 
 type StyleOptions = typeof defaultVectorStyle & NonNullable<LayerConfig['style']>;
 type VectorLegend = LayerConfig['legend'];
+
+interface VectorStyling {
+  readonly styling: LayerCapabilities['styling'];
+  readonly legend: LayerCapabilities['legend'];
+  readonly feature: LayerCapabilities['feature'];
+  matchesFeature(feature: Feature): boolean;
+  apply(): void;
+  prepareUpdate(patch: EngineLayerPatch): PreparedLayerUpdate | undefined;
+  setTimePredicate(filter: ((feature: Feature) => boolean) | undefined): void;
+}
 
 const lineDashes = { dashed: [8, 5], dotted: [1, 4] };
 
@@ -38,15 +49,20 @@ export function validateVectorStyle(style: LayerConfig['style']): void {
   }
 }
 
-function makeStyle(options: StyleOptions): Style {
-  const { fillOpacity = 1, lineDash = 'solid', lineCap } = options;
-  const rgba = fillOpacity === 1 ? options.fillColor : [...parseColor(options.fillColor)];
-  if (typeof rgba !== 'string') {
-    rgba[3] = (rgba[3] ?? 1) * fillOpacity;
+function applyOpacity(color: string, opacity = 1) {
+  if (opacity === 1) {
+    return color;
   }
-  const fill = new Fill({ color: rgba });
+  const rgba = [...parseColor(color)];
+  rgba[3] = (rgba[3] ?? 1) * opacity;
+  return rgba;
+}
+
+function makeStyle(options: StyleOptions): Style {
+  const { fillOpacity, strokeOpacity, lineDash = 'solid', lineCap } = options;
+  const fill = new Fill({ color: applyOpacity(options.fillColor, fillOpacity) });
   const stroke = new Stroke({
-    color: options.strokeColor,
+    color: applyOpacity(options.strokeColor, strokeOpacity),
     width: options.strokeWidth,
     lineCap,
     lineDash: lineDash === 'solid' ? undefined : [...lineDashes[lineDash]],
@@ -125,7 +141,7 @@ function prepareVectorStyle(style: StyleOptions, legend: VectorLegend) {
   };
 }
 
-export function createVectorStyling(layer: VectorLayer, config: LayerConfig) {
+export function createVectorStyling(layer: VectorLayer, config: LayerConfig): VectorStyling {
   let render = prepareVectorStyle(
     { ...defaultVectorStyle, ...config.style },
     config.legend ? JSON.parse(JSON.stringify(config.legend)) : undefined
@@ -158,6 +174,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig) {
   };
 
   const styling: LayerCapabilities['styling'] = {
+    editable: true,
     getStyle: () => Object.freeze({ ...render.style }),
   };
   const legendCapability: LayerCapabilities['legend'] = {
@@ -198,6 +215,9 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig) {
       return {
         apply() {
           render = next;
+          if (previous.legend?.id !== next.legend?.id) {
+            legendFilter = undefined;
+          }
           applyVectorStyle();
         },
         rollback() {

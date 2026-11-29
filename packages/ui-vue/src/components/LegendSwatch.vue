@@ -22,6 +22,7 @@ const dash = computed(() =>
       x2="21"
       y2="8"
       :stroke="color ?? layerStyle?.strokeColor ?? 'currentColor'"
+      :stroke-opacity="layerStyle?.strokeOpacity"
       :stroke-width="Math.min(width, 5)"
       :stroke-dasharray="dash"
       :stroke-linecap="layerStyle?.lineCap ?? 'round'"
@@ -34,6 +35,7 @@ const dash = computed(() =>
       :fill="color ?? layerStyle?.fillColor ?? 'currentColor'"
       :fill-opacity="layerStyle?.fillOpacity"
       :stroke="layerStyle?.strokeColor"
+      :stroke-opacity="layerStyle?.strokeOpacity"
       :stroke-width="Math.min(width, 2)"
     />
     <rect
@@ -46,6 +48,7 @@ const dash = computed(() =>
       :fill="color ?? layerStyle?.fillColor ?? 'currentColor'"
       :fill-opacity="layerStyle?.fillOpacity"
       :stroke="layerStyle?.strokeColor"
+      :stroke-opacity="layerStyle?.strokeOpacity"
       :stroke-width="Math.min(width, 2)"
       :stroke-dasharray="dash"
     />

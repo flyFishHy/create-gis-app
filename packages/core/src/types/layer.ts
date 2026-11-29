@@ -8,6 +8,7 @@ import type { MapLayerHandle } from './layer-handle.js';
 export interface LayerStyle {
   readonly fillColor?: string;
   readonly fillOpacity?: number;
+  readonly strokeOpacity?: number;
   readonly strokeColor?: string;
   readonly strokeWidth?: number;
   readonly lineDash?: 'solid' | 'dashed' | 'dotted';
@@ -23,6 +24,9 @@ export interface LayerField {
 export interface LayerConfig {
   readonly style?: LayerStyle;
   readonly legend?: LayerLegend;
+  readonly legends?: readonly LayerLegendEntry[];
+  readonly activeLegendId?: string | null;
+  readonly defaultLegendId?: string | null;
   readonly id: string;
   readonly type: string;
   readonly title?: string;
@@ -38,6 +42,9 @@ export interface LayerUpdate {
   /** Checked inside the layer's update queue before applying any engine changes. */
   readonly expectedVersion?: number;
   readonly legend?: LayerLegend | null;
+  readonly legends?: readonly LayerLegendEntry[];
+  readonly activeLegendId?: string | null;
+  readonly defaultLegendId?: string | null;
   readonly title?: string;
   readonly visible?: boolean;
   readonly zIndex?: number;
@@ -59,6 +66,13 @@ export interface LayerTimeFilter {
 
 export interface LayerInstance {
   readonly style: LayerStyle | undefined;
+  supportsStyleEditing?(): boolean;
+  supportsThematicEditing?(): boolean;
+  /** Stored legend definition before adapter presentation is resolved. */
+  readonly legendConfig?: LayerLegend;
+  readonly legends: readonly LayerLegendEntry[];
+  readonly activeLegendId: string | null;
+  readonly defaultLegendId: string | null;
   getFields(): readonly LayerField[];
   getFieldValues(field: string): readonly LegendValue[];
   readonly version: number;
@@ -98,6 +112,12 @@ export interface LayerTreeItem {
   readonly children: readonly LayerTreeItem[];
 }
 
+export interface LayerMoveIntent {
+  readonly targetId: string;
+  /** Position in the Runtime's back-to-front order. */
+  readonly position: 'before' | 'after';
+}
+
 export interface LayerService {
   getTree(): readonly LayerTreeItem[];
   getChildren(id: string): readonly LayerInstance[];
@@ -116,7 +136,11 @@ export interface LayerService {
   has(id: string): boolean;
   list(): LayerInstance[];
   setVisibility(id: string, visible: boolean): void;
+  /** A shared value, null for mixed leaves, or undefined when unsupported. */
+  getOpacity(id: string): number | null | undefined;
+  setOpacity(id: string, opacity: number): Promise<void>;
   setOrder(ids: string[]): void;
+  move(id: string, intent: LayerMoveIntent): void;
   clear(): Promise<void>;
   subscribe(
     listener: (event: {
@@ -128,3 +152,4 @@ export interface LayerService {
 }
 
 export type LayerLegend = Omit<LegendDefinition, 'id' | 'layerId'> & { readonly id?: string };
+export type LayerLegendEntry = LayerLegend & { readonly id: string };

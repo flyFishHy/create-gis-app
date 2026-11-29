@@ -15,3 +15,13 @@ choose **Edit selected result** from the toolbar to drag its vertices.
 
 The Settings popover saves appearance and configured layer edits in this
 browser. It can export the current configuration as JSON and import it again.
+
+The default `src/appConfig.json` loads **小区扇区** from a local sample of 1,464
+records at 120 simulated sites around the existing Denver survey station.
+Use the layer's Locate button to view the sectors alongside the survey layers.
+All rings share a 60° aperture.
+Click a sector to select a record from the Runtime picker and show its properties
+and highlight. The example restores browser-local workspace configurations on
+startup. Use a fresh browser workspace to see the new default layer if an older
+saved configuration omits it.
+See the [sector integration plan](../../doc/sector-webgl-integration.md).

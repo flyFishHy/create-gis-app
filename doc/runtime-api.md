@@ -155,6 +155,15 @@ OL applies useLayerStyle only for an explicitly opted-in, single category item.
 Groups track child identity, not just reused IDs. Order updates synchronize list
 and adapter order. `setOrder(ids)` accepts all registered IDs in back-to-front order
 and normalizes leaf zIndex to 0..N-1, overriding earlier per-layer zIndex values.
+`move(id, { targetId, position })` moves a layer relative to a sibling. In
+back-to-front order, `before` puts the source behind the target and `after`
+puts it in front. This operation keeps each group's descendants together and
+normalizes leaf zIndex across the resulting order. An empty group can still be
+moved and has no engine layer. Legacy `setOrder` continues to accept flat orders
+with interleaved descendants. Initial zIndex handling follows the existing rules.
+Ordering while a layer or an ancestor is being removed reports
+`APP_INVALID_STATE` with `detail.reason: 'busy'`. Retry with the current list
+after removal settles.
 If a reorder fails during engine writes, Core keeps its last committed order and
 attempts to restore the engine collection and affected leaf zIndex values.
 The rejection includes `cause` and `cleanupErrors` when restoration also fails.
@@ -195,6 +204,22 @@ back-to-front tree ordered by rendering zIndex, using list order to break ties.
 returns descendant leaves in membership order, or the layer itself for a leaf ID.
 Unknown IDs return an empty array for both queries.
 
+`layers.getOpacity(id)` returns a shared value from 0 to 1, `null` for mixed
+leaf values, or `undefined` for an empty or unsupported layer. `layers.setOpacity(id, value)`
+uses the same API for a leaf and a group. Group updates require every descendant
+leaf to declare a synchronous `LayerOpacityCapability`. Runtime checks support
+and pending updates before the first write. It restores attempted writes in
+reverse order on failure and reports any compensation errors. Leaf versions and
+update events are committed together after all writes succeed. A single legacy
+leaf can still use its existing options update hook if it exposes numeric opacity.
+Conflicts return `APP_INVALID_STATE` with `detail.reason: 'busy'`.
+After the engine and versions commit, state-read failures are reported through
+`app:error` at `layer-opacity-projection`. Runtime retries the snapshot once.
+If the retry fails, the committed update still resolves and its layer update
+events are suppressed to avoid notifying consumers against a stale snapshot.
+Custom OL handles with an update preparation hook or option validator opt into
+group opacity by declaring an explicit synchronous opacity capability.
+
 `layers.getDataLocation(id)` reads current coverage through the optional
 `MapLayerHandle.getDataLocation`, returning a cloned MapLocation or undefined for
 unsupported/empty/non-finite coverage. A degenerate point extent becomes a coordinate.
@@ -223,6 +248,14 @@ Runtime captures a frozen JSON patch when submitted.
 An edit session can call `layer.update(patch)` on the instance it opened with
 `expectedVersion`. An instance that has been removed cannot edit a replacement
 registered with the same ID.
+
+`layer.supportsStyleEditing?.()` reports whether the ready instance can edit its
+base style. Adapters opt in through `capabilities.styling.editable: true` alongside
+`getStyle()` and a write hook that accepts a complete `LayerUpdate.style`.
+Adapters that accept category and interval rendering through the same update hook
+can also declare `capabilities.styling.thematic: true`. The UI can query
+`supportsThematicEditing?.()` and use `legendConfig` to edit the stored definition.
+The existing `legend` getter continues to return the resolved display definition.
 Omission preserves normal unconditional updates. The precondition is not forwarded
 to the adapter. Handles can implement synchronous `commitUpdate(patch)` to apply
 the entire patch, including visibility and zIndex, and restore the previous
@@ -237,8 +270,11 @@ draft on failure. Applications explicitly persist/export edits; init config is n
 mutated or written to disk.
 
 Adapter handles can supply `capabilities` grouped by `feature`, `attributes`,
-`location`, `legend`, `temporal`, or `styling`. A supplied group takes
-precedence over the corresponding legacy flat methods. Runtime keeps the public
+`location`, `legend`, `temporal`, `styling`, or `opacity`. Each supplied
+group must contain at least one supported method. For example, a time-dimension
+reader can declare `getTimeDimensions` without declaring a filter setter.
+Grouped methods take precedence over legacy flat methods in the same group.
+Runtime binds legacy methods to the original handle. Runtime keeps the public
 instance methods for these operations, including lifecycle and version checks
 for filter writes. `EngineLayerPatch` is the patch type used by adapter hooks.
 
@@ -422,8 +458,9 @@ layers or tool results, create a new app with the desired projection.
 
 OL built-ins are `xyz`, `geojson`, `wms`, and `wmts`. Core supplies `GROUP`.
 `options` supports opacity.
-`style` is a top-level layer field with fillColor/fillOpacity/strokeColor/strokeWidth,
-lineDash/lineCap and pointRadius.
+`style` is a top-level layer field with fillColor, fillOpacity, strokeColor,
+strokeOpacity, strokeWidth, lineDash, lineCap and pointRadius. Fill and stroke
+opacity range from 0 to 1 and multiply the alpha of the rendered color.
 
 ### WMS and WMTS tile layers
 
@@ -567,6 +604,28 @@ Fieldless legacy legends remain presentation definitions; single useLayerStyle
 category entries derive their color from the base style. Continuous/image legends
 retain their presentation behavior. Classification is implemented for category and
 interval only. UI applies legend and style together in one version-checked update.
+
+Layers can declare an ordered `legends` array with IDs unique within the layer.
+`activeLegendId` selects a scheme. `defaultLegendId` optionally references a
+separate, linked, single-item category legend with no field. The layer and
+state snapshot expose both IDs. `legend` resolves the selected scheme first
+and falls back to the default legend. The default legend describes base styling.
+
+Update `legends`, `activeLegendId` and `defaultLegendId` atomically with
+`layer.update` and optional `expectedVersion`. Omitting an ID preserves the
+reference if its entry still exists. Deleting the selected scheme or clearing
+its ID returns the layer to base styling and displays the default if present.
+OpenLayers receives the effective legend when it changes, clears the previous
+rule filter on an effective ID change and preserves the time filter.
+
+Legacy `legend` input becomes a default entry when it meets the linked-symbol
+requirements and an active entry otherwise. Older lists with an active
+selection and exactly one linked-symbol candidate infer the default. Lists
+with no prior selection or several candidates retain their previous settings.
+Legacy `update({ legend })` targets the effective legend. An omitted ID or one
+used by a backup keeps the target ID. Passing `legend: null` removes the
+effective entry, leaving other entries available. Use either the legacy field
+or the list fields in one config or update.
 
 ## Map interaction performance
 

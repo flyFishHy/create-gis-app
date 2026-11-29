@@ -256,11 +256,38 @@
         "legend": {
           "$ref": "#/$defs/legend"
         },
+        "legends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/legend",
+            "required": ["id"]
+          }
+        },
+        "activeLegendId": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "defaultLegendId": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
         "style": {
           "$ref": "#/$defs/layerStyle"
         }
       },
       "allOf": [
+        {
+          "if": { "required": ["legend"] },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["legends"] },
+                { "required": ["activeLegendId"] },
+                { "required": ["defaultLegendId"] }
+              ]
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -549,6 +576,11 @@
           "minLength": 1
         },
         "fillOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "strokeOpacity": {
           "type": "number",
           "minimum": 0,
           "maximum": 1

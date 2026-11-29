@@ -1,0 +1,20 @@
+export { SectorWebGLLayer } from './sector/SectorWebGLLayer.js';
+export type {
+  CellData,
+  CellGeoJSON,
+  CellId,
+  CellProperties,
+  SectorDataStats,
+  SectorFields,
+  SectorFilter,
+  SectorGeometryOptions,
+  SectorInstance,
+  SectorLayerOptions,
+  SectorLegend,
+  SectorPickHit,
+  SectorPickOptions,
+  SectorPickResult,
+  SectorPrototypeOptions,
+  SectorSkipReason,
+  SectorStyle,
+} from './sector/types.js';

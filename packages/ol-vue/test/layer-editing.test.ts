@@ -245,3 +245,64 @@ it('applies map styles and legend text together, cancels drafts and detects conf
     await close();
   }
 });
+
+it('applies the line opacity draft to base and classified strokes', async () => {
+  const { app, target, close } = await setup();
+  try {
+    const layer = await app.layers.add({
+      id: 'lines',
+      title: 'Lines',
+      type: 'geojson',
+      source: {
+        type: 'inline',
+        data: {
+          type: 'FeatureCollection',
+          features: ['primary', 'secondary'].map((kind) => ({
+            type: 'Feature',
+            properties: { kind },
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [10, 20],
+                [11, 21],
+              ],
+            },
+          })),
+        },
+      },
+      style: { strokeColor: 'rgba(51, 153, 204, 0.5)' },
+      legend: {
+        type: 'category',
+        field: 'kind',
+        items: [{ id: 'primary', label: 'Primary', values: ['primary'], color: '#ff0000' }],
+      },
+    });
+    await nextTick();
+    await click(target, 'button[aria-label="样式设置 Lines"]');
+    const dialog = target.querySelector('.gis-ui-layer-style-dialog')!;
+    expect(dialog.querySelector('input[name="fillOpacity"]')).toBeNull();
+    await fill(dialog, 'strokeOpacity', '40');
+    expect(dialog.querySelector('svg[stroke-opacity="0.4"]')).not.toBeNull();
+    expect(layer.style?.strokeOpacity).toBeUndefined();
+    await apply(dialog);
+    expect(layer.style?.strokeOpacity).toBe(0.4);
+    const olLayer = useOLMap(app)
+      .getLayers()
+      .getArray()
+      .find((candidate) => candidate.get('gisLayerId') === 'lines') as VectorLayer;
+    const getStyle = olLayer.getStyleFunction()!;
+    const stroke = (kind: string) => {
+      const feature = olLayer
+        .getSource()!
+        .getFeatures()
+        .find((entry) => entry.get('kind') === kind)!;
+      return (getStyle(feature, 1) as Style).getStroke()!.getColor();
+    };
+    expect(stroke('primary')).toEqual([255, 0, 0, 0.4]);
+    expect(stroke('secondary')).toEqual([51, 153, 204, 0.2]);
+    const panel = target.querySelector('.gis-ui-panel-host--legend')!;
+    expect(panel.querySelector('line[stroke-opacity="0.4"]')).not.toBeNull();
+  } finally {
+    await close();
+  }
+});
