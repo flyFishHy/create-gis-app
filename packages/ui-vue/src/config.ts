@@ -1,5 +1,5 @@
-import { normalizeUIConfig } from '@joinmap/gis-core';
-import type { PanelConfig, UIConfig, UIThemeConfig } from '@joinmap/gis-core';
+import { normalizeUIConfig } from '@gis-kit/gis-core';
+import type { PanelConfig, UIConfig, UIThemeConfig } from '@gis-kit/gis-core';
 
 function theme(value: UIConfig['theme']): UIThemeConfig {
   return typeof value === 'string' ? { mode: value } : (value ?? {});

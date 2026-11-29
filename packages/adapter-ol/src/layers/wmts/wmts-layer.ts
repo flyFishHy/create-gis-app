@@ -1,5 +1,5 @@
-import { GISRuntimeError, ResourceScopeImpl } from '@joinmap/gis-core';
-import type { DataService } from '@joinmap/gis-core';
+import { GISRuntimeError, ResourceScopeImpl } from '@gis-kit/gis-core';
+import type { DataService } from '@gis-kit/gis-core';
 import type { WMTSLayerConfig } from '../ol-layer-config.js';
 import WMTSCapabilities from 'ol/format/WMTSCapabilities.js';
 import WMTS, { optionsFromCapabilities } from 'ol/source/WMTS.js';

@@ -8,7 +8,7 @@ import Style from 'ol/style/Style.js';
 import Stroke from 'ol/style/Stroke.js';
 import Fill from 'ol/style/Fill.js';
 import CircleStyle from 'ol/style/Circle.js';
-import type { FeatureReference, GISApp, Unsubscribe } from '@joinmap/gis-core';
+import type { FeatureReference, GISApp, Unsubscribe } from '@gis-kit/gis-core';
 import { findVectorFeature } from './feature-reference.js';
 import { watchToolColor } from '../tools/measurement-display.js';
 import { olTools } from '../tools/tool-definitions.js';

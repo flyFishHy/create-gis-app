@@ -1,7 +1,7 @@
-import type { PanelPosition } from '@joinmap/gis-core';
+import type { PanelPosition } from '@gis-kit/gis-core';
 import type { PanelService, PanelState, VuePanelDefinition } from '../types.js';
 
-export const layoutRole = Symbol('joinmap.layout-role');
+export const layoutRole = Symbol('gis-kit.layout-role');
 type HostRole = 'toolbar' | 'status' | 'drawer';
 type LayoutSlot = PanelPosition | HostRole;
 export type LayoutPanelDefinition = VuePanelDefinition & { readonly [layoutRole]?: HostRole };

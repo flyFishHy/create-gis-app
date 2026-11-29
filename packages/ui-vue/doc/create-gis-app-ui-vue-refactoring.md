@@ -513,7 +513,7 @@ Clock 高频 frame 订阅直接驱动 Canvas 指针和轨迹绘制；低频 stat
 
 ## 15. 公共 API、依赖与构建
 
-保留 package root、`@joinmap/ui-vue/style.css`、`createVueUI`、`GISWorkspace`、`useGISApp/useGISUI/useAppState` 及现有已导出组件。内部目录移动通过 re-export 兼容；不在重构中同时重命名 package。
+保留 package root、`@gis-kit/ui-vue/style.css`、`createVueUI`、`GISWorkspace`、`useGISApp/useGISUI/useAppState` 及现有已导出组件。内部目录移动通过 re-export 兼容；不在重构中同时重命名 package。
 
 - `TimeFilterPicker/TimePicker` 兼容别名保留；`TimeController` 若改名则保留 alias 并记录 deprecated。
 - `UIConfig.timePicker`、现有 `PanelConfig` 不直接删除；UI 专属配置新增应有明确归属。Core 中不继续加入每一种 Vue Feature 的专属属性。

@@ -10,7 +10,7 @@ import Polygon from 'ol/geom/Polygon.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import CircleStyle from 'ol/style/Circle.js';
 import type { StyleFunction } from 'ol/style/Style.js';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createOLAdapter, useOLMap, useOLTools } from '../../adapter-ol/src/index.js';
 import { createVueUI } from '../../ui-vue/src/vue-ui.js';
 import type { GISUIContext } from '../../ui-vue/src/types.js';

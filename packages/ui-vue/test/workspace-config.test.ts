@@ -1,4 +1,4 @@
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { expect, it } from 'vitest';
 import { createFakeLayerDefinition, createFakeMapPlugin } from '../../core/test/fake-map.js';
 import { captureWorkspaceConfig, loadWorkspaceConfig } from '../src/workspace-config.js';

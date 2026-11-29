@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue';
-import type { GISApp, ResourceScope } from '@joinmap/gis-core';
+import type { GISApp, ResourceScope } from '@gis-kit/gis-core';
 import { resolveUIConfig } from '../config.js';
 import { PanelRegistry } from '../panels/panel-registry.js';
 import { FeatureRendererServiceImpl } from '../services/feature-renderer-service.js';

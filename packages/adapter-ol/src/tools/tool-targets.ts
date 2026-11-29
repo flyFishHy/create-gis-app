@@ -1,5 +1,5 @@
-import type { GISApp, JsonValue, LayerConfig, LayerInstance } from '@joinmap/gis-core';
-import { GISRuntimeError } from '@joinmap/gis-core';
+import type { GISApp, JsonValue, LayerConfig, LayerInstance } from '@gis-kit/gis-core';
+import { GISRuntimeError } from '@gis-kit/gis-core';
 import type { WritableVectorTarget } from '../layers/common/layer-binding.js';
 
 const defaults = {

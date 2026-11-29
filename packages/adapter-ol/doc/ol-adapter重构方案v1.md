@@ -2,7 +2,7 @@
 
 **版本：V2.0**
 
-**适用范围：** `@joinmap/adapter-ol`
+**适用范围：** `@gis-kit/adapter-ol`
 
 **设计目标：** 在保留当前功能、公开 API 和 Core 契约的基础上，重新组织 OpenLayers 适配层，实现职责清晰、模块独立、能力可组合、易于扩展的架构。
 
@@ -96,11 +96,11 @@ adapter-ol/src/
 ## 2.1 保持三层职责
 
 ```text
-@joinmap/gis-core
+@gis-kit/gis-core
        │
        │ 定义契约、应用状态、图层管理
        ▼
-@joinmap/adapter-ol
+@gis-kit/adapter-ol
        │
        │ 实现 OpenLayers 地图和图层能力
        ▼
@@ -1875,7 +1875,7 @@ OLToolsController
 - 已有 Popup、Selection、高亮逻辑不变。
 - 已有 `targets` 和默认结果图层逻辑不变。
 
-内部实现可以移动，但从 `@joinmap/adapter-ol` 的既有导入路径应继续正常工作。
+内部实现可以移动，但从 `@gis-kit/adapter-ol` 的既有导入路径应继续正常工作。
 
 ---
 
@@ -2175,7 +2175,7 @@ OL Tools
 
 # 30. Codex 实施指令
 
-请基于当前 `create-gis-app` 代码仓库，按照本文档对 `@joinmap/adapter-ol` 进行实际架构重构。
+请基于当前 `create-gis-app` 代码仓库，按照本文档对 `@gis-kit/adapter-ol` 进行实际架构重构。
 
 ## 执行要求
 

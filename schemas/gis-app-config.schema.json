@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:joinmap:gis-app-config:v1",
-  "title": "Joinmap GIS Application Configuration",
-  "description": "JSON-serializable configuration consumed by @joinmap/gis-core and UI adapters.",
+  "$id": "urn:gis-kit:gis-app-config:v1",
+  "title": "GIS Kit GIS Application Configuration",
+  "description": "JSON-serializable configuration consumed by @gis-kit/gis-core and UI adapters.",
   "type": "object",
   "properties": {
     "version": {

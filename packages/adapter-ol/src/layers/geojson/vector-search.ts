@@ -1,4 +1,4 @@
-import type { AppContext, LayerConfig, SearchResult, Unsubscribe } from '@joinmap/gis-core';
+import type { AppContext, LayerConfig, SearchResult, Unsubscribe } from '@gis-kit/gis-core';
 import type Feature from 'ol/Feature.js';
 import type VectorSource from 'ol/source/Vector.js';
 import type Projection from 'ol/proj/Projection.js';

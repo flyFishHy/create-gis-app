@@ -1,4 +1,4 @@
-import type { MapLocation, MapStateSnapshot, MapViewService, Unsubscribe } from '@joinmap/gis-core';
+import type { MapLocation, MapStateSnapshot, MapViewService, Unsubscribe } from '@gis-kit/gis-core';
 import type OlMap from 'ol/Map.js';
 import type View from 'ol/View.js';
 import { unByKey } from 'ol/Observable.js';

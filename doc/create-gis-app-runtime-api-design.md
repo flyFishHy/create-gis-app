@@ -207,7 +207,7 @@ app.dispose()
 ### 4.1 创建应用
 
 ``` ts
-import { createGISApp } from '@joinmap/gis-core'
+import { createGISApp } from '@gis-kit/gis-core'
 
 const app = createGISApp({
   id: 'network-monitor',
@@ -657,7 +657,7 @@ export interface MapService {
 ```
 
 `getAdapter()` 返回 Adapter 能力对象，不建议在通用 Core 中暴露
-`getOpenLayersMap()`。OpenLayers 专属 API 由 `@joinmap/adapter-ol`
+`getOpenLayersMap()`。OpenLayers 专属 API 由 `@gis-kit/adapter-ol`
 提供类型化扩展入口。
 
 ### 9.2 Adapter 契约
@@ -687,7 +687,7 @@ Adapter 是地图引擎边界，不应把 UI
 ### 9.3 OpenLayers 扩展
 
 ``` ts
-import { useOLMap } from '@joinmap/adapter-ol'
+import { useOLMap } from '@gis-kit/adapter-ol'
 
 const olMap = useOLMap(app)
 ```
@@ -1373,7 +1373,7 @@ import type {
   GISPlugin,
   LayerConfig,
   LayerInstance,
-} from '@joinmap/gis-core'
+} from '@gis-kit/gis-core'
 
 interface CsvLayerOptions {
   delimiter?: string
@@ -1749,7 +1749,7 @@ ui-vue 公开 FeatureDetails 和 PropertiesPanel，属性面板与 FeaturePopup 
 
 属性抽屉开关导致的 Grid 变化只由 Vue UI 管理：宽屏图层/图例列横向避让，图例保持同一底部锚点；900px 及以下属性仍位于右侧，临时隐藏图层/图例列，关闭恢复，不涉及 Core 选择、地图状态或面板可见状态变更。
 
-@joinmap/ol-vue 仅保留可选高级结果列表 createOLResultsUI；基础工具栏、属性联动和状态栏由默认 UI 和适配器提供，Core 与 UI 保持引擎无关。详见 doc/ol-vue-api.md。
+@gis-kit/ol-vue 仅保留可选高级结果列表 createOLResultsUI；基础工具栏、属性联动和状态栏由默认 UI 和适配器提供，Core 与 UI 保持引擎无关。详见 doc/ol-vue-api.md。
 
 侧栏 width 参与 Grid 占位，同侧可见面板取 CSS max；Overlay 属性抽屉独立计算，不改变图层/图例列宽度。数字尺寸转为 px，尺寸应用到 PanelHost。优先级为面板 width > left/rightPanelWidth > Overlay 的 overlayPanelWidth > panelWidth > 布局默认值；响应式宽度约束及窄屏右侧抽屉由 Vue UI 实现。主题变量映射见 doc/vue-ui-theme-tokens.md。
 

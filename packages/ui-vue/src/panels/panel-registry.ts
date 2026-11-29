@@ -1,5 +1,5 @@
 import { computed, shallowRef } from 'vue';
-import type { PanelConfig, PanelPosition } from '@joinmap/gis-core';
+import type { PanelConfig, PanelPosition } from '@gis-kit/gis-core';
 import type { PanelService, PanelState, VuePanelDefinition } from '../types.js';
 
 const compareOrder = (left: PanelState, right: PanelState) =>

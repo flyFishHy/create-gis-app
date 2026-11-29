@@ -1,4 +1,4 @@
-# @joinmap/ui-vue
+# @gis-kit/ui-vue
 
 Vue 3 GIS rendering with optional UI defaults and Runtime-owned business services.
 
@@ -28,7 +28,7 @@ It preserves host provide/inject and uses the same Runtime lifecycle/UI state.
 Configuration defaults are supplied before init through createVueUI({ config }).
 Pure `Legend` accepts definitions/titles/emptyText without any Runtime injection.
 
-Import @joinmap/ui-vue/style.css. See [API](../../doc/vue-ui-api.md), including
+Import @gis-kit/ui-vue/style.css. See [API](../../doc/vue-ui-api.md), including
 embedded ownership, panel registration, search cancellation and supported positions.
 
 Basic toolbar, properties selection behavior and status are built in. The OL

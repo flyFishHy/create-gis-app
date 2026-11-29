@@ -1,5 +1,5 @@
 import type { Component } from 'vue';
-import type { UIConfig, SearchService } from '@joinmap/gis-core';
+import type { UIConfig, SearchService } from '@gis-kit/gis-core';
 import type {
   FeatureReference,
   LegendDefinition,
@@ -8,7 +8,7 @@ import type {
   PanelConfig,
   PanelDescriptor,
   PanelPosition,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 
 export type BuiltinLayoutName = 'docked-dashboard' | 'overlay-dashboard';
 
@@ -61,7 +61,7 @@ export type {
   SearchProvider,
   SearchService,
   UIConfig,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 
 export interface ToolbarItemDefinition {
   readonly display?: () => string;
@@ -164,7 +164,7 @@ export interface KpiItem {
 }
 
 export interface GISUIContext {
-  readonly app: import('@joinmap/gis-core').GISApp;
+  readonly app: import('@gis-kit/gis-core').GISApp;
   readonly panels: PanelService;
   readonly search: SearchService;
   readonly toolbar: ToolbarService;

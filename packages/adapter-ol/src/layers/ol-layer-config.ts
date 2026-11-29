@@ -1,5 +1,5 @@
-import { GISRuntimeError } from '@joinmap/gis-core';
-import type { JsonValue, LayerConfig } from '@joinmap/gis-core';
+import { GISRuntimeError } from '@gis-kit/gis-core';
+import type { JsonValue, LayerConfig } from '@gis-kit/gis-core';
 import { validateOLOptions, validateStaticLegend } from './common/create-layer-handle.js';
 import { validateLegendColors } from './common/layer-legend.js';
 import { validateVectorStyle } from './geojson/vector-styling.js';

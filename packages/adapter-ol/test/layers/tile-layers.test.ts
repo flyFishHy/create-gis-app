@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import TileLayer from 'ol/layer/Tile.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import { get as getProjection } from 'ol/proj.js';

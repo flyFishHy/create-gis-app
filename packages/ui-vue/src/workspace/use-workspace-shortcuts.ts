@@ -1,4 +1,4 @@
-import { GISRuntimeError, type GISApp } from '@joinmap/gis-core';
+import { GISRuntimeError, type GISApp } from '@gis-kit/gis-core';
 
 export function useWorkspaceShortcuts(app: GISApp) {
   async function handleKeydown(event: KeyboardEvent) {

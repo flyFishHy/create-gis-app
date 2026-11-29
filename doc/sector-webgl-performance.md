@@ -5,7 +5,7 @@
 运行环境需要 Node.js 22+ 和 Chromium 或 Chrome。使用 `--chrome` 或 `CHROME_PATH` 指定浏览器。Windows 默认查找 Chrome 安装路径，其他平台默认调用 `chromium`。
 
 ```sh
-pnpm --filter @joinmap/example-sector-webgl... build
+pnpm --filter @gis-kit/example-sector-webgl... build
 node examples/sector-webgl/scripts/benchmark.mjs --counts 200000,500000 --distribution uniform --out sector-uniform.json
 ```
 

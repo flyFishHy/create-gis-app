@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
-import type { FeaturePickCandidate, FeaturePickState } from '@joinmap/gis-core';
+import type { FeaturePickCandidate, FeaturePickState } from '@gis-kit/gis-core';
 import { useAppState } from '../use-app-state.js';
 import { useGISApp } from '../use-gis-app.js';
 import { useGISUI } from '../use-gis-ui.js';

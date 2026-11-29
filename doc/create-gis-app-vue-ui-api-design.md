@@ -1,7 +1,7 @@
 # create-gis-app Vue UI API 设计规范
 
 > **文档状态：** Architecture Proposal / v1\
-> **适用模块：** `@joinmap/ui-vue`\
+> **适用模块：** `@gis-kit/ui-vue`\
 > **前置架构：** 独立 GIS Application Runtime；Core 不依赖
 > Vue；地图引擎通过 Adapter 接入\
 > **官方 UI 技术栈：** Vue 3 + TypeScript + CSS\
@@ -28,7 +28,7 @@ State 连接 Runtime。组件销毁须继续取消自己创建的订阅；Runtim
 
 ### 1.1 Vue UI 的定位
 
-`@joinmap/ui-vue` 是 GIS Application Runtime 的官方 Vue UI
+`@gis-kit/ui-vue` 是 GIS Application Runtime 的官方 Vue UI
 Adapter。它负责将 Runtime 暴露的应用能力呈现为 Vue
 界面，并提供面板、工具栏、弹窗、布局和 UI 扩展机制。
 
@@ -90,15 +90,15 @@ packages/
 ### 2.1 依赖规则
 
 ``` text
-@joinmap/ui-vue
+@gis-kit/ui-vue
    ├── Vue 3
-   └── @joinmap/gis-core (public API only)
+   └── @gis-kit/gis-core (public API only)
 
-@joinmap/adapter-ol
+@gis-kit/adapter-ol
    ├── OpenLayers
-   └── @joinmap/gis-core (public API only)
+   └── @gis-kit/gis-core (public API only)
 
-@joinmap/gis-core
+@gis-kit/gis-core
    └── TypeScript / platform APIs
 ```
 
@@ -127,7 +127,7 @@ import {
   useMap,
   useLayers,
   usePanel,
-} from '@joinmap/ui-vue'
+} from '@gis-kit/ui-vue'
 
 // 官方面板按需导入
 import {
@@ -135,13 +135,13 @@ import {
   LegendPanel,
   LayerManagerPanel,
   Toolbar,
-} from '@joinmap/ui-vue/panels'
+} from '@gis-kit/ui-vue/panels'
 
 // 样式
-import '@joinmap/ui-vue/style.css'
+import '@gis-kit/ui-vue/style.css'
 ```
 
-不要让用户依赖 `@joinmap/ui-vue/src/...`
+不要让用户依赖 `@gis-kit/ui-vue/src/...`
 这样的内部路径。需要稳定的公共导出和明确的 package exports。
 
 ------------------------------------------------------------------------
@@ -153,9 +153,9 @@ import '@joinmap/ui-vue/style.css'
 推荐应用入口：
 
 ``` ts
-import { createGISApp } from '@joinmap/gis-core'
-import { createOLAdapter } from '@joinmap/adapter-ol'
-import { createVueUI } from '@joinmap/ui-vue'
+import { createGISApp } from '@gis-kit/gis-core'
+import { createOLAdapter } from '@gis-kit/adapter-ol'
+import { createVueUI } from '@gis-kit/ui-vue'
 
 const app = createGISApp({
   id: 'network-monitor',
@@ -434,7 +434,7 @@ Core 只定义与 UI 框架无关的 `PanelDescriptor` 元数据。Vue UI 定义
 
 ``` ts
 import type { Component } from 'vue'
-import type { PanelDescriptor, PanelPosition } from '@joinmap/gis-core'
+import type { PanelDescriptor, PanelPosition } from '@gis-kit/gis-core'
 
 export interface VuePanelDefinition extends PanelDescriptor {
   icon?: string
@@ -553,7 +553,7 @@ export interface PanelService {
 
 ``` vue
 <script setup lang="ts">
-import { useLayers } from '@joinmap/ui-vue'
+import { useLayers } from '@gis-kit/ui-vue'
 
 const { layers, setVisibility } = useLayers()
 </script>
@@ -689,7 +689,7 @@ interface SearchPanelProps {
 只接收并渲染定义：
 
 ``` ts
-import type { LegendDefinition, LegendItem, LegendStop } from '@joinmap/gis-core'
+import type { LegendDefinition, LegendItem, LegendStop } from '@gis-kit/gis-core'
 ```
 
 不要让 LegendPanel 自己根据原始 GeoJSON
@@ -1254,7 +1254,7 @@ await app.init(config)
 await app.layers.add(layerConfig)
 ```
 
-自定义 UI 可以使用 Runtime API，而无需 `@joinmap/ui-vue`。Vue UI
+自定义 UI 可以使用 Runtime API，而无需 `@gis-kit/ui-vue`。Vue UI
 是官方默认实现，不是 Runtime 的运行前提。
 
 如果用户只想使用官方某个 composable
@@ -1733,7 +1733,7 @@ ui-vue 公开 FeatureDetails 和 PropertiesPanel，属性面板与 FeaturePopup 
 
 Overlay 图层/图例默认位于右上/右下；属性抽屉从最右侧出现时整列左移。宽于 1100px 时图层/图例列延伸到底部，1100px 及以下统一预留状态行，图例底部锚点不随抽屉显隐跳动。900px 及以下采用右侧属性覆盖与图层/图例临时隐藏策略，关闭恢复原面板状态，不再使用底部抽屉。
 
-@joinmap/ol-vue 仅保留可选高级结果列表 createOLResultsUI；基础工具栏、属性联动和状态栏由默认 UI 和适配器提供，Core 与 UI 保持引擎无关。详见 doc/ol-vue-api.md。
+@gis-kit/ol-vue 仅保留可选高级结果列表 createOLResultsUI；基础工具栏、属性联动和状态栏由默认 UI 和适配器提供，Core 与 UI 保持引擎无关。详见 doc/ol-vue-api.md。
 
 侧栏 width 参与 Grid 占位，同侧可见面板取 CSS max；Overlay 属性抽屉单独计算宽度，不影响图层/图例列。数字尺寸转为 px，尺寸应用到 PanelHost。优先级为面板 width > left/rightPanelWidth > Overlay 的 overlayPanelWidth > panelWidth > 布局默认值；响应式布局限制宽度，窄屏属性仍位于右侧。主题变量映射见 doc/vue-ui-theme-tokens.md。
 

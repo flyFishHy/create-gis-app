@@ -223,16 +223,16 @@ importers:
 
   examples/basic-vue:
     dependencies:
-      '@joinmap/adapter-ol':
+      '@gis-kit/adapter-ol':
         specifier: workspace:*
         version: link:../../packages/adapter-ol
-      '@joinmap/gis-core':
+      '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@joinmap/ol-extensions':
+      '@gis-kit/ol-extensions':
         specifier: workspace:*
         version: link:../../packages/ol-extensions
-      '@joinmap/ui-vue':
+      '@gis-kit/ui-vue':
         specifier: workspace:*
         version: link:../../packages/ui-vue
       ol:
@@ -244,7 +244,7 @@ importers:
 
   examples/sector-webgl:
     dependencies:
-      '@joinmap/ol-extensions':
+      '@gis-kit/ol-extensions':
         specifier: workspace:*
         version: link:../../packages/ol-extensions
       ol:
@@ -253,7 +253,7 @@ importers:
 
   packages/adapter-ol:
     dependencies:
-      '@joinmap/gis-core':
+      '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../core
       ol:
@@ -274,13 +274,13 @@ importers:
 
   packages/ol-vue:
     dependencies:
-      '@joinmap/adapter-ol':
+      '@gis-kit/adapter-ol':
         specifier: workspace:*
         version: link:../adapter-ol
-      '@joinmap/gis-core':
+      '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../core
-      '@joinmap/ui-vue':
+      '@gis-kit/ui-vue':
         specifier: workspace:*
         version: link:../ui-vue
       ol:
@@ -293,7 +293,7 @@ importers:
 
   packages/ui-vue:
     dependencies:
-      '@joinmap/gis-core':
+      '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../core
       '@js-temporal/polyfill':

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import VectorLayer from 'ol/layer/Vector.js';
 import { createOLAdapter, useOLMap } from '../../src/index.js';
 

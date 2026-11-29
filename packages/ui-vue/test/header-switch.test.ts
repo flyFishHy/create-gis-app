@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createOLAdapter, useOLMap, useOLTools } from '../../adapter-ol/src/index.js';
 import { createVueUI } from '../src/vue-ui.js';
 

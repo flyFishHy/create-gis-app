@@ -1,4 +1,4 @@
-import type { LayerConfig } from '@joinmap/gis-core';
+import type { LayerConfig } from '@gis-kit/gis-core';
 import TileLayer from 'ol/layer/Tile.js';
 import type TileSource from 'ol/source/Tile.js';
 import type { LayerBinding } from './layer-binding.js';

@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
-import { createGISApp } from '@joinmap/gis-core';
-import type { SearchResult } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
+import type { SearchResult } from '@gis-kit/gis-core';
 import { createVueUI } from '../src/vue-ui.js';
 import {
   FakeMapAdapter,

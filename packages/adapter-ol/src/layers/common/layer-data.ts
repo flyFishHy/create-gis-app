@@ -1,4 +1,4 @@
-import type { DataService, DataSet, DataSourceConfig, ResourceScope } from '@joinmap/gis-core';
+import type { DataService, DataSet, DataSourceConfig, ResourceScope } from '@gis-kit/gis-core';
 
 export function loadOwnedDataSet<T>(
   data: DataService,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { LegendDefinition, LayerStyle } from '@joinmap/gis-core';
+import type { LegendDefinition, LayerStyle } from '@gis-kit/gis-core';
 import LegendSwatch from './LegendSwatch.vue';
 const props = withDefaults(
   defineProps<{

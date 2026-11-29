@@ -1,6 +1,6 @@
 import 'ol/ol.css';
-import { SectorWebGLLayer } from '@joinmap/ol-extensions';
-import type { CellGeoJSON } from '@joinmap/ol-extensions';
+import { SectorWebGLLayer } from '@gis-kit/ol-extensions';
+import type { CellGeoJSON } from '@gis-kit/ol-extensions';
 import Map from 'ol/Map.js';
 import View from 'ol/View.js';
 import { fromLonLat } from 'ol/proj.js';

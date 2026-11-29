@@ -818,8 +818,8 @@ packages/core/
 
 ```ts
 // 使用者不变
-import { createGISApp } from '@joinmap/gis-core';
-import { createOLAdapter } from '@joinmap/adapter-ol';
+import { createGISApp } from '@gis-kit/gis-core';
+import { createOLAdapter } from '@gis-kit/adapter-ol';
 
 const app = createGISApp().use(createOLAdapter());
 await app.init({ map: { projection: 'EPSG:3857' } });
@@ -844,8 +844,8 @@ config/*                 → core JSON types
 
 Core 任何模块      ✗ 不能 import ol、vue、element-plus
 Core              ✗ 不能 import adapter-ol、ui-vue、ol-vue
-Adapter-OL         ✓ 可以 import @joinmap/gis-core
-UI-Vue             ✓ 可以 import @joinmap/gis-core
+Adapter-OL         ✓ 可以 import @gis-kit/gis-core
+UI-Vue             ✓ 可以 import @gis-kit/gis-core
 UI-Vue             ✗ 不应直接依赖 OpenLayers 具体对象
 ```
 
@@ -1093,7 +1093,7 @@ Core 不能依赖 OpenLayers 和 Vue，UI 行为变化要列在迁移说明里�
 
 一个阶段完成应满足：
 
-1. **API 兼容**：`@joinmap/gis-core` 根导出的既有函数和类型没有无意删除，示例可编译。
+1. **API 兼容**：`@gis-kit/gis-core` 根导出的既有函数和类型没有无意删除，示例可编译。
 2. **功能正确**：Group own/effective 显隐符合约定，实例/Service 入口通知一致，重复引擎调用消除。
 3. **资源安全**：异常路径不遗留可访问的图层、Provider、Dataset、Observer，生命周期终态确定。
 4. **异常可诊断**：原始错误和清理错误都能定位，不伪造失败原因为“配置错误”。

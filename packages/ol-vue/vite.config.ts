@@ -11,7 +11,7 @@ export default defineConfig({
     },
     rollupOptions: {
       external: (id) =>
-        id === 'vue' || id.startsWith('@joinmap/') || id === 'ol' || id.startsWith('ol/'),
+        id === 'vue' || id.startsWith('@gis-kit/') || id === 'ol' || id.startsWith('ol/'),
     },
   },
 });

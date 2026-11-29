@@ -4,7 +4,7 @@
 > 项目：create-gis-app  
 > 版本：V1.0  
 > 技术栈：Vue 3 + TypeScript + Element Plus  
-> 所属模块：`@joinmap/ui-vue`  
+> 所属模块：`@gis-kit/ui-vue`\
 > 设计状态：V1 已实现  
 > 核心目标：实现支持小时、天、周、月、年等粒度的通用时间选择组件，并与 GIS Runtime 和时序播放能力保持解耦。
 
@@ -12,8 +12,8 @@
 
 ## 仓库接入
 
-`@joinmap/ui-vue` 从同一入口导出 `TimeFilterPicker` 和 `TimePicker`。独立挂载时引入
-`@joinmap/ui-vue/style.css`，通过 `v-model` 接收 `TimeSelection | null`。内置看板使用
+`@gis-kit/ui-vue` 从同一入口导出 `TimeFilterPicker` 和 `TimePicker`。独立挂载时引入
+`@gis-kit/ui-vue/style.css`，通过 `v-model` 接收 `TimeSelection | null`。内置看板使用
 现有的 `time` 面板。在 `ui.timePicker` 设置选择选项，通过
 `ui.panels: [{ id: 'time', visible: false }]` 隐藏面板。已提交的看板选择可从
 `app.context.state.snapshot().extensions['vue-ui'].timeSelection` 读取。
@@ -3041,7 +3041,7 @@ V1 不需要。
 继续放在：
 
 ```text
-@joinmap/ui-vue
+@gis-kit/ui-vue
 ```
 
 中。

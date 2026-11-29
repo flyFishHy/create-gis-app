@@ -1,4 +1,4 @@
-import type { GISApp } from '@joinmap/gis-core';
+import type { GISApp } from '@gis-kit/gis-core';
 import type { ToolbarService } from '../../types.js';
 
 /** Presentation of known basics, rather than a second tool registry. */

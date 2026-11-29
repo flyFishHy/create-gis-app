@@ -504,7 +504,7 @@ type and add `handle.identify` there. This example wraps a source that the
 application manages and may share:
 
 ```ts
-import { createOLLayerHandle } from '@joinmap/adapter-ol'
+import { createOLLayerHandle } from '@gis-kit/adapter-ol'
 import TileLayer from 'ol/layer/Tile.js'
 import TileWMS from 'ol/source/TileWMS.js'
 

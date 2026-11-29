@@ -1,5 +1,5 @@
 import { nextTick, onBeforeUnmount, shallowRef } from 'vue';
-import type { GISApp, LayerInstance } from '@joinmap/gis-core';
+import type { GISApp, LayerInstance } from '@gis-kit/gis-core';
 
 const openStyleEditors = new WeakSet<GISApp>();
 

@@ -1,5 +1,5 @@
-import { ResourceScopeImpl } from '@joinmap/gis-core';
-import type { AppContext, JsonValue, MapLayerHandle } from '@joinmap/gis-core';
+import { ResourceScopeImpl } from '@gis-kit/gis-core';
+import type { AppContext, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
 import type { GeoJSONLayerConfig } from '../ol-layer-config.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import VectorLayer from 'ol/layer/Vector.js';

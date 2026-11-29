@@ -1,4 +1,4 @@
-import type { MapLayerHandle } from '@joinmap/gis-core';
+import type { MapLayerHandle } from '@gis-kit/gis-core';
 import type OlMap from 'ol/Map.js';
 import type { LayerBinding, WritableVectorTarget } from '../layers/common/layer-binding.js';
 

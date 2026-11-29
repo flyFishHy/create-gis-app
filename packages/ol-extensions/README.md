@@ -1,9 +1,9 @@
-# @joinmap/ol-extensions
+# @gis-kit/ol-extensions
 
 面向普通 OpenLayers 项目的扩展包。当前 `SectorWebGLLayer` 使用 OpenLayers 10.11.0 和 WebGL2，在 Worker 中处理 WGS84 GeoJSON Point 并绘制多频点扇形。
 
 ```sh
-pnpm --filter @joinmap/example-sector-webgl dev
+pnpm --filter @gis-kit/example-sector-webgl dev
 ```
 
 示例从子包的 ESM 构建产物导入图层和 Worker。GeoJSON 模式通过 `fields` 映射方位角、频点和可选的业务 ID，再调用 `await layer.setData(urlOrFeatureCollection)`。URL 相对于应用的页面地址解析。方位角以北为 0°，顺时针递增，几何配置的半径和圈间距以地面米计。

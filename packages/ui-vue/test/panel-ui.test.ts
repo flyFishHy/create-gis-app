@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { computed, defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createVueUI } from '../src/vue-ui.js';
 import { PanelRegistry } from '../src/panels/panel-registry.js';
 import PanelShell from '../src/components/PanelShell.vue';
-import { usePanelHeader, type GISUIContext } from '@joinmap/ui-vue';
+import { usePanelHeader, type GISUIContext } from '@gis-kit/ui-vue';
 
 const Content = defineComponent({ render: () => h('p', 'Panel content') });
 

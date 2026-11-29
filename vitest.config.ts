@@ -8,10 +8,10 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@joinmap/gis-core': fileURLToPath(new URL('./packages/core/src/index.ts', root)),
-      '@joinmap/adapter-ol': fileURLToPath(new URL('./packages/adapter-ol/src/index.ts', root)),
-      '@joinmap/ui-vue': fileURLToPath(new URL('./packages/ui-vue/src/index.ts', root)),
-      '@joinmap/ol-vue': fileURLToPath(new URL('./packages/ol-vue/src/index.ts', root)),
+      '@gis-kit/gis-core': fileURLToPath(new URL('./packages/core/src/index.ts', root)),
+      '@gis-kit/adapter-ol': fileURLToPath(new URL('./packages/adapter-ol/src/index.ts', root)),
+      '@gis-kit/ui-vue': fileURLToPath(new URL('./packages/ui-vue/src/index.ts', root)),
+      '@gis-kit/ol-vue': fileURLToPath(new URL('./packages/ol-vue/src/index.ts', root)),
     },
   },
   test: {

@@ -1,4 +1,4 @@
-import type { UITimePickerConfig } from '@joinmap/gis-core';
+import type { UITimePickerConfig } from '@gis-kit/gis-core';
 
 export const timeGranularities = ['hour', 'day', 'week', 'month', 'year'] as const;
 export const timeSelectionModes = ['single', 'range', 'custom-range'] as const;

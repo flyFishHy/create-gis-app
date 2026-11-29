@@ -1,5 +1,5 @@
 {
-  "name": "@joinmap/adapter-ol",
+  "name": "@gis-kit/adapter-ol",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "clean": "tsc -b tsconfig.json --clean"
   },
   "dependencies": {
-    "@joinmap/gis-core": "workspace:*",
+    "@gis-kit/gis-core": "workspace:*",
     "ol": "^10.11.0"
   }
 }

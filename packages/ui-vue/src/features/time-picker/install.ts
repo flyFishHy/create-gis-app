@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue';
-import type { UITimePickerConfig } from '@joinmap/gis-core';
+import type { UITimePickerConfig } from '@gis-kit/gis-core';
 import type { TimeSelection } from '../../components/time-picker/types.js';
 import TimePickerPanel from './TimePickerPanel.vue';
 import type { PanelService } from '../../types.js';

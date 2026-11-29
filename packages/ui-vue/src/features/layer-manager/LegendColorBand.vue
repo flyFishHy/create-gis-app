@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { LayerLegendEntry } from '@joinmap/gis-core';
+import type { LayerLegendEntry } from '@gis-kit/gis-core';
 const props = defineProps<{ legend: LayerLegendEntry; layerColor: string; label: string }>();
 const bandColors = computed(() => {
   const definition = props.legend;

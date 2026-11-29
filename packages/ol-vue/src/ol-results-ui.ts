@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, onBeforeUnmount } from 'vue';
-import { useOLTools } from '@joinmap/adapter-ol';
-import type { VueUIPlugin } from '@joinmap/ui-vue';
+import { useOLTools } from '@gis-kit/adapter-ol';
+import type { VueUIPlugin } from '@gis-kit/ui-vue';
 
 /** Optional advanced result list; the normal toolbar/status/properties need no extension. */
 export function createOLResultsUI(): VueUIPlugin {

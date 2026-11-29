@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createOLAdapter, useOLMap } from '../../adapter-ol/src/index.js';
 import { createVueUI } from '../../ui-vue/src/vue-ui.js';
 

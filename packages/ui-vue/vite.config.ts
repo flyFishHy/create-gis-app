@@ -12,7 +12,7 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rollupOptions: {
-      external: ['vue', '@joinmap/gis-core'],
+      external: ['vue', '@gis-kit/gis-core'],
     },
   },
 });

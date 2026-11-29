@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import type { GISApp } from '@joinmap/gis-core';
+import type { GISApp } from '@gis-kit/gis-core';
 import { getVueUIAdapter } from './adapter/vue-ui-adapter.js';
 import GISUIRoot from './GISUIRoot.vue';
 

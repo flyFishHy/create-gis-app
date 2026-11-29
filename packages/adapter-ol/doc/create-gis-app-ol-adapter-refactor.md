@@ -475,7 +475,7 @@ test/
 `map/layer-collection.ts` 管理原生图层绑定和顺序。图层工厂从插件入口注册。
 样式与图例规则同属 `style-controller.ts`，字段与时间缓存同属 `vector-properties.ts`。
 工具注册和公开控制器装配在 `install-ol-tools.ts`，交互会话、量算和数据写入各有独立模块。
-包内引用直接指向实际模块，业务仍从 `@joinmap/adapter-ol` 包根导入。
+包内引用直接指向实际模块，业务仍从 `@gis-kit/adapter-ol` 包根导入。
 
 ---
 
@@ -510,7 +510,7 @@ import type BaseLayer from 'ol/layer/Base.js'
 import type VectorLayer from 'ol/layer/Vector.js'
 import type VectorSource from 'ol/source/Vector.js'
 import type Projection from 'ol/proj/Projection.js'
-import type { MapLayerHandle, DataSet } from '@joinmap/gis-core'
+import type { MapLayerHandle, DataSet } from '@gis-kit/gis-core'
 
 type LayerOwnership = 'adapter-owned' | 'external'
 
@@ -1255,7 +1255,7 @@ pnpm build
 
 - 所有实现只能修改与本次 PR 目标直接相关的模块。
 - 新增图层类型不得直接修改 `OLMapAdapter` 巨型 switch 分支；必须通过 `LayerTypeDefinition`。
-- 代码不得从 `adapter-ol` 导入 `@joinmap/ui-vue`、Vue 或 UI 内部样式路径。
+- 代码不得从 `adapter-ol` 导入 `@gis-kit/ui-vue`、Vue 或 UI 内部样式路径。
 - 不得为了消除报错而增加大面积 `as any`、`!`、`eslint-disable`。
 - 不得把所有私有模块通过 `src/index.ts` 导出成新的公共 API。
 - 把 `try/finally` 清理与依赖 owner 放在同一个职责模块。
@@ -1306,7 +1306,7 @@ pnpm build
 请基于仓库当前 main 分支，对 packages/adapter-ol 做渐进式重构。
 设计参考：create-gis-app-ol-adapter-refactor.md。
 
-总体目标：保留 @joinmap/adapter-ol 公开 API 和 gis-core 契约，
+总体目标：保留 @gis-kit/adapter-ol 公开 API 和 gis-core 契约，
 将 OLMapAdapter 重构为薄适配器门面，逐步拆出地图、图层工厂、
 Vector 能力、数据绑定、交互桥接和工具子系统。
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { PanelPosition } from '@joinmap/gis-core';
+import type { PanelPosition } from '@gis-kit/gis-core';
 import { useGISUI } from '../use-gis-ui.js';
 import { panelSlot } from '../layouts/layout-regions.js';
 import PanelHost from './PanelHost.vue';

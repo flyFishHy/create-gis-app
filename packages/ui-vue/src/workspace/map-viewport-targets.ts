@@ -1,3 +1,3 @@
-import type { GISApp } from '@joinmap/gis-core';
+import type { GISApp } from '@gis-kit/gis-core';
 
 export const mapViewportTargets = new WeakMap<GISApp, HTMLElement>();

@@ -12,7 +12,7 @@ import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
 import TileLayer from 'ol/layer/Tile.js';
 import CircleStyle from 'ol/style/Circle.js';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createOLAdapter, createOLLayerHandle, useOLMap, useOLTools } from '../src/index.js';
 
 beforeEach(() =>

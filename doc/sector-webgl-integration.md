@@ -15,7 +15,7 @@
 - 业务频点应来自可数值比较的同一编码体系，跨制式数据先明确转换口径。当前按归一化坐标和方位角分组、按频点降序分圈。同频点共用一个扇形并保留各条记录，超限频点保留属性，过滤后重新排圈。
 - **统一波束角用 `geometry.angles: [60]`。** 60° 是可替换的业务示例，单元素数组会应用到所有圈层。半径和圈间距使用地面米，方位角由各记录决定。
 - 大批量数据优先传同源 URL，由 Worker 下载和解析。相对 URL 按页面地址解析。跨域部署需验证 Worker 请求的 CORS 和鉴权。现有 `setData(url)` 使用 Worker 原生 fetch，若接口必须提供自定义请求头，可采用同源代理或由业务请求后传对象，并实测对象克隆成本。
-- 仓库内使用 `@joinmap/ol-extensions` 工作区依赖，宿主与扩展共享 OpenLayers 10.11.x。该子包目前是私有工作区包。独立仓库接入需要安排构建产物分发，并在宿主的生产构建中核对 Worker 产物路径、同源访问和 CSP。运行环境需支持 WebGL2。
+- 仓库内使用 `@gis-kit/ol-extensions` 工作区依赖，宿主与扩展共享 OpenLayers 10.11.x。该子包目前是私有工作区包。独立仓库接入需要安排构建产物分发，并在宿主的生产构建中核对 Worker 产物路径、同源访问和 CSP。运行环境需支持 WebGL2。
 
 ## Runtime 接入示例
 
@@ -24,9 +24,9 @@
 先安装 OpenLayers adapter 和业务插件，再把应用配置传给 `app.init()`。下面给出最小图层工厂示例，实际实现见 [sector-layer.ts](../examples/basic-vue/src/sector-layer.ts)。
 
 ```ts
-import type { GISPlugin, LayerConfig } from '@joinmap/gis-core';
-import { createOLLayerHandle, useOLMap } from '@joinmap/adapter-ol';
-import { SectorWebGLLayer } from '@joinmap/ol-extensions';
+import type { GISPlugin, LayerConfig } from '@gis-kit/gis-core';
+import { createOLLayerHandle, useOLMap } from '@gis-kit/adapter-ol';
+import { SectorWebGLLayer } from '@gis-kit/ol-extensions';
 
 function dataUrl(config: LayerConfig): string {
   const source = config.source;
@@ -107,7 +107,7 @@ app.use(sectorPlugin);
 在已有 EPSG:3857 地图中创建与上文相同的图层，然后执行 `map.addLayer(layer)` 和 `await layer.setData(url)`。页面在 `singleclick` 中调用 `layer.pick(map, event.pixel)`，使用全部命中结果构建候选列表，用户选定后调用 `layer.setHighlight(recordId)`。清除高亮传 `null`。永久卸载时解绑页面事件、`map.removeLayer(layer)`、`layer.dispose()`。可先运行仓库示例核对单击和高亮行为。
 
 ```sh
-pnpm --filter @joinmap/example-sector-webgl dev
+pnpm --filter @gis-kit/example-sector-webgl dev
 ```
 
 ## 接入顺序与验收

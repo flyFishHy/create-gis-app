@@ -4,9 +4,9 @@
 
 当前项目采用三个独立模块：
 
-- `@joinmap/gis-core`：框架无关的 GIS Runtime，负责应用生命周期、统一配置和业务能力管理。
-- `@joinmap/adapter-ol`：OpenLayers 地图引擎适配器，负责地图、图层和交互能力。
-- `@joinmap/ui-vue`：Vue 3 UI 实现，负责布局、面板和用户交互界面。
+- `@gis-kit/gis-core`：框架无关的 GIS Runtime，负责应用生命周期、统一配置和业务能力管理。
+- `@gis-kit/adapter-ol`：OpenLayers 地图引擎适配器，负责地图、图层和交互能力。
+- `@gis-kit/ui-vue`：Vue 3 UI 实现，负责布局、面板和用户交互界面。
 
 项目目标是：**业务应用通过统一的 `appConfig` 配置 GIS 应用，不需要直接使用 Vue 开发，也不应该依赖具体地图引擎的实现细节。**
 
@@ -617,11 +617,11 @@ app.use(createVueUI())
 ### 8.1 应用入口
 
 ```ts
-import { createGISApp } from '@joinmap/gis-core'
-import { createOLAdapter } from '@joinmap/adapter-ol'
-import { createVueUI } from '@joinmap/ui-vue'
+import { createGISApp } from '@gis-kit/gis-core'
+import { createOLAdapter } from '@gis-kit/adapter-ol'
+import { createVueUI } from '@gis-kit/ui-vue'
 import 'ol/ol.css'
-import '@joinmap/ui-vue/style.css'
+import '@gis-kit/ui-vue/style.css'
 
 const app = createGISApp({
   id: 'basic-vue-example',

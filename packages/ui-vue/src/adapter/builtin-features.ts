@@ -1,5 +1,5 @@
 import type { Component, ShallowRef } from 'vue';
-import type { ResourceScope, UIConfig } from '@joinmap/gis-core';
+import type { ResourceScope, UIConfig } from '@gis-kit/gis-core';
 import LayerManagerPanel from '../features/layer-manager/LayerManagerPanel.vue';
 import LegendPanel from '../features/legend/LegendPanel.vue';
 import MapStatusPanel from '../panels/MapStatusPanel.vue';

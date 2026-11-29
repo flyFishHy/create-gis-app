@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import type { FeatureReference } from '@joinmap/gis-core';
+import type { FeatureReference } from '@gis-kit/gis-core';
 import { useGISApp } from '../use-gis-app.js';
 import { useGISUI } from '../use-gis-ui.js';
 import FeatureDetails from '../components/FeatureDetails.vue';

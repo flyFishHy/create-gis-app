@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createFakeMapPlugin, FakeMapAdapter } from '../../core/test/fake-map.js';
 import { createVueUI } from '../src/vue-ui.js';
 import type { GISUIContext } from '../src/types.js';

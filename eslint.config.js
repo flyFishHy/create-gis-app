@@ -69,7 +69,7 @@ export default defineConfig([
               message: 'Keep Core independent of Vue and OpenLayers.',
             },
             {
-              regex: '^(?:@joinmap/|(?:\\.{1,2}/)+)(?:adapter-ol|ui-vue|ol-vue)(?:/|$)',
+              regex: '^(?:@gis-kit/|(?:\\.{1,2}/)+)(?:adapter-ol|ui-vue|ol-vue)(?:/|$)',
               message: 'Keep Core independent of adapter and UI packages.',
             },
           ],
@@ -85,7 +85,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: '^(?:ol|(?:@joinmap/|(?:\\.{1,2}/)+)(?:adapter-ol|ol-vue))(?:/|$)',
+              regex: '^(?:ol|(?:@gis-kit/|(?:\\.{1,2}/)+)(?:adapter-ol|ol-vue))(?:/|$)',
               message: 'Use the public Core API for map capabilities in ui-vue.',
             },
           ],

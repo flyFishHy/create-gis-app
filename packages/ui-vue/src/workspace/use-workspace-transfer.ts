@@ -1,5 +1,5 @@
 import { shallowRef, useTemplateRef } from 'vue';
-import { parseGISAppConfig, type GISApp } from '@joinmap/gis-core';
+import { parseGISAppConfig, type GISApp } from '@gis-kit/gis-core';
 import type { LocaleService } from '../types.js';
 import { captureWorkspaceConfig } from '../workspace-config.js';
 

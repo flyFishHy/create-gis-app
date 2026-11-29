@@ -1,4 +1,4 @@
 import type { InjectionKey } from 'vue';
-import type { GISApp } from '@joinmap/gis-core';
+import type { GISApp } from '@gis-kit/gis-core';
 
-export const GISAppKey: InjectionKey<GISApp> = Symbol('joinmap.gis-app');
+export const GISAppKey: InjectionKey<GISApp> = Symbol('gis-kit.gis-app');

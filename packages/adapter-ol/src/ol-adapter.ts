@@ -1,5 +1,5 @@
-import type { AppContext, GISApp, GISPlugin, LayerConfig, MapLayerHandle } from '@joinmap/gis-core';
-import { defineLayerType } from '@joinmap/gis-core';
+import type { AppContext, GISApp, GISPlugin, LayerConfig, MapLayerHandle } from '@gis-kit/gis-core';
+import { defineLayerType } from '@gis-kit/gis-core';
 import type OlMap from 'ol/Map.js';
 import type BaseLayer from 'ol/layer/Base.js';
 import VectorLayer from 'ol/layer/Vector.js';

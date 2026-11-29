@@ -3,7 +3,7 @@ import Map from 'ol/Map.js';
 import View from 'ol/View.js';
 import { unByKey } from 'ol/Observable.js';
 import { fromLonLat } from 'ol/proj.js';
-import { SectorWebGLLayer } from '@joinmap/ol-extensions';
+import { SectorWebGLLayer } from '@gis-kit/ol-extensions';
 
 const [x, y] = fromLonLat([108.95, 34.26]);
 const dataset = document.querySelector<HTMLSelectElement>('#dataset')!;

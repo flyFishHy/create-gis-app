@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue';
 import type { Component, ShallowRef } from 'vue';
-import type { GISApp } from '@joinmap/gis-core';
+import type { GISApp } from '@gis-kit/gis-core';
 import type { GISUIContext } from './types.js';
 import { regionWidth } from './panels/panel-size.js';
 import { GISAppKey } from './injection.js';

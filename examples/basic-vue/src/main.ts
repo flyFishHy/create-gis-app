@@ -1,13 +1,13 @@
-import { createGISApp, parseGISAppConfig } from '@joinmap/gis-core';
-import { createOLAdapter } from '@joinmap/adapter-ol';
-import { createVueUI, loadWorkspaceConfig } from '@joinmap/ui-vue';
+import { createGISApp, parseGISAppConfig } from '@gis-kit/gis-core';
+import { createOLAdapter } from '@gis-kit/adapter-ol';
+import { createVueUI, loadWorkspaceConfig } from '@gis-kit/ui-vue';
 import appConfig from './appConfig.json';
 import { sectorPlugin } from './sector-layer.js';
 import 'ol/ol.css';
-import '@joinmap/ui-vue/style.css';
+import '@gis-kit/ui-vue/style.css';
 import './style.css';
 
-const workspaceStorageKey = 'joinmap.basic-vue.workspace.v1';
+const workspaceStorageKey = 'gis-kit.basic-vue.workspace.v1';
 const defaults = parseGISAppConfig(appConfig);
 const saved = loadWorkspaceConfig(workspaceStorageKey, defaults);
 function createApp() {

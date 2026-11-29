@@ -1,4 +1,4 @@
-import type { LayerLegend, LayerStyle } from '@joinmap/gis-core';
+import type { LayerLegend, LayerStyle } from '@gis-kit/gis-core';
 
 export interface UniformLayerStyle {
   fillColor: string;

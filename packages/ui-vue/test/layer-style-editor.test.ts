@@ -1,4 +1,4 @@
-import { createGISApp, type LayerStyle } from '@joinmap/gis-core';
+import { createGISApp, type LayerStyle } from '@gis-kit/gis-core';
 import { flushPromises } from '@vue/test-utils';
 import { expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';

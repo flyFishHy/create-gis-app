@@ -1,4 +1,4 @@
-import type { GISPlugin } from '@joinmap/gis-core';
+import type { GISPlugin } from '@gis-kit/gis-core';
 
 export interface ExamplePluginOptions {
   readonly prefix?: string;

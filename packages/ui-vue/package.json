@@ -1,5 +1,5 @@
 {
-  "name": "@joinmap/ui-vue",
+  "name": "@gis-kit/ui-vue",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
     "clean": "tsc -b tsconfig.app.json tsconfig.node.json --clean"
   },
   "dependencies": {
-    "@joinmap/gis-core": "workspace:*",
+    "@gis-kit/gis-core": "workspace:*",
     "@js-temporal/polyfill": "0.5.1",
     "dayjs": "1.11.19",
     "element-plus": "2.11.8"

@@ -8,7 +8,7 @@ import type {
   MapStateSnapshot,
   MapViewService,
   Unsubscribe,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 import { toLonLat } from 'ol/proj.js';
 import type OlMap from 'ol/Map.js';
 import { unByKey } from 'ol/Observable.js';

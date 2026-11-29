@@ -1,6 +1,6 @@
 # Vue UI CSS tokens
 
-Import `@joinmap/ui-vue/style.css` once. Theme values are scoped to `.gis-ui-root`
+Import `@gis-kit/ui-vue/style.css` once. Theme values are scoped to `.gis-ui-root`
 and can be overridden with `ThemeOptions.tokens` or ordinary CSS. TypeScript
 token names map to these CSS custom properties:
 

@@ -4,7 +4,7 @@ import type {
   LayerConfig,
   LegendItem,
   LegendValue,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 import Feature from 'ol/Feature.js';
 import type VectorLayer from 'ol/layer/Vector.js';
 import Style from 'ol/style/Style.js';

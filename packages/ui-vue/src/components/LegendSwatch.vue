@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { LayerStyle } from '@joinmap/gis-core';
+import type { LayerStyle } from '@gis-kit/gis-core';
 
 const props = defineProps<{ color?: string; symbol?: string; layerStyle?: LayerStyle }>();
 const width = computed(() => props.layerStyle?.strokeWidth ?? 2);

@@ -1,4 +1,4 @@
-import { parseGISAppConfig } from '@joinmap/gis-core';
+import { parseGISAppConfig } from '@gis-kit/gis-core';
 import type {
   AppState,
   GISApp,
@@ -6,7 +6,7 @@ import type {
   LayerConfig,
   LayerInstance,
   UIConfig,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 
 const initialLayers = new WeakMap<GISApp, WeakSet<LayerInstance>>();
 

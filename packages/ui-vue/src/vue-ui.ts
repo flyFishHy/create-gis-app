@@ -1,4 +1,4 @@
-import type { GISPlugin } from '@joinmap/gis-core';
+import type { GISPlugin } from '@gis-kit/gis-core';
 import './styles.scss';
 import { installBuiltinFeatures } from './adapter/builtin-features.js';
 import { createUIContext } from './adapter/create-ui-context.js';

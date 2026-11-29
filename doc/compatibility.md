@@ -9,15 +9,15 @@ declared.
 | Node.js | `>=20.19.0` (strict engine check) |
 | pnpm | `>=12.14.0`; lockfile generated with pnpm 12.14.0 |
 | TypeScript | 5.7 or newer; packages emit ESM and declarations |
-| Vue | Vue 3.5 (`@joinmap/ui-vue` peer range `^3.5.0`) |
-| OpenLayers | OpenLayers 10 (`@joinmap/adapter-ol` range `^10.11.0`) |
+| Vue | Vue 3.5 (`@gis-kit/ui-vue` peer range `^3.5.0`) |
+| OpenLayers | OpenLayers 10 (`@gis-kit/adapter-ol` range `^10.11.0`) |
 | Browser DOM | Required by Vue UI and OL/Vue integration when mounted; Core can run headlessly |
 
 Core is framework-neutral and its package entry exports ESM plus declarations.
 The Vue package exposes its root API and `./style.css`; the OpenLayers package
 exposes its root API. Internal `src` paths are not supported imports.
 
-`@joinmap/ol-vue` exposes optional createOLResultsUI. Normal tools/properties/status
+`@gis-kit/ol-vue` exposes optional createOLResultsUI. Normal tools/properties/status
 need only createOLAdapter and createVueUI. createOLTools, createOLToolsUI and
 OLMapStatus are removed; the adapter installs tools unless tools:false. Core and
 generic Vue UI remain independent of the optional OL results integration.

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createVueUI } from '../src/vue-ui.js';
 import { createFakeLayerDefinition, createFakeMapPlugin } from '../../core/test/fake-map.js';
 

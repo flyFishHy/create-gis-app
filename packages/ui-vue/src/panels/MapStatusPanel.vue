@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { GISApp } from '@joinmap/gis-core';
+import type { GISApp } from '@gis-kit/gis-core';
 
 // Keep the last displayed position across status-panel remounts without retaining the app.
 const lastPointerByApp = new WeakMap<GISApp, readonly [number, number]>();

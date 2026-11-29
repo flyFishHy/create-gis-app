@@ -1,4 +1,4 @@
-import type { DataSet, JsonValue, MapLayerHandle } from '@joinmap/gis-core';
+import type { DataSet, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
 import type BaseLayer from 'ol/layer/Base.js';
 import type VectorLayer from 'ol/layer/Vector.js';
 import type VectorSource from 'ol/source/Vector.js';

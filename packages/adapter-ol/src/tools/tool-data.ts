@@ -1,4 +1,4 @@
-import type { JsonValue } from '@joinmap/gis-core';
+import type { JsonValue } from '@gis-kit/gis-core';
 import Feature from 'ol/Feature.js';
 import type GeoJSON from 'ol/format/GeoJSON.js';
 import type { WriteOptions } from 'ol/format/Feature.js';

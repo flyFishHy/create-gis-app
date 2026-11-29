@@ -1,6 +1,6 @@
-import { createGISApp, parseGISAppConfig } from '@joinmap/gis-core';
-import { createOLAdapter, useOLMap } from '@joinmap/adapter-ol';
-import { createVueUI } from '@joinmap/ui-vue';
+import { createGISApp, parseGISAppConfig } from '@gis-kit/gis-core';
+import { createOLAdapter, useOLMap } from '@gis-kit/adapter-ol';
+import { createVueUI } from '@gis-kit/ui-vue';
 import config from './appConfig.json';
 import 'ol/ol.css';
 import '../../../packages/ui-vue/src/styles.scss';

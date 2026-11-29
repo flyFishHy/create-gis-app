@@ -1,4 +1,4 @@
-import { GISRuntimeError, type GISApp, type ResourceScope } from '@joinmap/gis-core';
+import { GISRuntimeError, type GISApp, type ResourceScope } from '@gis-kit/gis-core';
 import {
   captureWorkspaceConfig,
   rememberWorkspaceLayers,

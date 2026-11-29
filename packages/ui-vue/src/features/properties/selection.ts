@@ -1,4 +1,4 @@
-import type { UIConfig } from '@joinmap/gis-core';
+import type { UIConfig } from '@gis-kit/gis-core';
 import type { ShallowRef } from 'vue';
 import type { GISUIContext } from '../../types.js';
 

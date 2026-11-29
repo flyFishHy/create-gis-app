@@ -1,5 +1,5 @@
 {
-  "name": "@joinmap/example-basic-vue",
+  "name": "@gis-kit/example-basic-vue",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,10 +8,10 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@joinmap/adapter-ol": "workspace:*",
-    "@joinmap/gis-core": "workspace:*",
-    "@joinmap/ol-extensions": "workspace:*",
-    "@joinmap/ui-vue": "workspace:*",
+    "@gis-kit/adapter-ol": "workspace:*",
+    "@gis-kit/gis-core": "workspace:*",
+    "@gis-kit/ol-extensions": "workspace:*",
+    "@gis-kit/ui-vue": "workspace:*",
     "ol": "^10.11.0",
     "vue": "^3.5.45"
   }

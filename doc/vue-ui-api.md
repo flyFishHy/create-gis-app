@@ -1,6 +1,6 @@
 # Vue UI API reference
 
-`@joinmap/ui-vue` owns Vue rendering, layout and current presentation state.
+`@gis-kit/ui-vue` owns Vue rendering, layout and current presentation state.
 Core owns application configuration, layers/legends and search providers.
 
 ## Application entry
@@ -14,7 +14,7 @@ await app.init(appConfig)
 await app.mount('#app')
 ```
 
-Import `ol/ol.css` and `@joinmap/ui-vue/style.css`. Ordinary applications do not
+Import `ol/ol.css` and `@gis-kit/ui-vue/style.css`. Ordinary applications do not
 create a Vue App themselves. AppConfig JSON can be validated with
 `parseGISAppConfig(value)`; init also validates configuration.
 
@@ -273,8 +273,8 @@ The separately exported `TimeController` accepts numeric or discrete values.
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { TimePicker, type TimeSelection } from '@joinmap/ui-vue'
-import '@joinmap/ui-vue/style.css'
+import { TimePicker, type TimeSelection } from '@gis-kit/ui-vue'
+import '@gis-kit/ui-vue/style.css'
 
 const range = ref<TimeSelection | null>(null)
 </script>

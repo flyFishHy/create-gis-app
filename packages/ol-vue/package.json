@@ -1,5 +1,5 @@
 {
-  "name": "@joinmap/ol-vue",
+  "name": "@gis-kit/ol-vue",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,9 +16,9 @@
     "build": "vue-tsc --declaration --emitDeclarationOnly -p tsconfig.json && vite build"
   },
   "dependencies": {
-    "@joinmap/gis-core": "workspace:*",
-    "@joinmap/adapter-ol": "workspace:*",
-    "@joinmap/ui-vue": "workspace:*",
+    "@gis-kit/gis-core": "workspace:*",
+    "@gis-kit/adapter-ol": "workspace:*",
+    "@gis-kit/ui-vue": "workspace:*",
     "ol": "^10.11.0"
   },
   "peerDependencies": {

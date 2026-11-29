@@ -1,4 +1,4 @@
-import type { MapOverlayAnchor, Unsubscribe } from '@joinmap/gis-core';
+import type { MapOverlayAnchor, Unsubscribe } from '@gis-kit/gis-core';
 import type OlMap from 'ol/Map.js';
 import Overlay from 'ol/Overlay.js';
 import type { EventsKey } from 'ol/events.js';

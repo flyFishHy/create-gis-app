@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LayerInstance } from '@joinmap/gis-core';
+import type { LayerInstance } from '@gis-kit/gis-core';
 import type { LayerNode } from './layer-tree.js';
 import { useGISUI } from '../../use-gis-ui.js';
 import SvgIcon from '../../components/SvgIcon.vue';

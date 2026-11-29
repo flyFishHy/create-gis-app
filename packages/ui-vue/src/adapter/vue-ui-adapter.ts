@@ -1,5 +1,5 @@
 import { createApp, nextTick, type App as VueApp, type Component, type ShallowRef } from 'vue';
-import type { GISApp, ResourceScope, UIAdapter } from '@joinmap/gis-core';
+import type { GISApp, ResourceScope, UIAdapter } from '@gis-kit/gis-core';
 import GISUIRoot from '../GISUIRoot.vue';
 import type { BuiltinLayoutName, GISUIContext } from '../types.js';
 import { mapViewportTargets } from '../workspace/map-viewport-targets.js';

@@ -1,4 +1,4 @@
-import type { LayerInstance, LayerService, LayerTreeItem } from '@joinmap/gis-core';
+import type { LayerInstance, LayerService, LayerTreeItem } from '@gis-kit/gis-core';
 
 export interface LayerNode {
   layer: LayerInstance;

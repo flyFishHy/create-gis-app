@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, shallowRef } from 'vue';
 import { useGISApp } from './use-gis-app.js';
-import type { AppStateSnapshot, DeepReadonly } from '@joinmap/gis-core';
+import type { AppStateSnapshot, DeepReadonly } from '@gis-kit/gis-core';
 
 /** Read-only Vue projection of the Runtime snapshot. */
 export function useAppState(): Readonly<import('vue').ComputedRef<DeepReadonly<AppStateSnapshot>>>;

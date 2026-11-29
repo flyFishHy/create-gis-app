@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, useId } from 'vue';
-import type { LayerInstance, LayerLegendEntry, LayerStyle } from '@joinmap/gis-core';
+import type { LayerInstance, LayerLegendEntry, LayerStyle } from '@gis-kit/gis-core';
 import LegendAction from '../../components/LegendAction.vue';
 import LegendColor from '../../components/LegendColor.vue';
 import LegendEditor from '../../components/LegendEditor.vue';

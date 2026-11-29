@@ -5,7 +5,7 @@ import type {
   LayerConfig,
   LayerOpacityCapability,
   MapLayerHandle,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 import type BaseLayer from 'ol/layer/Base.js';
 import {
   defaultVectorStyle,

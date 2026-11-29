@@ -5,7 +5,7 @@ import type {
   LayerTimeDimension,
   LayerTimeFilter,
   ResourceScope,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 import type GeoJSON from 'ol/format/GeoJSON.js';
 import type VectorSource from 'ol/source/Vector.js';
 

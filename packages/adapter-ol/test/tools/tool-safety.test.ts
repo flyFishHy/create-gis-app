@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createGISApp } from '@joinmap/gis-core';
-import type { JsonValue } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
+import type { JsonValue } from '@gis-kit/gis-core';
 import Feature from 'ol/Feature.js';
 import Point from 'ol/geom/Point.js';
 import Draw from 'ol/interaction/Draw.js';

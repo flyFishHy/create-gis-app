@@ -1,4 +1,4 @@
-import type { MapConfig } from '@joinmap/gis-core';
+import type { MapConfig } from '@gis-kit/gis-core';
 import OlMap from 'ol/Map.js';
 import View from 'ol/View.js';
 import { defaults as defaultControls } from 'ol/control/defaults.js';

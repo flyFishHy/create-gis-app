@@ -2,7 +2,7 @@
 import OpacitySlider from '../../components/OpacitySlider.vue';
 import PanelEmpty from '../../components/PanelEmpty.vue';
 import { computed, onBeforeUnmount, shallowRef, useId, watch } from 'vue';
-import type { LayerInstance } from '@joinmap/gis-core';
+import type { LayerInstance } from '@gis-kit/gis-core';
 import { useGISApp } from '../../use-gis-app.js';
 import { useGISUI } from '../../use-gis-ui.js';
 import SvgIcon from '../../components/SvgIcon.vue';

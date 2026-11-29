@@ -4,7 +4,7 @@ import type {
   LayerInstance,
   LayerService,
   LayerStateSnapshot,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 
 export function useLayerOpacity(
   layers: LayerService,

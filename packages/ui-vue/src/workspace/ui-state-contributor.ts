@@ -1,5 +1,5 @@
 import { watch, type ShallowRef } from 'vue';
-import type { GISApp, JsonValue, ResourceScope } from '@joinmap/gis-core';
+import type { GISApp, JsonValue, ResourceScope } from '@gis-kit/gis-core';
 import type { TimeSelection } from '../components/time-picker/types.js';
 import type { PanelRegistry } from '../panels/panel-registry.js';
 import type { GISUIContext } from '../types.js';

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { createGISApp } from '@joinmap/gis-core';
+import { createGISApp } from '@gis-kit/gis-core';
 import { createFakeLayerDefinition, createFakeMapPlugin } from '../../core/test/fake-map.js';
 import { createVueUI } from '../src/vue-ui.js';
 import Legend from '../src/components/Legend.vue';

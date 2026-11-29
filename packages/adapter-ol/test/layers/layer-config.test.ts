@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createGISApp, defineLayerType } from '@joinmap/gis-core';
-import type { LayerConfig } from '@joinmap/gis-core';
+import { createGISApp, defineLayerType } from '@gis-kit/gis-core';
+import type { LayerConfig } from '@gis-kit/gis-core';
 import Heatmap from 'ol/layer/Heatmap.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';

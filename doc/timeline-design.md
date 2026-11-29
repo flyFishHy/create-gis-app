@@ -4,7 +4,7 @@
 > 项目：create-gis-app  
 > 设计版本：V1.0  
 > 技术栈：Vue 3 + TypeScript + Canvas 2D + OpenLayers  
-> 组件所属包：`@joinmap/ui-vue`  
+> 组件所属包：`@gis-kit/ui-vue`\
 > 状态：设计方案，待开发  
 > 目标：实现专业级、可缩放、可平移、可扩展的 GIS 时空时间轴组件
 
@@ -19,19 +19,19 @@ create-gis-app 采用三个核心包：
 ```text
 create-gis-app
 │
-├── @joinmap/gis-core
+├── @gis-kit/gis-core
 │   ├── GISApp
 │   ├── AppConfig
 │   ├── LayerService
 │   ├── Tool Runtime
 │   └── TimeController（待新增）
 │
-├── @joinmap/adapter-ol
+├── @gis-kit/adapter-ol
 │   ├── OpenLayers Adapter
 │   ├── Layer Adapter
 │   └── Temporal Layer（后续）
 │
-└── @joinmap/ui-vue
+└── @gis-kit/ui-vue
     ├── Layout
     ├── LayerManager
     ├── PropertiesPanel

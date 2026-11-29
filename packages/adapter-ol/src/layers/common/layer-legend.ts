@@ -1,4 +1,4 @@
-import type { LayerLegend, LayerStyle, LegendDefinition } from '@joinmap/gis-core';
+import type { LayerLegend, LayerStyle, LegendDefinition } from '@gis-kit/gis-core';
 import { asArray as parseColor } from 'ol/color.js';
 
 export const defaultVectorStyle = {

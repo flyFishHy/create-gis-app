@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
-import type { LayerInstance, LayerUpdate } from '@joinmap/gis-core';
+import type { LayerInstance, LayerUpdate } from '@gis-kit/gis-core';
 import type { LegendEditValue } from '../../components/legend-editor-types.js';
 import { useAppState } from '../../use-app-state.js';
 import { useGISApp } from '../../use-gis-app.js';

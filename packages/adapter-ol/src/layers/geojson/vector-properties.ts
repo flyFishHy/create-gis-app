@@ -5,7 +5,7 @@ import type {
   LegendValue,
   MapLayerHandle,
   ResourceScope,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 import type Feature from 'ol/Feature.js';
 import type VectorSource from 'ol/source/Vector.js';
 import type Projection from 'ol/proj/Projection.js';

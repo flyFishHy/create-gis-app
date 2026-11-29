@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PanelEmpty from '../../components/PanelEmpty.vue';
 import { computed, ref, shallowRef, watch } from 'vue';
-import type { LayerInstance, LayerUpdate } from '@joinmap/gis-core';
+import type { LayerInstance, LayerUpdate } from '@gis-kit/gis-core';
 import { useAppState } from '../../use-app-state.js';
 import { useGISUI } from '../../use-gis-ui.js';
 import Legend from '../../components/Legend.vue';

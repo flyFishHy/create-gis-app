@@ -1,6 +1,6 @@
-import { createOLLayerHandle, useOLMap } from '@joinmap/adapter-ol';
-import type { GISPlugin, LayerConfig, MapLocation } from '@joinmap/gis-core';
-import { SectorWebGLLayer } from '@joinmap/ol-extensions';
+import { createOLLayerHandle, useOLMap } from '@gis-kit/adapter-ol';
+import type { GISPlugin, LayerConfig, MapLocation } from '@gis-kit/gis-core';
+import { SectorWebGLLayer } from '@gis-kit/ol-extensions';
 
 function readSource(config: LayerConfig): { url: string; location?: MapLocation } {
   const source = config.source;

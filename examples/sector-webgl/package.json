@@ -1,16 +1,16 @@
 {
-  "name": "@joinmap/example-sector-webgl",
+  "name": "@gis-kit/example-sector-webgl",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm generate:sample && pnpm --filter @joinmap/ol-extensions build && vite --host 127.0.0.1",
+    "dev": "pnpm generate:sample && pnpm --filter @gis-kit/ol-extensions build && vite --host 127.0.0.1",
     "build": "pnpm generate:sample && vite build",
     "generate:sample": "node scripts/generate-sample.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "benchmark": "node scripts/benchmark.mjs"
   },
   "dependencies": {
-    "@joinmap/ol-extensions": "workspace:*",
+    "@gis-kit/ol-extensions": "workspace:*",
     "ol": "10.11.0"
   }
 }

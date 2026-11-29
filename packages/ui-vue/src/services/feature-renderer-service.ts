@@ -1,5 +1,5 @@
 import type { FeatureRendererDefinition, FeatureRendererService } from '../types.js';
-import type { FeatureReference } from '@joinmap/gis-core';
+import type { FeatureReference } from '@gis-kit/gis-core';
 
 export class FeatureRendererServiceImpl implements FeatureRendererService {
   private readonly definitions = new Map<string, FeatureRendererDefinition>();

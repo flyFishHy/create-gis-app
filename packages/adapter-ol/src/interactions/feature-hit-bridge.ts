@@ -1,4 +1,4 @@
-import type { FeaturePickCandidate, GISApp, Unsubscribe } from '@joinmap/gis-core';
+import type { FeaturePickCandidate, GISApp, Unsubscribe } from '@gis-kit/gis-core';
 import Feature, { type FeatureLike } from 'ol/Feature.js';
 import type OlMap from 'ol/Map.js';
 import type BaseLayer from 'ol/layer/Base.js';

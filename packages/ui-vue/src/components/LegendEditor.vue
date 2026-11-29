@@ -7,7 +7,7 @@ import {
   type LegendItem,
   type LegendRange,
   type LegendValue,
-} from '@joinmap/gis-core';
+} from '@gis-kit/gis-core';
 import type { LegendEditValue, UniformLayerStyle } from './legend-editor-types.js';
 import { selectValueKey } from './select-values.js';
 import LegendColor from './LegendColor.vue';
