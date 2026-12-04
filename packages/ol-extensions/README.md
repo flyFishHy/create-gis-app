@@ -24,3 +24,5 @@ Phase 1 的 `instances` 静态接口仍可使用，接收 EPSG:3857 坐标和投
 [性能基准与结果](../../doc/sector-webgl-performance.md)
 
 扇区图例可用 `noData.color` 表示缺失字段或空值。未匹配的值使用基础填充色。旧的 `legend.defaultColor` 仅在未指定 `style.fillColor` 时作为基础填充色的兼容别名。
+
+公开观测接口 `getFrequencyObservations()` 按源记录顺序保留重复数字频点，包含合并与超限记录。无已加载数据或已销毁时返回 `undefined`，已加载且无有效记录时返回冻结空数组。

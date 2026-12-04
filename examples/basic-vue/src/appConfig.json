@@ -166,8 +166,16 @@
       "type": "sector-webgl",
       "title": "小区扇区",
       "zIndex": 30,
-      "source": { "url": "./data/cells.geojson", "extent": [-105.01, 39.726, -104.971, 39.754] },
-      "options": { "opacity": 0.85 },
+      "source": {
+        "type": "url",
+        "url": "./data/cells.geojson",
+        "extent": [-105.01, 39.726, -104.971, 39.754]
+      },
+      "options": {
+        "opacity": 0.85,
+        "fields": { "id": "cellId", "azimuth": "azimuth", "frequency": "frequency" },
+        "geometry": { "radius": 100, "ringGap": 30, "maxRings": 3, "angles": [60] }
+      },
       "legend": {
         "id": "frequency",
         "title": "按频点分类",

@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../adapter-ol"
+    },
+    {
+      "path": "../ol-extensions"
+    }
+  ],
+  "include": ["src/**/*.ts"]
+}

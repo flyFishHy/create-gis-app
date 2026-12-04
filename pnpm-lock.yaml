@@ -229,9 +229,9 @@ importers:
       '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@gis-kit/ol-extensions':
+      '@gis-kit/ol-extensions-plugins':
         specifier: workspace:*
-        version: link:../../packages/ol-extensions
+        version: link:../../packages/ol-extensions-plugins
       '@gis-kit/ui-vue':
         specifier: workspace:*
         version: link:../../packages/ui-vue
@@ -269,6 +269,22 @@ importers:
       flatbush:
         specifier: 4.5.0
         version: 4.5.0
+    devDependencies:
+      ol:
+        specifier: 10.11.0
+        version: 10.11.0
+
+  packages/ol-extensions-plugins:
+    dependencies:
+      '@gis-kit/adapter-ol':
+        specifier: workspace:*
+        version: link:../adapter-ol
+      '@gis-kit/gis-core':
+        specifier: workspace:*
+        version: link:../core
+      '@gis-kit/ol-extensions':
+        specifier: workspace:*
+        version: link:../ol-extensions
     devDependencies:
       ol:
         specifier: 10.11.0

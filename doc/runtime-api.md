@@ -664,3 +664,9 @@ AppState sanitizes branch values and reuses unchanged deeply frozen branches.
 Identity is retained for equal layers/data/interactions/extensions, while revision
 and changed map values advance. Mutable adapter/plugin inputs are still compared by
 value, so in-place changes are not silently ignored; historical snapshots stay frozen.
+
+## OpenLayers Sector plugin
+
+Install `createOLExtensionsPlugin()` with the OpenLayers adapter to register
+`sector-webgl`. Each layer config supplies its own data source and field mapping.
+[Sector integration](./sector-webgl-integration.md)

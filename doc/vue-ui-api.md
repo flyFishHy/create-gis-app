@@ -538,3 +538,9 @@ a changed selected value. Prefer existing immutable branches/scalars over newly
 allocated projection objects. Layer, legend, search, temporal and properties panels
 select their relevant branches so a view-only change does not rebuild their content.
 Map status still follows live view updates. Selectors unsubscribe at unmount.
+
+## Sector legend editing
+
+Sector uses the existing style editor to generate frequency categories from
+normalized source observations. Generated rules stay in the draft until saved.
+[Sector integration](./sector-webgl-integration.md)

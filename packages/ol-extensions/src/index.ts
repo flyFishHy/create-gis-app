@@ -4,6 +4,7 @@ export type {
   CellGeoJSON,
   CellId,
   CellProperties,
+  SectorDataInput,
   SectorDataStats,
   SectorFields,
   SectorFilter,

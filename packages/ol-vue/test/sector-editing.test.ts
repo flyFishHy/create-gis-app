@@ -4,8 +4,8 @@ import { nextTick } from 'vue';
 import { createGISApp, parseGISAppConfig } from '@gis-kit/gis-core';
 import { createOLAdapter, useOLMap } from '@gis-kit/adapter-ol';
 import { captureWorkspaceConfig, createVueUI } from '@gis-kit/ui-vue';
-import { sectorPlugin } from '../../../examples/basic-vue/src/sector-layer.js';
-import { migrateSectorWorkspace } from '../../../examples/basic-vue/src/sector-style.js';
+import { createOLExtensionsPlugin } from '../../ol-extensions-plugins/src/index.js';
+import { migrateSectorWorkspace } from '../../../examples/basic-vue/src/migrate-sector-workspace.js';
 import { prepareSectors, recolorSectors } from '../../ol-extensions/src/sector/data/prepare.js';
 import type {
   PrepareRequest,
@@ -112,7 +112,7 @@ afterEach(() => vi.unstubAllGlobals());
 function createApp() {
   return createGISApp()
     .use(createOLAdapter({ tools: false, controls: false, interactions: false }))
-    .use(sectorPlugin)
+    .use(createOLExtensionsPlugin())
     .use(createVueUI({ config: { locale: 'en' } }));
 }
 

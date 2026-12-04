@@ -13,6 +13,9 @@ export default defineConfig({
       '@gis-kit/ol-extensions': fileURLToPath(
         new URL('./packages/ol-extensions/src/index.ts', root)
       ),
+      '@gis-kit/ol-extensions-plugins': fileURLToPath(
+        new URL('./packages/ol-extensions-plugins/src/index.ts', root)
+      ),
       '@gis-kit/thematic': fileURLToPath(
         new URL('./packages/geojson-style-kit/src/index.ts', root)
       ),

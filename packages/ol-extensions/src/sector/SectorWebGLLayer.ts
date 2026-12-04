@@ -24,7 +24,7 @@ import type {
   SectorSnapshot,
 } from './data/snapshot.js';
 import type {
-  CellData,
+  SectorDataInput,
   CellId,
   CellProperties,
   SectorDataStats,
@@ -80,6 +80,7 @@ export class SectorWebGLLayer extends Layer {
   private sourceId = 0;
   private layoutId = 0;
   private snapshot: SectorSnapshot | undefined;
+  private frequencyObservations: readonly number[] | undefined;
   private pickingIndex: Flatbush | undefined;
   private version = 0;
   private rowById: Map<CellId, number> | undefined;
@@ -130,7 +131,7 @@ export class SectorWebGLLayer extends Layer {
     renderer.onError = (error) => this.dispatchEvent(new SectorRestoreError(error));
   }
 
-  async setData(data: CellData): Promise<void> {
+  async setData(data: SectorDataInput): Promise<void> {
     const desired = this.getDesired();
     const input = typeof data === 'string' ? new URL(data, document.baseURI).href : data;
     return this.schedule({ ...desired, source: ++this.sourceId }, input);
@@ -184,7 +185,7 @@ export class SectorWebGLLayer extends Layer {
     return this.desired;
   }
 
-  private schedule(state: UpdateState, data?: CellData): Promise<void> {
+  private schedule(state: UpdateState, data?: SectorDataInput): Promise<void> {
     const committed = this.committed!;
     const rebuild =
       state.source !== committed.source ||
@@ -192,7 +193,7 @@ export class SectorWebGLLayer extends Layer {
       state.options.geometry !== committed.options.geometry;
     const recolor =
       state.options.style?.legend !== committed.options.style?.legend ||
-      state.options.style?.fillColor !== committed.options.style?.fillColor;
+      state.config.fill.some((channel, index) => channel !== committed.config.fill[index]);
     const previous = this.pending;
     if (previous) {
       this.pending = undefined;
@@ -308,7 +309,10 @@ export class SectorWebGLLayer extends Layer {
           activated = true;
           this.snapshot = snapshot;
           this.pickingIndex = index;
-          if (!sameSource) this.rowById = undefined;
+          if (!sameSource) {
+            this.rowById = undefined;
+            this.frequencyObservations = undefined;
+          }
           this.highlightId = highlight ? selected : null;
           this.highlightStable = !!highlight && records[row].stableId;
           this.layoutId = pending.id;
@@ -367,6 +371,25 @@ export class SectorWebGLLayer extends Layer {
       if (frequency !== undefined) frequencies.add(frequency);
     }
     return Object.freeze([...frequencies].sort((a, b) => a - b));
+  }
+
+  /** Normalized frequency per accepted source record, in source order. */
+  getFrequencyObservations(): readonly number[] | undefined {
+    const field = this.committed?.config.fields.frequency;
+    if (!field || !this.snapshot) {
+      return undefined;
+    }
+    if (!this.frequencyObservations) {
+      const values: number[] = [];
+      for (const { properties } of this.snapshot.records) {
+        const frequency = readFrequency(properties[field]);
+        if (frequency !== undefined) {
+          values.push(frequency);
+        }
+      }
+      this.frequencyObservations = Object.freeze(values);
+    }
+    return this.frequencyObservations;
   }
 
   getRecord(recordId: CellId): Readonly<CellProperties> | undefined {
@@ -445,6 +468,7 @@ export class SectorWebGLLayer extends Layer {
     this.committed = undefined;
     this.desired = undefined;
     this.snapshot = undefined;
+    this.frequencyObservations = undefined;
     this.pickingIndex = undefined;
     this.rowById = undefined;
     this.highlightId = null;

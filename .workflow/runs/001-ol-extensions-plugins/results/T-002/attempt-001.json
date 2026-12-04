@@ -1,0 +1,1772 @@
+{
+  "timestamp": "2026-12-04T23:22:46.2088823+08:00",
+  "review": {
+    "findings": [],
+    "status": "PASS"
+  },
+  "conclusion": "PASS",
+  "revisions": {
+    "requirementRevision": 1,
+    "planRevision": 1,
+    "designRevision": 1
+  },
+  "acceptance": [
+    {
+      "id": "TA-002",
+      "status": "PASS",
+      "evidence": "Styles、事务和生命周期回归通过。取消发生在图层销毁路径，公共 setter 未执行，版本未发布，Handle 随即释放，故保留通用 Adapter 实现。"
+    }
+  ],
+  "taskId": "T-002",
+  "snapshot": {
+    "files": [
+      {
+        "sha256": "8b40f1a05d98ae7aad5192b1d27bcff3e6dc9c0cec43b1da861a383911832020",
+        "path": ".prettierignore"
+      },
+      {
+        "sha256": null,
+        "path": "\"doc/create-gis-app\\345\\242\\236\\345\\212\\240\\346\\240\\267\\345\\274\\217\\350\\256\\276\\347\\275\\256.md\""
+      },
+      {
+        "sha256": null,
+        "path": "\"packages/adapter-ol/doc/ol-adapter\\351\\207\\215\\346\\236\\204\\346\\226\\271\\346\\241\\210v1.md\""
+      },
+      {
+        "sha256": null,
+        "path": "\"packages/adapter-ol/doc/ol-adapter\\351\\207\\215\\346\\236\\204\\346\\226\\271\\346\\241\\210v2.md\""
+      },
+      {
+        "sha256": "e226289c9581d7c1c238e6e46049b5650438847d8d188eb6154317d38b9b5629",
+        "path": "doc/adjustment.md"
+      },
+      {
+        "sha256": "0f033ca5d16b468ca16ebea3dc53386d7f02a4639fe1f7baa4da2d244a22fe34",
+        "path": "doc/compatibility.md"
+      },
+      {
+        "sha256": "ac6532c28d7a2692f15dc57fcede4ed8dbed5662ca40afcb9998f0b465c58182",
+        "path": "doc/create-gis-app-post-refactor-review.md"
+      },
+      {
+        "sha256": "3027439aa7a7d91b9c13f73eeff5818a4541675bab54230e04ae8d871a3cec12",
+        "path": "doc/create-gis-app-runtime-api-design.md"
+      },
+      {
+        "sha256": "ca3e23c0d2b8c6789013a7dcb6fdec8fa5b4fec503cd55fe7117fb851b0bf939",
+        "path": "doc/create-gis-app-vue-ui-api-design.md"
+      },
+      {
+        "sha256": "d19fc960a1e4f0b5d7b5897689d6dea7e3909d061494e5495567b93773c87f6a",
+        "path": "doc/geojson-style-kit-dataExtract-design.md"
+      },
+      {
+        "sha256": "9471a28c5a6603cef611e7fbf71eb4f3ec3d114f187020e356c77f9f9bda7009",
+        "path": "doc/geojson-style-kit-design.md"
+      },
+      {
+        "sha256": "ec27fffcd518d8bf844041c81bf8605ee7cf7516e12da4240bf07118b9dc5b1b",
+        "path": "doc/layer-location-design.md"
+      },
+      {
+        "sha256": "b194ec80c2bd58319d4f7633ea8e92ba7cc5687458334cac0a15f6c72555b2d8",
+        "path": "doc/layer-management-legend-editing-design.md"
+      },
+      {
+        "sha256": "0b82061e8c23c1fd5c90dd294b97bfc2088114119a2935c06ec5948f82df35b1",
+        "path": "doc/ol-extensions-plugins-design.md"
+      },
+      {
+        "sha256": "9f2c4bc3ad6badf153746c159edc566ef33584938969428388ad6561c2ab039a",
+        "path": "doc/ol-vue-api.md"
+      },
+      {
+        "sha256": "5200b2dbf9ed87341aeb838a9eecac607c2ae3cda97b4e7abe94dca390cdc8e6",
+        "path": "doc/runtime-api.md"
+      },
+      {
+        "sha256": "93741df8dda0d894130b9375f32c17e62838ece7fdde9891855e361a5d687464",
+        "path": "doc/sector-webgl-integration.md"
+      },
+      {
+        "sha256": "8b11774b5bcfa61fa0b15516fe0c8851e891001829c5551dc8da664bb997d594",
+        "path": "doc/sector-webgl-layer-design.md"
+      },
+      {
+        "sha256": "6a852c30ea7dff0debfc10baf24f55e1791e61ad1d6771868ef77433d701e4f4",
+        "path": "doc/sector-webgl-performance.md"
+      },
+      {
+        "sha256": "b54d1b774efd05bab0a33f7fa14c4da71656d59cd20a3f265dd2664751ae7dc6",
+        "path": "doc/thematic-runtime-integration-design.md"
+      },
+      {
+        "sha256": "f98cec74944525d6c562b0d922ec9943328b432e7e4f0612fff03b3e88ce4150",
+        "path": "doc/timeline-design.md"
+      },
+      {
+        "sha256": "8123a0703363042cdb16c3cb2ff2e51cc6b5d890281516763efcf24d46e07bd4",
+        "path": "doc/timepicker.md"
+      },
+      {
+        "sha256": "727373bad3c306c7cc4c2f8b324d12f19efb141b8db51ea00cf574e116f6071d",
+        "path": "doc/vue-ui-api.md"
+      },
+      {
+        "sha256": "317c8453255e032a335f2381f85ed32edc6747a4606df475099c9b0a13050279",
+        "path": "doc/vue-ui-theme-tokens.md"
+      },
+      {
+        "sha256": "15e4a10548169f751396e581e8d4d539ab843f0b9b6aac01e3f603f805ef4272",
+        "path": "eslint.config.js"
+      },
+      {
+        "sha256": "7506c724a2228a38e5dc4f44eac25f2c480ef26a0e4a7a1bb8ef52422813267b",
+        "path": "examples/basic-vue/index.html"
+      },
+      {
+        "sha256": "14963a6b50d5cac2cd5e51c9076e3539cc087eadfca3acf9558c87f6727d25f0",
+        "path": "examples/basic-vue/left-review.html"
+      },
+      {
+        "sha256": "74f5999345f1c02f6ad68bf30c586f40ac70147c322c7472b0be8f87d4426bed",
+        "path": "examples/basic-vue/package.json"
+      },
+      {
+        "sha256": "c31f2df98d362128c42e8ea08896fbcb9ab4c8ec650d6b03dfaed353fa319182",
+        "path": "examples/basic-vue/public/data/cells.geojson"
+      },
+      {
+        "sha256": "9a646a16113379d1937c4d2a886237cfa852eb26a6a91adc85af567a6f2429dd",
+        "path": "examples/basic-vue/README.md"
+      },
+      {
+        "sha256": "278c279fb0c937a5ea54c18e4be7fb977a2a4ea2ea4854ab8497f1ba74fb2638",
+        "path": "examples/basic-vue/src/appConfig.json"
+      },
+      {
+        "sha256": "af2bc16bbea48fa0b9218cc7ca052380fd6202b9a178b9a5b99f8935825356eb",
+        "path": "examples/basic-vue/src/left-review.js"
+      },
+      {
+        "sha256": "7463327e53a00e1db1f6b7d397a17972b0b52cc11af202a6de2d37dd8b75af0b",
+        "path": "examples/basic-vue/src/main.ts"
+      },
+      {
+        "sha256": "5657deb83eef60757119b258ece1de5d4aaf967b6faeb81236ecf7c45cad9855",
+        "path": "examples/basic-vue/src/MapStatus.vue"
+      },
+      {
+        "sha256": "03c8a96ef8f32310db41626beb36257669c1579a7e7de9eeb771fba39c837bbb",
+        "path": "examples/basic-vue/src/MapTools.vue"
+      },
+      {
+        "sha256": "8824f0c490da00ec8865d4442352e7dffe6527cd36ce68eafc78f6840f225424",
+        "path": "examples/basic-vue/src/PropertiesPanel.vue"
+      },
+      {
+        "sha256": null,
+        "path": "examples/basic-vue/src/sector-layer.ts"
+      },
+      {
+        "sha256": "ea02429ef7de65582216d7fc69d5da28c07a3babaffcec4a129c9228c25341a7",
+        "path": "examples/basic-vue/src/sector-style.ts"
+      },
+      {
+        "sha256": "e0ddc26e892cd0be2ecbadea483f6fd0a435b3965dfaed06cbb296a3e1b6a58f",
+        "path": "examples/basic-vue/src/style.css"
+      },
+      {
+        "sha256": "4c3dadd5ca6797c8e96def31c1a8ad04e37979ba9207c5b79418dd568617b89c",
+        "path": "examples/basic-vue/tsconfig.json"
+      },
+      {
+        "sha256": "0767d3d316f6dbdb783095faf3282c69b31c0361067ed3f92fe7f630928288c0",
+        "path": "examples/basic-vue/vite.config.ts"
+      },
+      {
+        "sha256": "0bd49b57a543447fccf565a5e53b621ed98533b29185701b4baa395799768ef7",
+        "path": "examples/sector-webgl/benchmark.html"
+      },
+      {
+        "sha256": "fb9823ee6410a635acb3894e3ad0e8ad985be9a1ae1eee0a4df0a0d9581004b0",
+        "path": "examples/sector-webgl/index.html"
+      },
+      {
+        "sha256": "8719c475af1b6d155c1b85bb99443ce10291fd24f3a5728ae959353089ae2e52",
+        "path": "examples/sector-webgl/package.json"
+      },
+      {
+        "sha256": "322aa1e467ee4f4e7b5794289708da5a6fa2c2c0221669c1505cdef4960fa5af",
+        "path": "examples/sector-webgl/public/cells.geojson"
+      },
+      {
+        "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d",
+        "path": "examples/sector-webgl/public/generated/.gitignore"
+      },
+      {
+        "sha256": "f71bf85418571a8c99e9a1c2e82f1fab8d416417fbbbdef1553d826af55fb5b8",
+        "path": "examples/sector-webgl/README.md"
+      },
+      {
+        "sha256": "6f6ab063cf000c481f3dc80ae33e53e19888ff7a42950847da086bda23cfafb7",
+        "path": "examples/sector-webgl/scripts/benchmark.mjs"
+      },
+      {
+        "sha256": "6b409a06b4ce4c4827f55a9c46698f597f6013dc91c3a8ee896debaede5519da",
+        "path": "examples/sector-webgl/scripts/dataset.mjs"
+      },
+      {
+        "sha256": "1caafaa3b8042cbf2484cc9113c98fa1e028e75b8e607771ce5971ac13405e8c",
+        "path": "examples/sector-webgl/scripts/generate-sample.mjs"
+      },
+      {
+        "sha256": "665c30ed047ca2643b23225f585d03d771380eb2117045c6ed8ff61480c27517",
+        "path": "examples/sector-webgl/src/benchmark/canvas.ts"
+      },
+      {
+        "sha256": "fc0998398921d67512943d133974791563de121711fe6528862ad3e191001612",
+        "path": "examples/sector-webgl/src/benchmark/main.ts"
+      },
+      {
+        "sha256": "e74cabc88bb3c473986c61083605366ca0e6b451d13fe3276f12205a0c6965a4",
+        "path": "examples/sector-webgl/src/benchmark/precision.ts"
+      },
+      {
+        "sha256": "8da4cbe78c3324f615099160a85dfe6c20a23480cade4e889d149ba989df6661",
+        "path": "examples/sector-webgl/src/benchmark/probe.ts"
+      },
+      {
+        "sha256": "eb43d85fe90d13e5e5acea9b047f656bb8fa928dfd9bc48891c56a992fe2cd92",
+        "path": "examples/sector-webgl/src/main.ts"
+      },
+      {
+        "sha256": "fc57a7520d1806579d2ca57a9e47bfe181f16fa987cfc8b22558302cd97d8757",
+        "path": "examples/sector-webgl/tsconfig.json"
+      },
+      {
+        "sha256": "0f6ea822661531e24bc389ca34d0375ee689e516e2bdf1f168889207d8bfb5dc",
+        "path": "examples/sector-webgl/vite.config.ts"
+      },
+      {
+        "sha256": "89adc9610b830022e8fcf4fbdf82a34f417c8116843d4d711c1c804ea9790153",
+        "path": "packages/adapter-ol/doc/create-gis-app-ol-adapter-refactor.md"
+      },
+      {
+        "sha256": "ae9bfb100d385d624ddd5a89905a3839a229436829ac190ad40cb66bb99e9344",
+        "path": "packages/adapter-ol/package.json"
+      },
+      {
+        "sha256": "79eb8388f695e143d47e7b8e92414bd67b00068a1faa94ced20cc1f434061d89",
+        "path": "packages/adapter-ol/src/index.ts"
+      },
+      {
+        "sha256": "08ce1f88e780efa60633f0f4a865e4060e13639ac7f2def9a0d82511a011a9b2",
+        "path": "packages/adapter-ol/src/interactions/feature-hit-bridge.ts"
+      },
+      {
+        "sha256": "6b874599eeccb89ccc8e04c524f6003efc425fda9294f8e7f2d51589ebe72071",
+        "path": "packages/adapter-ol/src/interactions/feature-reference.ts"
+      },
+      {
+        "sha256": "06d1b4a14a4d37c19fcfc5064d820a6546f77aff193e73ae99616f9d6d2beb41",
+        "path": "packages/adapter-ol/src/interactions/selection-highlight.ts"
+      },
+      {
+        "sha256": "f60a46a31941b593727db31875cfa02832a49c6dacc2220882d0f30ea0f7f6a9",
+        "path": "packages/adapter-ol/src/layers/common/create-layer-handle.ts"
+      },
+      {
+        "sha256": "0dd77fe29817a1c95e193c9e2e393a1bbc2dacfbdc7f76619539f397a9e325db",
+        "path": "packages/adapter-ol/src/layers/common/layer-binding.ts"
+      },
+      {
+        "sha256": "95bdf6968dda825ca2cda9bf47572f319fee0524f8a5c6801963f542a2cdf2ff",
+        "path": "packages/adapter-ol/src/layers/common/layer-data.ts"
+      },
+      {
+        "sha256": "3bfedddb5816bffa060936b718ead1a56824d193ed7572fa3953f7adda3f0753",
+        "path": "packages/adapter-ol/src/layers/common/layer-legend.ts"
+      },
+      {
+        "sha256": "39a3e3ae6f091c394b68877cbd70c3f66ac78516d24c9baad376ca29145483cf",
+        "path": "packages/adapter-ol/src/layers/common/tile-layer.ts"
+      },
+      {
+        "sha256": "715d55f426141c44d31d722e8f1dfc3539f7e185414a97932ad0deb787f17596",
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts"
+      },
+      {
+        "sha256": "6ba41b0fd6170d74e56e393a248a5571cab21bdee7a78b8ebffb087fd62af73c",
+        "path": "packages/adapter-ol/src/layers/geojson/vector-data-sync.ts"
+      },
+      {
+        "sha256": "61c192f0b9ce727239bc7958d8b53e3533aeddffae114731ce211d475ea59bca",
+        "path": "packages/adapter-ol/src/layers/geojson/vector-properties.ts"
+      },
+      {
+        "sha256": "813c6c9348a288fe230e4e9eb00d33fea067427d478d4c61fb37e8b67188b0ea",
+        "path": "packages/adapter-ol/src/layers/geojson/vector-search.ts"
+      },
+      {
+        "sha256": "510b73aaff01faebf3cdcc4da50fb38bb19506e79bbec6eedac08ad26e054382",
+        "path": "packages/adapter-ol/src/layers/geojson/vector-styling.ts"
+      },
+      {
+        "sha256": "1e1dacc8e5631356d3b61e36f404a9da987bd3153ec2c79dba641f730d936966",
+        "path": "packages/adapter-ol/src/layers/ol-layer-config.ts"
+      },
+      {
+        "sha256": "2401fa311c640d5d0d61a146e08a69753834a618f13fb4638a250b82a43883a9",
+        "path": "packages/adapter-ol/src/layers/wms/wms-layer.ts"
+      },
+      {
+        "sha256": "2c0580c85535f61036520820fad539cb7b1c43a3b302c5d710cb323a5a9a8294",
+        "path": "packages/adapter-ol/src/layers/wmts/wmts-layer.ts"
+      },
+      {
+        "sha256": "14589851dcec580bfaae37c0a2916aaceca21d91fe9e8a9ca830b682b598729d",
+        "path": "packages/adapter-ol/src/layers/xyz/xyz-layer.ts"
+      },
+      {
+        "sha256": "703eeeb03693a9c27049488022a1537417a75b746fe70f0ecb7952a3451f0637",
+        "path": "packages/adapter-ol/src/lifecycle/run-cleanups.ts"
+      },
+      {
+        "sha256": "2baa81967f804fafa3a13a2252b4c4d2eaf029cde5580c1cf52362639467c61f",
+        "path": "packages/adapter-ol/src/map/layer-collection.ts"
+      },
+      {
+        "sha256": "27c7c28df3f3a19720fa32c276857049e838b0eda17ed794cb1e76ccedcecc34",
+        "path": "packages/adapter-ol/src/map/map-runtime.ts"
+      },
+      {
+        "sha256": "633706a788629b1b959a625c21ed5347f0065e36459123578115f96e9fa1edab",
+        "path": "packages/adapter-ol/src/map/map-view.ts"
+      },
+      {
+        "sha256": "858ab13396c1ffa773cc44039995dab4ce4df4414fe9baff8c2dcd62e76ac58b",
+        "path": "packages/adapter-ol/src/map/ol-map-adapter.ts"
+      },
+      {
+        "sha256": "a42f2e20b44ac6550845671b96b762026d82b4d6e86c333381cabd3751ee4810",
+        "path": "packages/adapter-ol/src/ol-adapter.ts"
+      },
+      {
+        "sha256": "234ef88c1d4acd9a141ba07f598bc130c396bab54cf05167969a5578c16c8f85",
+        "path": "packages/adapter-ol/src/overlays/popup-overlay.ts"
+      },
+      {
+        "sha256": "e365f53b6f9daf916ad603c323d3d8737eb9280510849e50643f50e315a26cf2",
+        "path": "packages/adapter-ol/src/tools/install-ol-tools.ts"
+      },
+      {
+        "sha256": "d99713909b1e4292aaebbbce5dd8b1150d04d727f08069be68dcbae1c4330407",
+        "path": "packages/adapter-ol/src/tools/measurement-display.ts"
+      },
+      {
+        "sha256": "56a68765a66161850b6143f081a77926a306f76e7136b775abad6c73b1f1d3fe",
+        "path": "packages/adapter-ol/src/tools/tool-data.ts"
+      },
+      {
+        "sha256": "f32fde417a9405bcc344bb1be9fda22fa08cab6e7c9b1b36e3bd8c9ef410f630",
+        "path": "packages/adapter-ol/src/tools/tool-definitions.ts"
+      },
+      {
+        "sha256": "0f46419601e3a26eddb5ae257a24a53db7232ea24b9b7c5e64d55cc04071f587",
+        "path": "packages/adapter-ol/src/tools/tool-interaction-session.ts"
+      },
+      {
+        "sha256": "ddb9a02d7b2dd2f91e006a366c575c37c7d4944d95d224cac6cf8bd23f3aa2b4",
+        "path": "packages/adapter-ol/src/tools/tool-measurement.ts"
+      },
+      {
+        "sha256": "b6e3d2fc1b66ac7fe47508d4b2dcb9864fdb9506a34f25f6e634a249fa55a3d9",
+        "path": "packages/adapter-ol/src/tools/tool-result-index.ts"
+      },
+      {
+        "sha256": "63566d405c0bbbc23531e0cc9e7d2d263eb4107923043f5577187adf000de349",
+        "path": "packages/adapter-ol/src/tools/tool-targets.ts"
+      },
+      {
+        "sha256": "2b7b07219d8b23812af43f81b5752ba0b292291e47ef4ad23dc01342d715618d",
+        "path": "packages/adapter-ol/test/integration.test.ts"
+      },
+      {
+        "sha256": "11209b7c804523104a3c0f5a2a3f0fb3c4ca129ee62b7047eb4c841007b0c137",
+        "path": "packages/adapter-ol/test/layers/layer-config.test.ts"
+      },
+      {
+        "sha256": "3b1400194274700687b7d4223031a9b9f80e27678b6f46f28cbcac96cfe8f7b2",
+        "path": "packages/adapter-ol/test/layers/tile-layers.test.ts"
+      },
+      {
+        "sha256": "7c30a78adf498f8efdcc216acd7c3e3110182b5933d3dfa203017562e8dde2d1",
+        "path": "packages/adapter-ol/test/map-performance.test.ts"
+      },
+      {
+        "sha256": "3a1ce6692897ebc1c876341a30e408df59c500fbbf6048e9ecb4bb867393d670",
+        "path": "packages/adapter-ol/test/map/cleanup.test.ts"
+      },
+      {
+        "sha256": "f680c7c36e31c8b3ba04a1e051280bf03741861ca465193f5139bfdf2fbe2e91",
+        "path": "packages/adapter-ol/test/thematic-editor.test.ts"
+      },
+      {
+        "sha256": "c6d07e7aa28457529c267cf65020260f5cb949603f70b2c347751d76aa912d07",
+        "path": "packages/adapter-ol/test/tools/tool-safety.test.ts"
+      },
+      {
+        "sha256": "65e3f9b3458f4cb7d5215db7ce32c4d1c30f1ff83ec8a81bacef9cb6e52e982a",
+        "path": "packages/adapter-ol/tsconfig.json"
+      },
+      {
+        "sha256": "fd59476d7609473016f2f4e697e75c80c831fcb33aad5d0a4896f6b81322a5b2",
+        "path": "packages/core/benchmark/app-state.html"
+      },
+      {
+        "sha256": "2421d9aa026566676d733f788a643c0ff888da11a5febf59e20689bb91d7c29a",
+        "path": "packages/core/doc/create-gis-app-core-architecture-review-v2.md"
+      },
+      {
+        "sha256": "cd305473b62f98b27a461e1bb6579b84e0d182133052ec19e07a49739b1a11df",
+        "path": "packages/core/doc/create-gis-app-P0-layer-refactoring.md"
+      },
+      {
+        "sha256": "08d8864eea86be6c6230bd96763b7e4b1e334defece9ed731c3fc29016fdf0f4",
+        "path": "packages/core/package.json"
+      },
+      {
+        "sha256": "ca16adbdcb5c40b01f36d208c68dc9d1829a3c439730d9bfe71665112c29a357",
+        "path": "packages/core/src/config/app-config.ts"
+      },
+      {
+        "sha256": "df7f65d02a1f304b6398da889a63d419905176267f9774339ea90fa45eec1cdf",
+        "path": "packages/core/src/config/json.ts"
+      },
+      {
+        "sha256": "996d9d5c2fa274da4b68faf8812d9c7fa2613fae414e070e7f79a200873931da",
+        "path": "packages/core/src/config/layer-config.ts"
+      },
+      {
+        "sha256": "555b6494187896582a76fb4b4e9b837f12894ae96ce2e151134aaa5287edaf61",
+        "path": "packages/core/src/config/ui-config.ts"
+      },
+      {
+        "sha256": "51c9fb4636f14fa07c63f9e1ee6660274a524056d4530db33a8a6511ed717350",
+        "path": "packages/core/src/context/app-context.ts"
+      },
+      {
+        "sha256": "d47c7e3748b343623d459e33d9a10cac902d8f244add1f1e5a28f5a281414d75",
+        "path": "packages/core/src/context/service-dependencies.ts"
+      },
+      {
+        "sha256": "b549735329a7f84bd4cb16f93abad3710fcbf1b5bdb9ce4956cbf6e9dc8130e9",
+        "path": "packages/core/src/data/data-service.ts"
+      },
+      {
+        "sha256": "27a6e6cec1c084e3656564f1b2b999dead077c973f13646310478a70c65d5be6",
+        "path": "packages/core/src/data/data-set.ts"
+      },
+      {
+        "sha256": "9e4cc85b58ca784bcfb0e9edf3802c4be9b2c66a5e4b9d24df14daa135877b13",
+        "path": "packages/core/src/errors.ts"
+      },
+      {
+        "sha256": "fbad0f03d908cb46792e717392a1ee34188314e281f23d2d01309e6cfdb4b5c9",
+        "path": "packages/core/src/index.ts"
+      },
+      {
+        "sha256": "93d95e15a5b308c32366ab93f450ae2355b9fa50a3e8a39c36bc646c9bd1652b",
+        "path": "packages/core/src/interactions/feature-pick-coordinator.ts"
+      },
+      {
+        "sha256": "3158f5be142ae5e496a8ce2da285724b198aaef42c88fa1da0c4c643eba7aa94",
+        "path": "packages/core/src/interactions/interaction-service.ts"
+      },
+      {
+        "sha256": "ecf02effa4da5fc3680fc8efb7639a00f9b71842cc2e17e4300b30c81946ee2e",
+        "path": "packages/core/src/layers/define-layer-type.ts"
+      },
+      {
+        "sha256": "7cccc53b3b2f8170038f9208e910a05b5fe1841870f53ad752dc0897ebb8162b",
+        "path": "packages/core/src/layers/layer-capabilities.ts"
+      },
+      {
+        "sha256": "fcbbcd596345e2290053fd085e89dad6a16b60c137e8b0737f205829e9939be1",
+        "path": "packages/core/src/layers/layer-creation.ts"
+      },
+      {
+        "sha256": "a0c04e19e94756b89e5e1d8bfa0b73a540459fbfd5f61b8f512f4ccacf0016e8",
+        "path": "packages/core/src/layers/layer-engine-effects.ts"
+      },
+      {
+        "sha256": "221295f42c089d8304e1db85ebda049cd38c749e5b51dbc946007c1b8e4e5803",
+        "path": "packages/core/src/layers/layer-instance.ts"
+      },
+      {
+        "sha256": "c83329d9485369b81258f212be31d6ee05898e72145cacc1a9cb8daa13b91cf4",
+        "path": "packages/core/src/layers/layer-order.ts"
+      },
+      {
+        "sha256": "c9a08332b433423959fe142542b43a35b13da2378162cece872b4e9654287c78",
+        "path": "packages/core/src/layers/layer-service.ts"
+      },
+      {
+        "sha256": "a292fc14370102124655480fb93529636c08c0ebc7ad70e7ea3138e6b656260b",
+        "path": "packages/core/src/layers/layer-tree.ts"
+      },
+      {
+        "sha256": "e0ad0228e9a0d9923967ec5465cdb20f656a800550bf5ca0ea165608dde508a5",
+        "path": "packages/core/src/layers/layer-visibility.ts"
+      },
+      {
+        "sha256": "a7bd234e0b065ebfab01ab37fa97df381e3ef06fdceb00f135c625e09e5202bf",
+        "path": "packages/core/src/map/map-service.ts"
+      },
+      {
+        "sha256": "2fb7c4dcdd915374332ba17e7d4859a7067b82506de36743b86193e9ea01a6a9",
+        "path": "packages/core/src/runtime/app-assembly.ts"
+      },
+      {
+        "sha256": "9aed8aa7b6c4deb6fde7ef42cef7487d0be97ee67acbf0bc7bc42e1032c019b4",
+        "path": "packages/core/src/runtime/cleanup-coordinator.ts"
+      },
+      {
+        "sha256": "503b3f88c045fecf9f1081e1d1f8069b2de618502d28bb600bd89bd6b17304fa",
+        "path": "packages/core/src/runtime/event-service.ts"
+      },
+      {
+        "sha256": "491415cec4556b6004699f00509525deecc4b9898fbcbe2d7f1d9a32361a4c2f",
+        "path": "packages/core/src/runtime/gis-app.ts"
+      },
+      {
+        "sha256": "2e34d8d37050f49ece5eabb492dee3ad6318f39283e796e03f771df57de051ea",
+        "path": "packages/core/src/runtime/lifecycle.ts"
+      },
+      {
+        "sha256": "d3348b4044ca9f7a209afd9074127d40efcf336901ce147d64576a7b11e028d9",
+        "path": "packages/core/src/runtime/plugin-order.ts"
+      },
+      {
+        "sha256": "b39ca64c277dd0f8cc40b12cccc79367144cc9edc5ffc8e8438860775935b1e5",
+        "path": "packages/core/src/runtime/resource-scope.ts"
+      },
+      {
+        "sha256": "99de0d49de87170b52544791c079946638a6dc246f5fc62bf24813d1ac3ea9d4",
+        "path": "packages/core/src/search/search-service.ts"
+      },
+      {
+        "sha256": "eb4a05de34d26151d5f0d0159734851da82ac07fdeb12122c0f6e2dc07b454b4",
+        "path": "packages/core/src/state/app-state.ts"
+      },
+      {
+        "sha256": "57abd5df3ab5339f41547250aeb5b8180c2d0e6aeef7fd9cbb267c30f4771843",
+        "path": "packages/core/src/state/json-value.ts"
+      },
+      {
+        "sha256": "35f5e5af8e0f35082aeadca29332531e101573e2666d6150b41263df02966c5d",
+        "path": "packages/core/src/state/read-snapshot.ts"
+      },
+      {
+        "sha256": "a75595c0bb1ced0ad2a20a336a51f4723585dd2f23075d658880242aac847e72",
+        "path": "packages/core/src/types.ts"
+      },
+      {
+        "sha256": "fc3f4dda90e7b71bb0c2591dc3934d5f222f23d92e510204f08b77d37c2b33fe",
+        "path": "packages/core/src/types/app.ts"
+      },
+      {
+        "sha256": "c18d45daa0fa1c74d2949a16799cc99d591c4b7729ae28bc3752c15a06123003",
+        "path": "packages/core/src/types/common.ts"
+      },
+      {
+        "sha256": "a3cf87a42a571e54f43a8a0fddfafa6b19e2bedc53302cec1f0b2afde61bd81f",
+        "path": "packages/core/src/types/data.ts"
+      },
+      {
+        "sha256": "15cf8174533b80070ef05a25a32698d63980f7ddcd692ebd32b114badda68afe",
+        "path": "packages/core/src/types/events.ts"
+      },
+      {
+        "sha256": "7650cd620b231def36e1d0893f38a6354cec1dab19f36b80897dd4ff875a7d14",
+        "path": "packages/core/src/types/interaction.ts"
+      },
+      {
+        "sha256": "467e6b2b79c390a6a0372139763ed0c1c7af1355c4474ccd977ee63e233552cd",
+        "path": "packages/core/src/types/layer-handle.ts"
+      },
+      {
+        "sha256": "4ac08cd7d85f6c99fb352c3fd0717b176f91cf1c523d60a32d6e3c5835c63f1f",
+        "path": "packages/core/src/types/layer.ts"
+      },
+      {
+        "sha256": "c1f890dc3d6ba39cdc0e8ac1852ce9c568ea2ae9c1e30f7b4817796d0eb95da0",
+        "path": "packages/core/src/types/legend.ts"
+      },
+      {
+        "sha256": "df1adabdfaab61b129702b89b3675ff5a480e6724bf278c6456afadb698efa15",
+        "path": "packages/core/src/types/map.ts"
+      },
+      {
+        "sha256": "f3317c67312a5fc4fa6e65562cefed1e755cd3bc1ac58ea67ab43c43c422d6cb",
+        "path": "packages/core/src/types/plugin.ts"
+      },
+      {
+        "sha256": "6084cf2ad12d0be223c277d0a11afaecc315c73052c4b6480ee2b72f4da49816",
+        "path": "packages/core/src/types/search.ts"
+      },
+      {
+        "sha256": "ff4c872991ab9896bd24ac50cd4b47157bc4abcafbe0d6345804b14d139fbec6",
+        "path": "packages/core/src/types/state.ts"
+      },
+      {
+        "sha256": "f496458e9a15fe27ffe4538f08d8ebb4ca0c9fcd7ed462ab128ca48a9ee26f80",
+        "path": "packages/core/src/types/ui.ts"
+      },
+      {
+        "sha256": "536aa5d60eb9f83ec11e22e33f3d978ecdeb95ad15e676e5d9edb23b7e3035b6",
+        "path": "packages/core/test/app-state.test.ts"
+      },
+      {
+        "sha256": "4632d7c70d0bc2e5eabfa0ed189906ba7d41030b1a1f1124e068301b047d768e",
+        "path": "packages/core/test/config-schema.test.ts"
+      },
+      {
+        "sha256": "27b9c27c393d58a6dffc907c25a737e272a39896597191208164e2a6d2f65c8f",
+        "path": "packages/core/test/data-interaction-events.test.ts"
+      },
+      {
+        "sha256": "c77215ad62b54307a38650045252d0bc916bbd7c0934bddb18c235dd1ff573a6",
+        "path": "packages/core/test/fake-map.ts"
+      },
+      {
+        "sha256": "398f919b0ab10cf35443bdc9ff61c5924bde4d3b6747636033fad55d3fbb95b3",
+        "path": "packages/core/test/feature-picking.test.ts"
+      },
+      {
+        "sha256": "1223d1d7f90633afe2271cf8c862cb5a736a164e3383cf3047e9d5377ffd50d6",
+        "path": "packages/core/test/gis-app.test.ts"
+      },
+      {
+        "sha256": "79cdc1053f0ddb78f7019f6949fb9de1bad0b7b9fc4d7e96ad23ec25ccec73d8",
+        "path": "packages/core/test/layer-capabilities.test.ts"
+      },
+      {
+        "sha256": "aa865b2246a1313b354c1bd78d9fa9bc10e997970ccad62705a935c7599d9d66",
+        "path": "packages/core/test/layer-legends.test.ts"
+      },
+      {
+        "sha256": "9a553ba99195b5c80c2d8e285615ba081ea8467cd96c61b8f2e43865e1a45b8c",
+        "path": "packages/core/test/layer-location.test.ts"
+      },
+      {
+        "sha256": "4289c7062e038fdc85581d1d6c0dbe9a5ded7565fd03c156dd84f9eb056a7e0a",
+        "path": "packages/core/test/layer-move.test.ts"
+      },
+      {
+        "sha256": "5b14cfc885b3ce2908726a3fca279941bdc1c5f91558654e2da19a6f3e1b851c",
+        "path": "packages/core/test/layer-opacity.test.ts"
+      },
+      {
+        "sha256": "78749973fe043d390da409a87789678ff03944d3dd798aa87bdf240833b95186",
+        "path": "packages/core/test/layer-service.test.ts"
+      },
+      {
+        "sha256": "2f2335ae91b814bb03fc5aa274c9f632a9ef4f5a2264c52374fcbf48a94658c4",
+        "path": "packages/core/test/layer-updates.test.ts"
+      },
+      {
+        "sha256": "4b9d339628abcdf2abe621e6b1464b1f8153f461aa5c5dea91c8896404fa9ee9",
+        "path": "packages/core/test/legend-rules.test.ts"
+      },
+      {
+        "sha256": "39881b9019935526d6dc4f85ae798f56b346b9df0af2938beeaeae572b3c0afc",
+        "path": "packages/core/test/ownership.test.ts"
+      },
+      {
+        "sha256": "70a7563e05c58f9e5ba31ac19d06d68686e931954a77a9bd6a70f2a22495327c",
+        "path": "packages/core/test/resource-scope.test.ts"
+      },
+      {
+        "sha256": "145350a2232b4e1940d3597750656a17f80c8dd16173ffb29166633cf8d68c24",
+        "path": "packages/core/test/runtime-boundaries.test.ts"
+      },
+      {
+        "sha256": "fe68d92c2ec710fe0a8dc61ee99c19e3926ce875aea25ae01794d151b3a4f3c0",
+        "path": "packages/core/test/runtime-regressions.test.ts"
+      },
+      {
+        "sha256": "c0103e4134b1da4a0ba8bd2dac86ad4a3ccef36c12bfc1f26fed9f707a0a8501",
+        "path": "packages/core/test/search-service.test.ts"
+      },
+      {
+        "sha256": "fdeba93d6a05857f3f1bae5948e29cc07d7bd733d81df9dee297c6c81abe6f45",
+        "path": "packages/core/tsconfig.json"
+      },
+      {
+        "sha256": "d862d01296c0216fbc1619c5fab53720fb2d3efb74b673b2994d13f86363b118",
+        "path": "packages/geojson-style-kit/examples/basic.mjs"
+      },
+      {
+        "sha256": "70783bc463cc16dbb1799d2af1a3972f37a56d1dbbc66cf279be6f0484ae1d39",
+        "path": "packages/geojson-style-kit/examples/time-series.mjs"
+      },
+      {
+        "sha256": "dca4c8c0ba0964f5964c73d9217adf5800d425ca69b216d8811c7925af16cc81",
+        "path": "packages/geojson-style-kit/package.json"
+      },
+      {
+        "sha256": "c5c86c0a3b8f759007d35e660bd7463435b1dd80a08bdd4bda348cf9b0f1af1f",
+        "path": "packages/geojson-style-kit/README.md"
+      },
+      {
+        "sha256": "6c72b26b9b86db1848c3e9918164fac6665f1dd3a54677973ab3ac08b692bd7f",
+        "path": "packages/geojson-style-kit/src/classification.ts"
+      },
+      {
+        "sha256": "bf5d08eaae097ff7bbdf41bb135122bd63048ea58abef882e617624b0921bd87",
+        "path": "packages/geojson-style-kit/src/data-extract.ts"
+      },
+      {
+        "sha256": "7bc45cbad6d312a6d890d5f289d0aec93872584b9061d11012b7926b5e60d96c",
+        "path": "packages/geojson-style-kit/src/index.ts"
+      },
+      {
+        "sha256": "f445894f22a8cfeef9f2895c12b141a5053670b52b51bce3e7d73f55c460da53",
+        "path": "packages/geojson-style-kit/src/input.ts"
+      },
+      {
+        "sha256": "5beae07f7a4e7cf17b69633051eee75558dff382060634a8bb913082ddb60ab5",
+        "path": "packages/geojson-style-kit/src/legend.ts"
+      },
+      {
+        "sha256": "22dd1e379ec343445946e4f6ff3309787b4e5e53ea80d95b55c15b06e77bc505",
+        "path": "packages/geojson-style-kit/src/options.ts"
+      },
+      {
+        "sha256": "f8c2cfdd0e4ad68d76c753928363a5f5a74b9a0a0cde04be7a7c122de2481a13",
+        "path": "packages/geojson-style-kit/src/types.ts"
+      },
+      {
+        "sha256": "64246ac01ef53bcec6a0f51fd8a47cd8d4bfd8607880576fcbc2b0756393e0d8",
+        "path": "packages/geojson-style-kit/src/values.ts"
+      },
+      {
+        "sha256": "31d1c1bb7f3010dadd556925cd36123a48c5184e7aa92804a5bb02d7c4994c0d",
+        "path": "packages/geojson-style-kit/test/data-extract.test.ts"
+      },
+      {
+        "sha256": "652eaed7398872b78a5bd7687574254c4f7293b2b0f0decd98d610ef62ad6c1d",
+        "path": "packages/geojson-style-kit/test/performance.mjs"
+      },
+      {
+        "sha256": "f497089d818f237e10c87131e1f1cd84c9158610571bf117128fb196c999a560",
+        "path": "packages/geojson-style-kit/test/thematic.test.ts"
+      },
+      {
+        "sha256": "8bb2fe9e6b7ea4b2c92c1b958974921e1fe672d2b3f4a23ca3f7d7951e8bd29b",
+        "path": "packages/geojson-style-kit/tsconfig.json"
+      },
+      {
+        "sha256": "0be573bd7d50b33125492a5cfe4068701c8458d3e9ce7d2963c1a383fd8d77b5",
+        "path": "packages/ol-extensions-plugins/package.json"
+      },
+      {
+        "sha256": "b6e3d3d533ff415631ce15bb6bab6b979cdecbf16bc94c7610559a69bffccf36",
+        "path": "packages/ol-extensions-plugins/src/index.ts"
+      },
+      {
+        "sha256": "d703056d75337c398f27890217245fd0cd9c3d495e34632d747045af82dd4eb3",
+        "path": "packages/ol-extensions-plugins/src/plugins.ts"
+      },
+      {
+        "sha256": "6bd87dc4a40bde947c9180ac158633c66c5684a1f41e31b0ec857b2f47100fe6",
+        "path": "packages/ol-extensions-plugins/src/sector/sector-config.ts"
+      },
+      {
+        "sha256": "5d24c3062cdc135ca2a1fa9ffaeebf3b8fd3bcea81dad43d21b65249baa4fd8e",
+        "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts"
+      },
+      {
+        "sha256": "f1bb1942b1e280d37f4210229aebf129040f98836099e86dfd820aea4e1b17a4",
+        "path": "packages/ol-extensions-plugins/src/sector/sector-style-update.ts"
+      },
+      {
+        "sha256": "ac3ddd1991d912869d291314e341d3372357f7c49970b871eba4112d690f7cca",
+        "path": "packages/ol-extensions-plugins/src/sector/sector-style.ts"
+      },
+      {
+        "sha256": "eac833854f8d3cc4049cb32e757052b9334c3d6afc336945d2fb629420bfa8ea",
+        "path": "packages/ol-extensions-plugins/test/runtime.test.ts"
+      },
+      {
+        "sha256": "01de78c04a096209a4482a07f57c87f9bcc5eea513234dbded9645a1faf46c78",
+        "path": "packages/ol-extensions-plugins/tsconfig.json"
+      },
+      {
+        "sha256": "6685441bf90ada7061e37215481ae5573ccb0e8558300811a39da35e393f9862",
+        "path": "packages/ol-extensions/doc/SectorWebGLLayer-Chunks-Modification-Plan.md"
+      },
+      {
+        "sha256": "c465593e6bf814bc85288a0229cc04557fb7941fcb6bc81cb821eedee33cffb7",
+        "path": "packages/ol-extensions/doc/SectorWebGLLayer-Chunks-Supplemental-Review.md"
+      },
+      {
+        "sha256": "3a8cf804d3160fc2456ce0d61f191b3b2acaf9c3c465f46c27920337365cea8a",
+        "path": "packages/ol-extensions/package.json"
+      },
+      {
+        "sha256": "56b52c5049994b0f30e78e5530e5060f72eba5d2258212fe65dc2d29b9685465",
+        "path": "packages/ol-extensions/README.md"
+      },
+      {
+        "sha256": "090034fae1ffce8875e97950c022d38010f3968d263629caa04a1685c6ec673d",
+        "path": "packages/ol-extensions/src/index.ts"
+      },
+      {
+        "sha256": "6fed48b0800795d6cd5e10589966ceab3e25414e575809c55db593404103e451",
+        "path": "packages/ol-extensions/src/sector/batch.ts"
+      },
+      {
+        "sha256": "12f4175b3ed895bc1f7255fb56461d42ba43c1f10f06f97b5d181ee64c2378bd",
+        "path": "packages/ol-extensions/src/sector/config.ts"
+      },
+      {
+        "sha256": "850e1bb99805d9869ffca4278338c93d617d6d079ca7fd2afeada5ea76c9dbf5",
+        "path": "packages/ol-extensions/src/sector/data/prepare.ts"
+      },
+      {
+        "sha256": "e457a6553add16c95cc2270da1f13a7eb51c8965fe433c48bcef8a22bf02cdd9",
+        "path": "packages/ol-extensions/src/sector/data/sector.worker.ts"
+      },
+      {
+        "sha256": "55845a40dd819677eb22132c02fe107259d0ef23b706186a497bc6f3b085fbf0",
+        "path": "packages/ol-extensions/src/sector/data/snapshot.ts"
+      },
+      {
+        "sha256": "45902e80821b3821f2626cf00dfff75757aea167a87214baa66056468b5909e5",
+        "path": "packages/ol-extensions/src/sector/data/values.ts"
+      },
+      {
+        "sha256": "c4ada7b74930eb69f9d563d78cadd00c82a2942f20bc53276c5383346c671592",
+        "path": "packages/ol-extensions/src/sector/geometry.ts"
+      },
+      {
+        "sha256": "1711baccb1507ea6dd3ddf314b4b50af65e273ee9f34fd23390775a5df1cf20f",
+        "path": "packages/ol-extensions/src/sector/ol-frame.ts"
+      },
+      {
+        "sha256": "7684cb57af0195a1f61b55a1007b82fc17c32299d01717965b97288b6054da19",
+        "path": "packages/ol-extensions/src/sector/picking.ts"
+      },
+      {
+        "sha256": "8a3a4078f4e81591a64a5ea29f763206e325b2a437b1c78cbd35958838b60586",
+        "path": "packages/ol-extensions/src/sector/renderer.ts"
+      },
+      {
+        "sha256": "a6df8c7e372784d47b2b57e2e9346b455728e39109dbac599494f27dfb9eb33a",
+        "path": "packages/ol-extensions/src/sector/SectorWebGLLayer.ts"
+      },
+      {
+        "sha256": "bc5a7ad13aac8eab086d21c4f7c7f28f5248e8e2a22622d490c3a66740c00cbb",
+        "path": "packages/ol-extensions/src/sector/shaders.ts"
+      },
+      {
+        "sha256": "2c1b097247383581f9df1ea31007609f5d74635416f642890fdbba6077b8babf",
+        "path": "packages/ol-extensions/src/sector/types.ts"
+      },
+      {
+        "sha256": "64a35be7cdeed88b65d5a470a6348d04942216e2c1cecfa539d0c642a6a66728",
+        "path": "packages/ol-extensions/test/batch.test.ts"
+      },
+      {
+        "sha256": "27dd7d4ddb0b8bb8090706dac82b3ef7f7dd7a06d963a7065508db1ff12eba02",
+        "path": "packages/ol-extensions/test/picking.test.ts"
+      },
+      {
+        "sha256": "89ecaca1457ee7b6cd4fbe3cbd818f9d0a6a5a09733767039f01cd740155b302",
+        "path": "packages/ol-extensions/test/prepare.test.ts"
+      },
+      {
+        "sha256": "d527e5a4f7a77c7bce10e1ace91ac78f4fec937719973e27382497f7ba857148",
+        "path": "packages/ol-extensions/test/updates.test.ts"
+      },
+      {
+        "sha256": "f67ba010309fb516c9d4fea94b2e20fc60475fcfa20da29dd6d98dc1f8e7380a",
+        "path": "packages/ol-extensions/tsconfig.json"
+      },
+      {
+        "sha256": "e99c9d4b35c7c91a70abc96674381cf0c16e5b6127618ca9e71e10fbfc45fc32",
+        "path": "packages/ol-vue/package.json"
+      },
+      {
+        "sha256": "9ff96629a35de12d9f6926ee69ddbbf688ec4a2cd9ee469f38379707350fc8ac",
+        "path": "packages/ol-vue/src/index.ts"
+      },
+      {
+        "sha256": "4d6eab00c52fbff87ebdadf47ed0bb8ab91c8fec34d304fd8a69a6c859d7a3ee",
+        "path": "packages/ol-vue/src/ol-results-ui.ts"
+      },
+      {
+        "sha256": "e8182cddad8658f9676bf40b278ebd6dc55860096b9599c3da4ff2051a4a0b0f",
+        "path": "packages/ol-vue/test/builtin-gis.test.ts"
+      },
+      {
+        "sha256": "c7fdeb8a2598692fe1906d5203249807c82e8306694e016420fa918292f4b3c2",
+        "path": "packages/ol-vue/test/layer-editing.test.ts"
+      },
+      {
+        "sha256": "cfe6b0306a48df1d731c23fb6bb0de757f0f435d2324de65115b4d4444825190",
+        "path": "packages/ol-vue/test/layer-panel.test.ts"
+      },
+      {
+        "sha256": "bc8b4fa0ecee7946af5c2aa2485c406ca968e3d9299341ea67df8e35c502b050",
+        "path": "packages/ol-vue/test/sector-editing.test.ts"
+      },
+      {
+        "sha256": "231670a1ed5f63c646aef16fd0225bc44f641e9c04341fe5721579ec916f01e1",
+        "path": "packages/ol-vue/test/workspace-workflow.test.ts"
+      },
+      {
+        "sha256": "b84a0778417e8fbfcaca8d8b09598a05a975be457357cb1da5634b7d33a87adf",
+        "path": "packages/ol-vue/tsconfig.json"
+      },
+      {
+        "sha256": "a8004e3a2fb2d6a7d6386f667cd7b753fb148aceaa2a0ad12f3ecf0251a140f7",
+        "path": "packages/ol-vue/vite.config.ts"
+      },
+      {
+        "sha256": "df86ba580fc8b20e627cf1d4a6572194f12ef4f580386f06435e7220e994a94b",
+        "path": "packages/ui-vue/doc/create-gis-app-ui-vue-refactoring.md"
+      },
+      {
+        "sha256": "acbdc91eaa0838f2205f45a23daaa7b1c9e515d16383dcd3aabc5845974a5fd3",
+        "path": "packages/ui-vue/gis_gis_spatial_dashboard.html"
+      },
+      {
+        "sha256": "6d1b8b7df8e9b6d0fc300f6e0d59fbb6f5e632f72a3ea0f73f45d3ea25783894",
+        "path": "packages/ui-vue/gis.html"
+      },
+      {
+        "sha256": "749cdd8b17ff70994b2109d3107516f302c94885ff2a5e18ef1ea3d950c8b8d6",
+        "path": "packages/ui-vue/layerManager.html"
+      },
+      {
+        "sha256": "5b9951fb20ab864128ebe9a813732cc28bb4d86707edbd6646aabdc3810c312d",
+        "path": "packages/ui-vue/legend.html"
+      },
+      {
+        "sha256": "ae93eba4a19ef75b18d56d8800329002aedd5d99a9e6ee2f8fd3576f19ad08fa",
+        "path": "packages/ui-vue/package.json"
+      },
+      {
+        "sha256": "609869f416a9a0c8c47bf6f72033ee0a2d8edd656ef4b6b9aae89ef7c0a72bad",
+        "path": "packages/ui-vue/README.md"
+      },
+      {
+        "sha256": "7df7a87a1ca539228cef25c0d47b45122fe1d5d86d68ec06106f023d34850cba",
+        "path": "packages/ui-vue/src/adapter/builtin-features.ts"
+      },
+      {
+        "sha256": "647cbbfc4bc9e2a129f0cefdf90b170ad2ecbef9aedc503ac0b8a1c0af604636",
+        "path": "packages/ui-vue/src/adapter/create-ui-context.ts"
+      },
+      {
+        "sha256": "3e9a4f9ee95f386bf5ee5d86bf51f3d03688b6a1bc15e0d7fd05e5012bdf20f2",
+        "path": "packages/ui-vue/src/adapter/vue-ui-adapter.ts"
+      },
+      {
+        "sha256": "8c2c5a29b8e2322a6cb989d21942b33594e67b36bfa14e66a44bc0b151723f0b",
+        "path": "packages/ui-vue/src/assets/svg/angle.svg"
+      },
+      {
+        "sha256": "dc8c0e370c74c567ad2d1aab3dec53aaa1e8c14ccdee0a3c8d76f343ea51d52b",
+        "path": "packages/ui-vue/src/assets/svg/area.svg"
+      },
+      {
+        "sha256": "a44df9eca9fc922fb0155a125802d3a6560a025bccddb29093c9de80009f81b0",
+        "path": "packages/ui-vue/src/assets/svg/arrow-up-down.svg"
+      },
+      {
+        "sha256": "03ae82c20d5e53b1f6ab40b71bde20691eb86af6315d7d7288b4b9206726f821",
+        "path": "packages/ui-vue/src/assets/svg/calendar.svg"
+      },
+      {
+        "sha256": "831a42c6fa0a6f31d136abdcd5b8f99afc55e58b31374643793046e83d85f56c",
+        "path": "packages/ui-vue/src/assets/svg/check.svg"
+      },
+      {
+        "sha256": "d4b4761abff43d70ce7c39e40d3b5b3b71f19a49fcce514fd71d49761f5f6f0e",
+        "path": "packages/ui-vue/src/assets/svg/chevron-down.svg"
+      },
+      {
+        "sha256": "39f61e0cb1e45078c04985b0d6dfc3af180ec9210535d774bfb52f51fe261dfd",
+        "path": "packages/ui-vue/src/assets/svg/chevron-up.svg"
+      },
+      {
+        "sha256": "56f237d177068c5da9e7bdc4635550b23c9447c4e8a8d33df6444e8725b2207b",
+        "path": "packages/ui-vue/src/assets/svg/circle-help.svg"
+      },
+      {
+        "sha256": "8bf93b384242404d1d9487f6a051a15f9b278e26eed6449048226339949fa696",
+        "path": "packages/ui-vue/src/assets/svg/clear.svg"
+      },
+      {
+        "sha256": "5c2f5e7b332087bea1838a795c0eed1695333b9cbe5b917531151cff23579792",
+        "path": "packages/ui-vue/src/assets/svg/close.svg"
+      },
+      {
+        "sha256": "7086b4ea9853bb9dedddcc78194257bc84e943fb17f9119e747ee6c8ac7f8d02",
+        "path": "packages/ui-vue/src/assets/svg/distance.svg"
+      },
+      {
+        "sha256": "a27f593ddf9cd1ac3672628147cd9da8c62322533febfbad357c190319006e4f",
+        "path": "packages/ui-vue/src/assets/svg/edit.svg"
+      },
+      {
+        "sha256": "cbbf1ec55c5608f327d5dc889b09e6cbf60295460cfc9d0ae5fc8ccd9194cf64",
+        "path": "packages/ui-vue/src/assets/svg/eye-off.svg"
+      },
+      {
+        "sha256": "aeb9b6f69bdcecf5a7d82fef4cddd5dc3c69f292dfbedce5bf73c29944262cda",
+        "path": "packages/ui-vue/src/assets/svg/eye.svg"
+      },
+      {
+        "sha256": "2d0be38ffdee4508dd35e3b4274e944875265388bb35fa79c0c6b79a2f7d6966",
+        "path": "packages/ui-vue/src/assets/svg/global.svg"
+      },
+      {
+        "sha256": "4f41657ff290ea5c06b3f2e97b3ba9f8735055698d585478bf5a5df6f2c0f48d",
+        "path": "packages/ui-vue/src/assets/svg/grip-vertical.svg"
+      },
+      {
+        "sha256": "cb82b7a05183dbfd47a7a113ef9703f521f9d9cf9062e76e2952a65bae6066f9",
+        "path": "packages/ui-vue/src/assets/svg/layer-locate.svg"
+      },
+      {
+        "sha256": "3234f84a563e0aa674fae513ae983c9313c92f5b73ba32a1ec68a4a1ff5d4735",
+        "path": "packages/ui-vue/src/assets/svg/layers.svg"
+      },
+      {
+        "sha256": "462bde4a347bf80d01acc57b2599f85204cd255f8466aaccd6454150ecbb2965",
+        "path": "packages/ui-vue/src/assets/svg/legend-category.svg"
+      },
+      {
+        "sha256": "1f29fb91608fc4f84ac243508f80845e9abfdb3018ea11a64aadf1a32e69d60b",
+        "path": "packages/ui-vue/src/assets/svg/legend-interval.svg"
+      },
+      {
+        "sha256": "69e62ab3ee2304cf2770b69575366c119502c3b744d7a42c7837724676c080a9",
+        "path": "packages/ui-vue/src/assets/svg/legend.svg"
+      },
+      {
+        "sha256": "dae7b9f66812f5730139c08ce09a737a7b9e2dfd02f5af8320e66e947d8d7949",
+        "path": "packages/ui-vue/src/assets/svg/location.svg"
+      },
+      {
+        "sha256": "dd657000170853593a485ad67f95f07bd2d6e1bc2d34f407136552b17c9d3c41",
+        "path": "packages/ui-vue/src/assets/svg/monitor.svg"
+      },
+      {
+        "sha256": "bd984bceadfb0b86ee28960dbd93159e9012c02f988460d641ae81d67f65537a",
+        "path": "packages/ui-vue/src/assets/svg/moon.svg"
+      },
+      {
+        "sha256": "fcf04e7e372cb1c531275d6feac26b21a3614082e50e4ff2e0301b8948a25eea",
+        "path": "packages/ui-vue/src/assets/svg/more-horizontal.svg"
+      },
+      {
+        "sha256": "ef1c389b5d89b449ad9d162127c39cc33caec4c42eab5ac57b29eb3c648bbc10",
+        "path": "packages/ui-vue/src/assets/svg/mouse-pointer-click.svg"
+      },
+      {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "path": "packages/ui-vue/src/assets/svg/mouse-pointer.svg"
+      },
+      {
+        "sha256": "afaabae366b978466ff7a95d1c6b0ee7ebf4e454f3f01840bf144712f3418d67",
+        "path": "packages/ui-vue/src/assets/svg/opacity.svg"
+      },
+      {
+        "sha256": "b1feb96d5ea29980e1f9baaa6b4288bdd71db09baefe0ed313a25e1f6bf4fb20",
+        "path": "packages/ui-vue/src/assets/svg/palette.svg"
+      },
+      {
+        "sha256": "2b41d7e7b0219242a33c3674308a57bd4774aa04023b1c5446ca7b6f1964979b",
+        "path": "packages/ui-vue/src/assets/svg/panel-left-close.svg"
+      },
+      {
+        "sha256": "54021509c5ba21b63ad105bb9f5afeeeaa6fac5f3d60b11c92714834e6af1cd7",
+        "path": "packages/ui-vue/src/assets/svg/panel-left-open.svg"
+      },
+      {
+        "sha256": "d0c5c58b90928ce14e0e7c3fb81ed28507cd5a3877a35c96ebee8eb709d1b29c",
+        "path": "packages/ui-vue/src/assets/svg/panel-left.svg"
+      },
+      {
+        "sha256": "258e0ffe7d8383eca8a5282854551b8b3b26ffc0112f22b23ab77146b4671cd7",
+        "path": "packages/ui-vue/src/assets/svg/panel-right-close.svg"
+      },
+      {
+        "sha256": "6ea4e0193e03675eae4e96acce2710761477e703f87d64aaebf7998fafc1e4d9",
+        "path": "packages/ui-vue/src/assets/svg/panel-right-open.svg"
+      },
+      {
+        "sha256": "61910b190bc7b06b24f91ac7a6d00f5f316cd2eab7a90e5f0fe95e367a394c8e",
+        "path": "packages/ui-vue/src/assets/svg/panel-right.svg"
+      },
+      {
+        "sha256": "d3d17e52b04d290108efff0ec3948d31a8f9c9505ea7bf0f1dba64abac79c21d",
+        "path": "packages/ui-vue/src/assets/svg/pin.svg"
+      },
+      {
+        "sha256": "d9fd176b3abccdf596b4d4dbdda1e21da2fa085a599e40aad969dc5db66a7432",
+        "path": "packages/ui-vue/src/assets/svg/plus.svg"
+      },
+      {
+        "sha256": "f3efb569936799a76ffaabaf2d8513c27bc971d3e5e3d1084ebe06c82a342535",
+        "path": "packages/ui-vue/src/assets/svg/polygon.svg"
+      },
+      {
+        "sha256": "d09f07d280c3b5058f5e339f262394580a1eb695fc656e532a27027fc88d176b",
+        "path": "packages/ui-vue/src/assets/svg/refresh.svg"
+      },
+      {
+        "sha256": "b737e2f719e2de5a555cbc9b5d3e9e9408f5b2fee35516ae8915fdff7d776915",
+        "path": "packages/ui-vue/src/assets/svg/reset.svg"
+      },
+      {
+        "sha256": "6dde61111feb8f0205e8c3549363bf3c0660a93e51ffec67b2e9ed73716d5d1c",
+        "path": "packages/ui-vue/src/assets/svg/save.svg"
+      },
+      {
+        "sha256": "d3a1a080e06f170e738da0ec5250835b7eb95d700dcdedd43f788c0483ddf519",
+        "path": "packages/ui-vue/src/assets/svg/scale.svg"
+      },
+      {
+        "sha256": "a8d5456f7c2ed29a3043f164288654b37a2d5bdeb31e6c2c745bfa37a01f5578",
+        "path": "packages/ui-vue/src/assets/svg/scan.svg"
+      },
+      {
+        "sha256": "a025250e6e90ef9f702964f50858b395a9bf3a7c635f7f7d3732cf88f3de0e63",
+        "path": "packages/ui-vue/src/assets/svg/search.svg"
+      },
+      {
+        "sha256": "ad0b34b118c31be6aab1673060c870df9d732a6a387964e79b3191cd0e07dc4b",
+        "path": "packages/ui-vue/src/assets/svg/send.svg"
+      },
+      {
+        "sha256": "ff9dd588a84587c5a3085d61cb89bb8ce3f783f34b7de6c1597cb0074fa8c1e5",
+        "path": "packages/ui-vue/src/assets/svg/settings.svg"
+      },
+      {
+        "sha256": "581d9dd664a3f9096218a6f49148e329fb85de73753a17d62312c29f0a78543b",
+        "path": "packages/ui-vue/src/assets/svg/sliders-horizontal.svg"
+      },
+      {
+        "sha256": "fab007a2ef22eb7b78f8d9b27eb92e3451f1b4914e6e47ed33a86034e46dacb2",
+        "path": "packages/ui-vue/src/assets/svg/sun.svg"
+      },
+      {
+        "sha256": "e613e644166f400fcb93027fff39be1428669e59e925e29a5ea41b93fea14225",
+        "path": "packages/ui-vue/src/assets/svg/tag.svg"
+      },
+      {
+        "sha256": "aaa106bab714933791ea06f261cc5cf27400991f96e99f1231ab8f187a2aefb0",
+        "path": "packages/ui-vue/src/assets/svg/undo.svg"
+      },
+      {
+        "sha256": "0a82a1545271aaacaa07f842c467309357bc1df84483d979ebddf21131d6efd5",
+        "path": "packages/ui-vue/src/assets/svg/zoom-in.svg"
+      },
+      {
+        "sha256": "b739698ff47e9893e5233818c6850643b7e2f86f945b4cdc58d25236934a210d",
+        "path": "packages/ui-vue/src/assets/svg/zoom-out.svg"
+      },
+      {
+        "sha256": "197a3df0bbc9e4e16fca6b881a9be9f4012be84ace1a77c86abeb15bfea1b7a2",
+        "path": "packages/ui-vue/src/components/DashboardAppearance.vue"
+      },
+      {
+        "sha256": "163f08090b67ba0da0f609a06d17859a2c82c57e587b45c707cfd42caec4b396",
+        "path": "packages/ui-vue/src/components/FeatureDetails.vue"
+      },
+      {
+        "sha256": "3928e03fdc368af48655b6fba50e038637b9be2955e621bccc562e02fe86d802",
+        "path": "packages/ui-vue/src/components/FeaturePicker.vue"
+      },
+      {
+        "sha256": "9e756c0e8e6c56f77c259a0c2e70342f723dadfafdb5ffa8b5ead616421ef1f1",
+        "path": "packages/ui-vue/src/components/GisMultiSelect.vue"
+      },
+      {
+        "sha256": "1ed59a347f2f1eb4f3c4860e4c4977c7986953b638750fc1476236a1499d7489",
+        "path": "packages/ui-vue/src/components/GisSelect.vue"
+      },
+      {
+        "sha256": "9097a869c1d26b01c8da77b09a92965855110323aef07453dd8545e0e67bc12d",
+        "path": "packages/ui-vue/src/components/GisSwitch.vue"
+      },
+      {
+        "sha256": "07b94b48ad1b35811fb2da902637cd38830267a9ebcf615796ed7ba73d528377",
+        "path": "packages/ui-vue/src/components/legend-editor-types.ts"
+      },
+      {
+        "sha256": "53270b9e9bd2901326934448eaa3e9c11c83509ae276384e94d69d7880dc72a1",
+        "path": "packages/ui-vue/src/components/legend-rule-labels.ts"
+      },
+      {
+        "sha256": "49b014fa8e4c6b0756529c1694cdf8d8b0bdaa437c89539c6b7989b38300e327",
+        "path": "packages/ui-vue/src/components/legend-symbol.ts"
+      },
+      {
+        "sha256": "86488647732e63be6997f3311110c4409a50bb02c119aff6b109e0cbb435d95f",
+        "path": "packages/ui-vue/src/components/Legend.vue"
+      },
+      {
+        "sha256": "e0e73bcdde422a2c81173dee0507ac6300e6a9bdaea94b42f6b48acb6d7d276b",
+        "path": "packages/ui-vue/src/components/LegendAction.vue"
+      },
+      {
+        "sha256": "4b9c3012e2677efc6485b9ec5627d4a919bbcfbd4db607bcbc1aff7c4e12f831",
+        "path": "packages/ui-vue/src/components/LegendColor.vue"
+      },
+      {
+        "sha256": "fc50e6c73af811f288578591814ee13f2dbf529ce8c377ff9d206ce18c892b96",
+        "path": "packages/ui-vue/src/components/LegendEditor.vue"
+      },
+      {
+        "sha256": "fa41be01d8bcff557a9bce08eb69f15d87661af638cfc66ca95e2a5f19fc4673",
+        "path": "packages/ui-vue/src/components/LegendKind.vue"
+      },
+      {
+        "sha256": "d076964a1b4cef18eff57d6222d9324c2f845c182aa13ffb0d9019b9a036fbcb",
+        "path": "packages/ui-vue/src/components/LegendRuleActions.vue"
+      },
+      {
+        "sha256": "27a794099aa248e83dd3d84490fffbdd2b00be62307390ab605b04aa6fc4dd90",
+        "path": "packages/ui-vue/src/components/LegendSwatch.vue"
+      },
+      {
+        "sha256": "18632df3ab33e919ec20adc64c89f0132ab8ccaa94b355ccc55b255eb40efe12",
+        "path": "packages/ui-vue/src/components/MapViewport.vue"
+      },
+      {
+        "sha256": "c1b04ff2fc5b2043a1dfdd37bb76828fd1d3a48938c26ea0fca4e6dab64ca001",
+        "path": "packages/ui-vue/src/components/OpacitySlider.vue"
+      },
+      {
+        "sha256": "cfe3e186f850d27f682dd3b0d52ad5e39cf94e5785c1d3bfed94e40ddd3a4245",
+        "path": "packages/ui-vue/src/components/PanelEmpty.vue"
+      },
+      {
+        "sha256": "2680335e8159020a551c40f42ffc9e91805e6abd95c577dce992ca9d966b0e20",
+        "path": "packages/ui-vue/src/components/PanelHost.vue"
+      },
+      {
+        "sha256": "3a334e02ff073c2331b47fbfd5cee9f78d5f5035abede347f3dc9eca2b0320fd",
+        "path": "packages/ui-vue/src/components/PanelRegion.vue"
+      },
+      {
+        "sha256": "e9c394d5081c6bb901655c7b8f89a1376f84dcd045cf2a798be47365b560c84b",
+        "path": "packages/ui-vue/src/components/PanelShell.vue"
+      },
+      {
+        "sha256": "206520af5ff79873bae3acb79496d68adcd71fa4aa0a4ce98f76027f225eaa5f",
+        "path": "packages/ui-vue/src/components/ScrollArea.vue"
+      },
+      {
+        "sha256": "8db4f771d4b40c2035f91eeea13c66afac84d8c59ad2dea34456f564c28eccba",
+        "path": "packages/ui-vue/src/components/select-values.ts"
+      },
+      {
+        "sha256": "2d3b7d1a7f9a8cff6e989d6fa3d91a5850c0d2446749f0c34fdd497b5170132b",
+        "path": "packages/ui-vue/src/components/SvgIcon.vue"
+      },
+      {
+        "sha256": "0898340744ab62e8109792f36375b0577a9923171a16ff911ab1cf0e9b5c53ba",
+        "path": "packages/ui-vue/src/components/thematic-legend-rules.ts"
+      },
+      {
+        "sha256": "1150eac127adace97ee65c69658490915895af4a444a190985a8ce51f396c1a3",
+        "path": "packages/ui-vue/src/components/time-picker/messages.ts"
+      },
+      {
+        "sha256": "5ca2b85d9e3e64011903523011562f1000e361c1a3c083a2a6ee0e876a571d15",
+        "path": "packages/ui-vue/src/components/time-picker/time-display.ts"
+      },
+      {
+        "sha256": "0889569fc1e9cf22a1cd1500ae113dd47047bfd3345d14cdc5b7b2587298e76f",
+        "path": "packages/ui-vue/src/components/time-picker/time-draft.ts"
+      },
+      {
+        "sha256": "bee4781bc3325d45f32e3828c5717a84a17d6ade8790272ef55194a350e426c3",
+        "path": "packages/ui-vue/src/components/time-picker/time-period.ts"
+      },
+      {
+        "sha256": "0eb517e3e2bf6cfcefc9903a93cc6a4971219b604fa83a713a3ab1800c8f8f6c",
+        "path": "packages/ui-vue/src/components/time-picker/TimeFilterPicker.vue"
+      },
+      {
+        "sha256": "aeb5f8f278b4bd67dce72cfff2552aaef1f226325b9161e715a4cec8339eb98b",
+        "path": "packages/ui-vue/src/components/time-picker/TimePickerEndpoint.vue"
+      },
+      {
+        "sha256": "93e29b0af99989b9cbb103df14d161d6d096979084ba1c8b41d1e0441e761778",
+        "path": "packages/ui-vue/src/components/time-picker/types.ts"
+      },
+      {
+        "sha256": "687f34058c0ba170e84c31ec677b0a8f6ed65f0f9c28082b367222c82da084a0",
+        "path": "packages/ui-vue/src/components/time-picker/use-time-picker-dialog.ts"
+      },
+      {
+        "sha256": "97950f521c98f86ce2bd44073d651e2aa47a0c87cb98c14c121dc227235ed88a",
+        "path": "packages/ui-vue/src/components/TimePlaceholder.vue"
+      },
+      {
+        "sha256": "91631523a1c75a3f24ab067aa06f5fa97af6fa7235f941405d4c92be4bd6e9dd",
+        "path": "packages/ui-vue/src/components/ToolHint.vue"
+      },
+      {
+        "sha256": "177c0ecb0e7dd1bc6d3a5a9346f160e511bdd24021501dad55103493bc48df7f",
+        "path": "packages/ui-vue/src/components/Tooltip.vue"
+      },
+      {
+        "sha256": "ea8cddaddb8ffe33efabdb2f8f5d684aef15eacba41ffbdbf7f1222d7e73d90c",
+        "path": "packages/ui-vue/src/config.ts"
+      },
+      {
+        "sha256": "15bbdcf9fafdf457713702b1e4e5a2746e1494827c001fc308a9b0328b65128b",
+        "path": "packages/ui-vue/src/features/layer-manager/layer-tree.ts"
+      },
+      {
+        "sha256": "a54a40ef84c48e85a3c1b6c8cae63fba35a85d378d666b16e2eef92dfead621b",
+        "path": "packages/ui-vue/src/features/layer-manager/LayerChildren.vue"
+      },
+      {
+        "sha256": "27933c5b9af9642eaca23823534173a2bfa31e68719f5d187c97112694c5171b",
+        "path": "packages/ui-vue/src/features/layer-manager/LayerManagerPanel.vue"
+      },
+      {
+        "sha256": "dc1c626b8a7f6fb34998abccd77375be824f7143d382658b47e6bca9b68c73c5",
+        "path": "packages/ui-vue/src/features/layer-manager/LayerStyleEditorDialog.vue"
+      },
+      {
+        "sha256": "3ce3c01a05efebbdadb39b96364e7cdac40fb7845b77b432694454a6e7610c82",
+        "path": "packages/ui-vue/src/features/layer-manager/LayerStyleEntry.vue"
+      },
+      {
+        "sha256": "4526ae78e8d32c1f3158a65776ec6c71085c9c45378ad3ea401718deb09f372f",
+        "path": "packages/ui-vue/src/features/layer-manager/LegendColorBand.vue"
+      },
+      {
+        "sha256": "3136615b8d65ce5a9f94697ff672f6c8db0ccf5aedee75151fb26f2fc091616e",
+        "path": "packages/ui-vue/src/features/layer-manager/style-editor-ownership.ts"
+      },
+      {
+        "sha256": "cb8e66104010d48e9c21fd4baf61321e53ee6c6c4eccdecde997de83c4f3e601",
+        "path": "packages/ui-vue/src/features/layer-manager/use-layer-opacity.ts"
+      },
+      {
+        "sha256": "9e828dd36eda8a808bf7f71024154ae8e53105e02bd46e1d2911e177ae8dcd3e",
+        "path": "packages/ui-vue/src/features/legend/editor-labels.ts"
+      },
+      {
+        "sha256": "e7c997d98346ef051044d78aff6c8f793f4e2663b45657daab009b1f42cec541",
+        "path": "packages/ui-vue/src/features/legend/layer-symbol.ts"
+      },
+      {
+        "sha256": "377edb6f508bf5c2000e824f020b2e04c27c89114e41131ad0d1c29e919a5b73",
+        "path": "packages/ui-vue/src/features/legend/LayerEditor.vue"
+      },
+      {
+        "sha256": "c82956b8059f73ef5bf9b470221ff2b1dd9238580ba8a53317080cbd7652400d",
+        "path": "packages/ui-vue/src/features/legend/LegendPanel.vue"
+      },
+      {
+        "sha256": "daa12374b8a845575ae1889ba0251e0361de0c320a5803ad7ca9dca4aa6ba2cf",
+        "path": "packages/ui-vue/src/features/legend/use-layer-edit-session.ts"
+      },
+      {
+        "sha256": "eda841675f43997ae0193b3bfed5a9ae35f4afc52218c90df695a21dcc9dd04e",
+        "path": "packages/ui-vue/src/features/properties/selection.ts"
+      },
+      {
+        "sha256": "3c3d46115f8f303ba574c4466d9edebfb27cb1ff8f9ffcf88e0e85f58c195ba7",
+        "path": "packages/ui-vue/src/features/time-picker/install.ts"
+      },
+      {
+        "sha256": "58c94046a99396cf30333e85b45209f7992d79d99d2231c7cd10c981b0ac843f",
+        "path": "packages/ui-vue/src/features/time-picker/TimePickerPanel.vue"
+      },
+      {
+        "sha256": "1dbde52a1f5eca1eedff4321b1070067c6823072edeb7aa4aa1b75cade23e2aa",
+        "path": "packages/ui-vue/src/features/toolbar/builtin-toolbar.ts"
+      },
+      {
+        "sha256": "6e0fb9dec9dab6a4958e52e914cb454d6a513bc8c2bb6d6e16abd2025856315a",
+        "path": "packages/ui-vue/src/features/toolbar/GisToolbar.vue"
+      },
+      {
+        "sha256": "fb3e25c9bd9d49e04be577419957603a9f5ae98519b6815640937ea5c31cc623",
+        "path": "packages/ui-vue/src/features/toolbar/use-toolbar-actions.ts"
+      },
+      {
+        "sha256": "b02cc1f50d9f8274f82d30336c7e3f506c6ec74dbf51fa50454b6265702a73e7",
+        "path": "packages/ui-vue/src/GISUIRoot.vue"
+      },
+      {
+        "sha256": "d9b012e484210f6d4e005626a044bbeea46025972657897b992f8f47449de7d3",
+        "path": "packages/ui-vue/src/GISWorkspace.vue"
+      },
+      {
+        "sha256": "222f3def32b2dfdb090a9a45c46558df52aabbbdf7483ac942d9adc393b87abe",
+        "path": "packages/ui-vue/src/index.ts"
+      },
+      {
+        "sha256": "9bb99e96d3ca8545cf5c49235f15a718461214989280ec8116927fc703e01de7",
+        "path": "packages/ui-vue/src/injection.ts"
+      },
+      {
+        "sha256": "c074108438c6bd2b8dbc9fa3e22244fdbb6e46183f7f84c7178240ba872af82a",
+        "path": "packages/ui-vue/src/layouts/DashboardLayout.vue"
+      },
+      {
+        "sha256": "20a459e0b1c8bcb3bc1f89a2a000599ecd70719d728b40795ece558052a3aa1b",
+        "path": "packages/ui-vue/src/layouts/DockedDashboardLayout.vue"
+      },
+      {
+        "sha256": "b28099cbf740a0c138163e7bd176b268d0d68988f4bc5e2658818ac871a811ff",
+        "path": "packages/ui-vue/src/layouts/layout-regions.ts"
+      },
+      {
+        "sha256": "2a30406770e23f4f1a5110c44a17a4237bb72d2650194efadc7efa8a9993ada0",
+        "path": "packages/ui-vue/src/layouts/OverlayDashboardLayout.vue"
+      },
+      {
+        "sha256": "9a2927d665c1856f0b079dfe5b05310ecf2ce6accd0b9ca479a48daf824409bf",
+        "path": "packages/ui-vue/src/panels/FeaturePopup.vue"
+      },
+      {
+        "sha256": "08a2307cbb32ecf6e998da8f4064b86edaecf8e2ac9f5368c0b81f67ca90d371",
+        "path": "packages/ui-vue/src/panels/KpiPanel.vue"
+      },
+      {
+        "sha256": "43669fe81d716676d4553a00adf1b6b4ea2325eb742bd54c965a80d61fa18c07",
+        "path": "packages/ui-vue/src/panels/MapStatusPanel.vue"
+      },
+      {
+        "sha256": "bd2ab79d127313e62ea7193a01d85bb54f3bb445618dad4a87d09572d843b54f",
+        "path": "packages/ui-vue/src/panels/panel-registry.ts"
+      },
+      {
+        "sha256": "ef5b0e1fcd83eef12dc936bccdb13528af398ae6f5f426c549b75329f33942f7",
+        "path": "packages/ui-vue/src/panels/panel-size.ts"
+      },
+      {
+        "sha256": "142d199c9643d8b4dcf4ed8167f1ac1e62862491e9a23512c424c1c91d18bf4b",
+        "path": "packages/ui-vue/src/panels/PropertiesPanel.vue"
+      },
+      {
+        "sha256": "693de3d9e76dafa1017b3452babe1a3471b81b3faaf36b3f092139bd01dd1371",
+        "path": "packages/ui-vue/src/panels/SearchPanel.vue"
+      },
+      {
+        "sha256": "c6a306e021e6308914f1045f4da68ebc404f68552edc90a89bd8ad6a47b058c3",
+        "path": "packages/ui-vue/src/panels/TimeController.vue"
+      },
+      {
+        "sha256": "1ac071a02795b4ab5a3992ddee4cf71b8bf7b2e48f5e386076200b87f29584a6",
+        "path": "packages/ui-vue/src/services/feature-renderer-service.ts"
+      },
+      {
+        "sha256": "54b23ebdf735ac47b40827a7311e8e81e28c18371d8f0906f08c34dc8f5c7d72",
+        "path": "packages/ui-vue/src/services/locale-service.ts"
+      },
+      {
+        "sha256": "2b9ceb76170fc9b8cd73aa4d5a89c9ffbf7506f0dbd0153d6352f47f09198640",
+        "path": "packages/ui-vue/src/services/theme-service.ts"
+      },
+      {
+        "sha256": "5990daa5686ebeb7e81e608265346fa6a1bf27199ce4e397b9e132f13b4ec0e7",
+        "path": "packages/ui-vue/src/services/toolbar-service.ts"
+      },
+      {
+        "sha256": "5953d4d5d8c18d128256ae277ce914ceffffa865ff9b83be5dee10ace7dbdbc4",
+        "path": "packages/ui-vue/src/styles.scss"
+      },
+      {
+        "sha256": "8e9b22d6ba6a63a0b5ba52bde201b0455ce56073837389bf0e510e5bc8ef1fb0",
+        "path": "packages/ui-vue/src/styles/_glass.scss"
+      },
+      {
+        "sha256": "3bb7fcfb4b54c2f33b7388afe4cc6f1d971e278f61fbfbe6de2bed7616082723",
+        "path": "packages/ui-vue/src/styles/appearance.scss"
+      },
+      {
+        "sha256": "be44f867f7e9e7ec872ebae1d33b43c55cfb7152508e4a81c8092c93e299d482",
+        "path": "packages/ui-vue/src/styles/base.scss"
+      },
+      {
+        "sha256": "ff2d8e97b201d5c5eaa39e0aedd892d3ae0f4dfa17a2f038fab1583fa5c12b8f",
+        "path": "packages/ui-vue/src/styles/components.scss"
+      },
+      {
+        "sha256": "8b2c90cc9ec756b477e8195056935d575c7d7b2048f3d29ea9e58809739c9297",
+        "path": "packages/ui-vue/src/styles/docked.scss"
+      },
+      {
+        "sha256": "ee8c03f662bf2f0716fabae6acae3b00ac2a6c9e86ebb6f7053f53e3dde5e588",
+        "path": "packages/ui-vue/src/styles/layout.scss"
+      },
+      {
+        "sha256": "2f064c737a09b5c623f4b97466c3941dbe20ee580d4bc8572e7c52160cbbc74d",
+        "path": "packages/ui-vue/src/styles/legend.scss"
+      },
+      {
+        "sha256": "293b5e27487677b4123cad66bdabc280b5ed25681f467a87b5769095086d4652",
+        "path": "packages/ui-vue/src/styles/motion.scss"
+      },
+      {
+        "sha256": "277f2c48a0cacc76f6d2fab17512c0573401c0fa9b2ec420564cd374e353a2e2",
+        "path": "packages/ui-vue/src/styles/panels.scss"
+      },
+      {
+        "sha256": "856a781564940cac084ca67f3e8ba8cf1f4185e7dedc6f7f19ddfd88b6e32fe9",
+        "path": "packages/ui-vue/src/styles/responsive.scss"
+      },
+      {
+        "sha256": "55305a30bcdc6230e66308a2228f3c36c92d513a4847ef35401023de3eb23260",
+        "path": "packages/ui-vue/src/styles/scroll.scss"
+      },
+      {
+        "sha256": "c00e515601646d1dbaff4c52f5a54dedb14abc5cc8b5a225519740515a3209a9",
+        "path": "packages/ui-vue/src/styles/time-picker.scss"
+      },
+      {
+        "sha256": "29d9e6ead4c0b2257febd56ab089625d2b238b393bde0134b4c0140319c6cec5",
+        "path": "packages/ui-vue/src/styles/tokens.scss"
+      },
+      {
+        "sha256": "6c444fe8e828efd6e9e6fbc6ea62562f110b667fdfc1911602878bf4f6b9262a",
+        "path": "packages/ui-vue/src/types.ts"
+      },
+      {
+        "sha256": "ddb375f80ac4f72ab18d9296bc9bbc2688e1a94d5c44ad60c4072f72ef0a3082",
+        "path": "packages/ui-vue/src/ui-context.ts"
+      },
+      {
+        "sha256": "1693baf46133f5f1d6b88ef214483251d6958a97c1f7d03efbe2b33992e316e8",
+        "path": "packages/ui-vue/src/use-app-state.ts"
+      },
+      {
+        "sha256": "e14d959660c62f376e1b1034e46c4dfdb22f03218d99cb8224279add3311d3df",
+        "path": "packages/ui-vue/src/use-gis-app.ts"
+      },
+      {
+        "sha256": "2a54ffcd989a69e09d7b13f11625ebd362e845bf92baecc6ab10bb777f0c96ae",
+        "path": "packages/ui-vue/src/use-gis-ui.ts"
+      },
+      {
+        "sha256": "a2bfbb88b7936fecf23d993c8f89a00815b2bfb35c0c8b138630b5f7c731b774",
+        "path": "packages/ui-vue/src/use-panel-header.ts"
+      },
+      {
+        "sha256": "13e3a5fff227cbdf5d6284069e6d00068f4075d0c13ad4e41dec7f2f05b845f6",
+        "path": "packages/ui-vue/src/vue-ui.ts"
+      },
+      {
+        "sha256": "38cad34a6167a67ad6966d39adfcc73124fe66f4f91ecbe6e6f08942f548917c",
+        "path": "packages/ui-vue/src/workspace-config.ts"
+      },
+      {
+        "sha256": "a21d1806c729c37cb187a12d65f2392b00158d78e8259fee22a02a98a408c0df",
+        "path": "packages/ui-vue/src/workspace/map-viewport-targets.ts"
+      },
+      {
+        "sha256": "012e0c5867b993f296c8f074b680bd6f79c6ee8da387a4be1b04c14695c35f33",
+        "path": "packages/ui-vue/src/workspace/ui-state-contributor.ts"
+      },
+      {
+        "sha256": "f039a8e035fd9401e01ffe0c689fcc50848eeac81ca8cbec485621416024d76f",
+        "path": "packages/ui-vue/src/workspace/use-workspace-shortcuts.ts"
+      },
+      {
+        "sha256": "f416eee398b999fe07dcbe8d61ed25d08112fde933a81f25c99e8c1c95ee0fb9",
+        "path": "packages/ui-vue/src/workspace/use-workspace-theme.ts"
+      },
+      {
+        "sha256": "f3d284784a835667af99092cc66b028c39e55fb08724b237fe9e66ccfff242d8",
+        "path": "packages/ui-vue/src/workspace/use-workspace-transfer.ts"
+      },
+      {
+        "sha256": "54c2fcd047393763160b918c7dde5521891dc1b3f9ab30b602640021ab0d6770",
+        "path": "packages/ui-vue/src/workspace/workspace-persistence.ts"
+      },
+      {
+        "sha256": "e2b57aa63bdfaab451d7f27e170a09c594de5393c92e06d4af8554a98c813a50",
+        "path": "packages/ui-vue/src/workspace/WorkspaceBottom.vue"
+      },
+      {
+        "sha256": "11738152846c18b583b2363695f5cbe1e8e4d515e3af4c5b8e4ed5bd88217293",
+        "path": "packages/ui-vue/test/dashboard-contracts.test.ts"
+      },
+      {
+        "sha256": "5bec9ee525d144741172a380f9e6d0b163ba7e4295f2fbb20cf7b6f0b6a28fb7",
+        "path": "packages/ui-vue/test/dashboard-controls.test.ts"
+      },
+      {
+        "sha256": "8b89f7ccb33dcaa9884a43ef4a26d25a5158c07f591ffecd29f042ef26e49126",
+        "path": "packages/ui-vue/test/docked-panels.test.ts"
+      },
+      {
+        "sha256": "ae418948f0cdd6df2987e4b6506662fb60e6bd8d472d99134dbdd32ec4dc8482",
+        "path": "packages/ui-vue/test/docked-workbench.test.ts"
+      },
+      {
+        "sha256": "b7d18f957b48bbd93e52a39a70e6d202cb741b2f3b81bf669dd55c305931f117",
+        "path": "packages/ui-vue/test/embedded-workspace.test.ts"
+      },
+      {
+        "sha256": "4d8ba3c05e0e3b31be4b9133594e5bce979f01c750122de6f33a4b06a16391b1",
+        "path": "packages/ui-vue/test/glass-build.test.ts"
+      },
+      {
+        "sha256": "c30d3d4d44eaa47738b5dd102f07a183a81fd7d78cff22a6d256ca79c5d8efe1",
+        "path": "packages/ui-vue/test/header-switch.test.ts"
+      },
+      {
+        "sha256": "0102d2ec71e7eb1c77d39dc7f91c08065df69c2599a9b17d20a6f8998c8f76fa",
+        "path": "packages/ui-vue/test/layer-opacity.test.ts"
+      },
+      {
+        "sha256": "4c72784b672343b7bba1005be045a10882ca136c773817779a44d6003794fa03",
+        "path": "packages/ui-vue/test/layer-style-editor.test.ts"
+      },
+      {
+        "sha256": "c529aaf29f2964e3939978f41094fd5f969332d508fa4eee030185079fd81c8a",
+        "path": "packages/ui-vue/test/legend-editor.test.ts"
+      },
+      {
+        "sha256": "610d04249b4f02f8ecca5350e9db4bdf1c3b1823939405fa45c9a445c449f07f",
+        "path": "packages/ui-vue/test/legend-swatch.test.ts"
+      },
+      {
+        "sha256": "e7fd55afe956480c5eecd7d058fbc540b1548a2ce9df01303e1e648aad8ff6b2",
+        "path": "packages/ui-vue/test/manager-panels.test.ts"
+      },
+      {
+        "sha256": "7d4607a44b65f13e833f55fc62731e9f61fac65b929cdd24362f2c117b945915",
+        "path": "packages/ui-vue/test/map-tools.test.ts"
+      },
+      {
+        "sha256": "594a86534dbae59367b392e2c6eb9b4a883b7a38457173b0963191b8002106c4",
+        "path": "packages/ui-vue/test/multi-select.test.ts"
+      },
+      {
+        "sha256": "7f9946c4621e6285d1f5387923890d5f25a7fec8f9ef8509b16582cf66b658f1",
+        "path": "packages/ui-vue/test/ol-tools-ui.test.ts"
+      },
+      {
+        "sha256": "c108e0e7c7c4028d182d520b0e6beb755dd3e98bc3320af56a91f954ac021e01",
+        "path": "packages/ui-vue/test/panel-ui.test.ts"
+      },
+      {
+        "sha256": "604e0313749d7e304d5728280426da05a8d08e00e8f64a82f0d294fd80b398e9",
+        "path": "packages/ui-vue/test/runtime-legend.test.ts"
+      },
+      {
+        "sha256": "ffb28d455d6c0c2bd0cb5a946b1479f70f66ef4a8c63e4473779dfd8b8250697",
+        "path": "packages/ui-vue/test/runtime-search.test.ts"
+      },
+      {
+        "sha256": "50fd341bf459559505d7f61313c89d461803fdfe5121c781502e9e81a4da7aa0",
+        "path": "packages/ui-vue/test/scroll-area.test.ts"
+      },
+      {
+        "sha256": "33371077ef97325487537314cb0c13040457509517086f6d4951491d56a576e8",
+        "path": "packages/ui-vue/test/select.test.ts"
+      },
+      {
+        "sha256": "8ad000ca9714d03e18519e6d0db6ec0fbeb4274e2dd31582dd93fdccf6cb7782",
+        "path": "packages/ui-vue/test/time-picker.test.ts"
+      },
+      {
+        "sha256": "a3fd6ba843933441a1ab73690889d7a56f6a44842ee6bba529fecb1aa06280ff",
+        "path": "packages/ui-vue/test/tooltip.test.ts"
+      },
+      {
+        "sha256": "adc0065c56a2f127d6a54435171d5d8ad9bfef651876b23cf63c97132e4404e2",
+        "path": "packages/ui-vue/test/ui-assembly.test.ts"
+      },
+      {
+        "sha256": "c4d29aa7456d17b8ef956a59122024423c6e52f53864bb6c87933a6e8647e963",
+        "path": "packages/ui-vue/test/vue-shim.d.ts"
+      },
+      {
+        "sha256": "1586bb124e7ea7df545067ac0a4c6ce34806623632973b373f843ab60609af8d",
+        "path": "packages/ui-vue/test/workspace-config.test.ts"
+      },
+      {
+        "sha256": "30e0b1e1a4664c14ef32d37120786e45d887d192aa8907daaf73cdb34a820e8d",
+        "path": "packages/ui-vue/time.html"
+      },
+      {
+        "sha256": "e7ae0a512965aceb5d30f8e103727bab0e78cba44513405efa7c72c4fc9864cc",
+        "path": "packages/ui-vue/time2.html"
+      },
+      {
+        "sha256": "c4925874250ed216c6ffd6e42600e528b2bd078497efe587829130e0b8791552",
+        "path": "packages/ui-vue/tsconfig.app.json"
+      },
+      {
+        "sha256": "b9a40b5622af5343afdf95e0e5924dd76966da97ad6e85cfb9f4fc8bbe24bf13",
+        "path": "packages/ui-vue/tsconfig.json"
+      },
+      {
+        "sha256": "40dd26075ebf4e1f2c863fe59b418ef30ad2f5bee94231487eb6f5065c3163e2",
+        "path": "packages/ui-vue/tsconfig.node.json"
+      },
+      {
+        "sha256": "a798618d1b6b46088639bd9a3d2a52f03ff5979d49e6977542274650b3b56cea",
+        "path": "packages/ui-vue/vite.config.ts"
+      },
+      {
+        "sha256": "8d9cc33aed8b44f2aefcfa27a9b86d5999f630e3d293b74462dfd5a1a7eeaf81",
+        "path": "pnpm-lock.yaml"
+      },
+      {
+        "sha256": "24fb1fbcdf42ed14dc0f4a873ce02eec902a002c18a4470d5af8e078626ddf18",
+        "path": "schemas/gis-app-config.schema.json"
+      },
+      {
+        "sha256": "b6b327be5dfb4df8721fb02c22fdc1361e48c374582085f03421a32bc5094f32",
+        "path": "tsconfig.json"
+      },
+      {
+        "sha256": "3b12c49d4df1759d50292a2829ce82381c9a0a696d91c4d460d885968234331b",
+        "path": "vitest.config.ts"
+      }
+    ],
+    "head": "94f0e154e8eb767ab4477d7da729f71c2a28edbe"
+  },
+  "attempt": 1,
+  "checks": [
+    {
+      "id": "TC-002-1",
+      "status": "PASS",
+      "result": "插件与 Adapter 8 测试文件，88 通过、3 跳过。覆盖更新队列、setter 失败、取消窗口、挂载错误、超时与选择生命周期"
+    },
+    {
+      "id": "TC-002-2",
+      "status": "PASS",
+      "result": "pnpm lint:quality:check 退出 0，历史 267 errors 和 69 warnings，git diff --check 通过"
+    },
+    {
+      "id": "TC-002-3",
+      "status": "PASS",
+      "result": "浏览器定位从 3 级到 14.61 级，重叠拾取和选择正常；修改描边宽度为 3 后保存并重新打开验证"
+    }
+  ]
+}

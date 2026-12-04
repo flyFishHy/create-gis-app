@@ -1,6 +1,6 @@
 import { buildSectorSnapshot, readSectorRecords, recolorSectors } from './prepare.js';
 import type { RecolorLayout } from './prepare.js';
-import type { CellData, SectorFields } from '../types.js';
+import type { SectorDataInput, SectorFields } from '../types.js';
 import type { PrepareRequest, PrepareResponse, PrepareTimings } from './snapshot.js';
 
 interface DataSource {
@@ -22,7 +22,7 @@ let staged: DatasetLayout | undefined;
 let committed: DatasetLayout | undefined;
 
 async function loadRecords(
-  data: CellData,
+  data: SectorDataInput,
   fields: SectorFields,
   signal: AbortSignal,
   timings: PrepareTimings

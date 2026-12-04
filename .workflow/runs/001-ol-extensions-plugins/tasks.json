@@ -1,0 +1,177 @@
+{
+  "requirementRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "title": "插件与示例迁移",
+      "designIds": ["D-001", "D-002", "D-006"],
+      "dependsOn": [],
+      "acceptance": [
+        {
+          "acIds": ["AC-001", "AC-002", "AC-006"],
+          "id": "TA-001",
+          "description": "通过两种插件入口加载配置驱动图层，迁移后的示例和旧工作区可正常读取"
+        }
+      ],
+      "standards": ["C04", "C06", "C11"],
+      "allowedPaths": [
+        "packages/ol-extensions-plugins/",
+        "packages/ol-extensions/src/",
+        "examples/basic-vue/",
+        "pnpm-lock.yaml",
+        "tsconfig.json",
+        "vitest.config.ts"
+      ],
+      "acIds": ["AC-001", "AC-002", "AC-006"],
+      "objective": "通过两种插件入口加载配置驱动图层，迁移后的示例和旧工作区可正常读取",
+      "checks": [
+        {
+          "expected": "通过两种插件入口加载配置驱动图层，迁移后的示例和旧工作区可正常读取",
+          "id": "TC-001-1",
+          "acceptanceIds": ["TA-001"],
+          "cwd": ".",
+          "method": "pnpm exec vitest run packages/ol-extensions-plugins/test",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "通过两种插件入口加载配置驱动图层，迁移后的示例和旧工作区可正常读取",
+          "id": "TC-001-2",
+          "acceptanceIds": ["TA-001"],
+          "cwd": ".",
+          "method": "pnpm --filter @gis-kit/ol-extensions-plugins build",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "通过两种插件入口加载配置驱动图层，迁移后的示例和旧工作区可正常读取",
+          "id": "TC-001-3",
+          "acceptanceIds": ["TA-001"],
+          "cwd": ".",
+          "method": "pnpm --filter @gis-kit/example-basic-vue typecheck",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "通过两种插件入口加载配置驱动图层，迁移后的示例和旧工作区可正常读取",
+          "id": "TC-001-4",
+          "acceptanceIds": ["TA-001"],
+          "cwd": ".",
+          "method": "用现有 Schema 验证示例，启动 basic-vue 检查首次加载",
+          "required": true,
+          "kind": "verification"
+        }
+      ],
+      "id": "T-001",
+      "outOfScope": ["V1 范围之外的功能与架构变更"]
+    },
+    {
+      "title": "能力与事务",
+      "designIds": ["D-003", "D-004", "D-005"],
+      "dependsOn": ["T-001"],
+      "acceptance": [
+        {
+          "acIds": ["AC-003", "AC-004", "AC-005"],
+          "id": "TA-002",
+          "description": "样式更新与错误回滚、超时资源释放、联合拾取和选择高亮符合 V1"
+        }
+      ],
+      "standards": ["C04", "C06", "C11"],
+      "allowedPaths": [
+        "packages/ol-extensions-plugins/",
+        "packages/adapter-ol/src/layers/common/create-layer-handle.ts",
+        "packages/adapter-ol/test/"
+      ],
+      "acIds": ["AC-003", "AC-004", "AC-005"],
+      "objective": "样式更新与错误回滚、超时资源释放、联合拾取和选择高亮符合 V1",
+      "checks": [
+        {
+          "expected": "样式更新与错误回滚、超时资源释放、联合拾取和选择高亮符合 V1",
+          "id": "TC-002-1",
+          "acceptanceIds": ["TA-002"],
+          "cwd": ".",
+          "method": "pnpm exec vitest run packages/ol-extensions-plugins/test packages/adapter-ol/test",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "样式更新与错误回滚、超时资源释放、联合拾取和选择高亮符合 V1",
+          "id": "TC-002-2",
+          "acceptanceIds": ["TA-002"],
+          "cwd": ".",
+          "method": "pnpm lint:quality:check",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "样式更新与错误回滚、超时资源释放、联合拾取和选择高亮符合 V1",
+          "id": "TC-002-3",
+          "acceptanceIds": ["TA-002"],
+          "cwd": ".",
+          "method": "浏览器验证拖动、缩放、定位、重叠候选、选择、图例及样式保存",
+          "required": true,
+          "kind": "verification"
+        }
+      ],
+      "id": "T-002",
+      "outOfScope": ["V1 范围之外的功能与架构变更"]
+    },
+    {
+      "title": "观测与最终回归",
+      "designIds": ["D-007", "D-008"],
+      "dependsOn": ["T-002"],
+      "acceptance": [
+        {
+          "acIds": ["AC-007", "AC-008"],
+          "id": "TA-003",
+          "description": "原始频点观测支持专题生成，生产示例、全仓检查与性能比较可复核"
+        }
+      ],
+      "standards": ["C04", "C06", "C11"],
+      "allowedPaths": [
+        "packages/ol-extensions/",
+        "packages/ol-extensions-plugins/",
+        "packages/ui-vue/test/",
+        "doc/",
+        "examples/basic-vue/README.md",
+        "eslint.config.js",
+        ".prettierignore"
+      ],
+      "acIds": ["AC-007", "AC-008"],
+      "objective": "原始频点观测支持专题生成，生产示例、全仓检查与性能比较可复核",
+      "checks": [
+        {
+          "expected": "原始频点观测支持专题生成，生产示例、全仓检查与性能比较可复核",
+          "id": "TC-003-1",
+          "acceptanceIds": ["TA-003"],
+          "cwd": ".",
+          "method": "pnpm exec vitest run packages/ol-extensions/test packages/ol-extensions-plugins/test packages/ui-vue/test",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "原始频点观测支持专题生成，生产示例、全仓检查与性能比较可复核",
+          "id": "TC-003-2",
+          "acceptanceIds": ["TA-003"],
+          "cwd": ".",
+          "method": "pnpm check",
+          "required": true,
+          "kind": "verification"
+        },
+        {
+          "expected": "原始频点观测支持专题生成，生产示例、全仓检查与性能比较可复核",
+          "id": "TC-003-3",
+          "acceptanceIds": ["TA-003"],
+          "cwd": ".",
+          "method": "生产预览两个示例，检查真实 Worker、WebGL2、草稿与保存；用相同数据与视图比较迁移前后性能",
+          "required": true,
+          "kind": "verification"
+        }
+      ],
+      "id": "T-003",
+      "outOfScope": ["V1 范围之外的功能与架构变更"]
+    }
+  ],
+  "runId": "001-ol-extensions-plugins",
+  "designRevision": 1
+}

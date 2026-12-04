@@ -11,6 +11,9 @@ export interface CellGeoJSON {
 }
 
 export type CellData = CellGeoJSON | string;
+
+/** Inline envelope whose individual records are validated by the Sector worker. */
+export type SectorDataInput = { type: 'FeatureCollection'; features: readonly unknown[] } | string;
 export type Rgba = readonly [number, number, number, number];
 
 export interface SectorFields {

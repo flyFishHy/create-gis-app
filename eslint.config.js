@@ -58,6 +58,10 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['.agents/skills/frontend-dev-workflow/tooling/eslint/rules.cjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['packages/core/src/**/*.{js,cjs,mjs,ts,cts,mts,vue}'],
     rules: {
       'no-restricted-imports': [

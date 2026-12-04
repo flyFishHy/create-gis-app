@@ -1868,3 +1868,8 @@ LayerService 的递归显隐能力。分组自身的 visible 由当前子图层�
 列表变更和选择可在同一次版本校验更新中提交。适配器只接收当前图例。其 ID 变化时，
 OpenLayers 清除图例规则过滤，保留时间过滤，提交失败通过原事务回滚。旧 `legend`
 输入转换成默认项或当前启用项，旧更新操作作用于当前图例。
+
+### OpenLayers Sector 扩展接入
+
+官方 Sector 插件声明 OpenLayers Adapter 依赖，并通过既有接口注册图层类型。插件校验图层专属初始化配置，运行时沿用图层能力及异步样式事务。
+[接入文档](./sector-webgl-integration.md)

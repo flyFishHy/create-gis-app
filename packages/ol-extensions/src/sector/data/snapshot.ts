@@ -1,5 +1,5 @@
 import type {
-  CellData,
+  SectorDataInput,
   CellId,
   CellProperties,
   Rgba,
@@ -81,7 +81,7 @@ export type PrepareRequest =
       type: 'prepare';
       id: number;
       source: number;
-      data?: CellData;
+      data?: SectorDataInput;
       config: PrepareConfig;
       filter: PreparedFilter | null;
     }

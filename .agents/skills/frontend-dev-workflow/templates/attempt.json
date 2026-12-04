@@ -1,0 +1,45 @@
+{
+  "taskId": "T-001",
+  "attempt": 1,
+  "timestamp": null,
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": null,
+    "head": null,
+    "fingerprint": null,
+    "files": []
+  },
+  "checks": [
+    {
+      "id": "TC-001",
+      "status": "NOT_RUN",
+      "required": true,
+      "method": "<实际命令/方法>",
+      "cwd": "<相对业务根>",
+      "exitCode": null,
+      "scope": "<范围>",
+      "summary": "尚未执行",
+      "evidence": [],
+      "reason": null,
+      "waiver": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-001",
+      "status": "NOT_RUN",
+      "checkIds": [
+        "TC-001"
+      ],
+      "evidence": []
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "NOT_RUN",
+    "findings": []
+  },
+  "conclusion": "NOT_RUN"
+}

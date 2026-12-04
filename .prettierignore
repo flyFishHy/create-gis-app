@@ -5,3 +5,5 @@
 **/coverage/
 **/*.tsbuildinfo
 pnpm-lock.yaml
+.agents/skills/frontend-dev-workflow/templates/attempt.json
+.agents/skills/frontend-dev-workflow/templates/tasks.json

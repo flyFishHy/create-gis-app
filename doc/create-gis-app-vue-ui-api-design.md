@@ -1860,3 +1860,8 @@ useAppState 支持 selector，使用 Object.is 比较选择结果，仍在卸载
 和对称的 10px body 留白。图层列表只在根图层重新排序时应用位移动画，
 展开或收起时直接更新行位置，避免动画期间旧位置暂时撑大可滚动区域。
 样式依赖 gis-ui 主题变量，同时适配 Docked 和 Overlay。
+
+### Sector 样式与专题编辑
+
+Sector 使用现有样式和图例编辑器，通过图层能力获取频点候选与原始观测。频点分类草稿保存后经 Runtime 异步更新应用。
+[接入文档](./sector-webgl-integration.md)

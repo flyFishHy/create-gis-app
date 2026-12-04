@@ -4,10 +4,10 @@
 
 | 场景 | 接法 | 图层与交互归属 |
 | --- | --- | --- |
-| 已使用 create-gis-app Runtime，需要图层树、显隐、顺序、透明度和统一属性面板 | 业务插件注册 `sector-webgl`，在应用配置的 `layers` 声明图层 | Runtime 管图层生命周期和候选选择，扇区图层负责绘制、拾取和高亮 |
+| 已使用 create-gis-app Runtime，需要图层树、显隐、顺序、透明度和统一属性面板 | 安装官方扩展插件，在应用配置的 `layers` 声明 `sector-webgl` | Runtime 管图层生命周期和候选选择，扇区图层负责绘制、拾取和高亮 |
 | 普通 OpenLayers 项目，或需要独立验证真实数据 | 通过 `map.addLayer()` 挂载 `SectorWebGLLayer` | 页面管理地图事件、候选面板、选中态和资源清理 |
 
-在本仓库的 GIS 应用中，默认业务图层由应用配置声明。业务插件负责注册工厂并沿用现有图层树和拾取链路。普通 OpenLayers 示例适合先验数据和定位渲染问题。相关契约见 [Runtime API](./runtime-api.md) 和 [扇区图层 API](../packages/ol-extensions/README.md)。
+在本仓库的 GIS 应用中，默认业务图层由应用配置声明。官方扩展插件注册图层类型，并沿用现有图层树和拾取链路。普通 OpenLayers 示例适合先验数据和定位渲染问题。相关契约见 [Runtime API](./runtime-api.md) 和 [扇区图层 API](../packages/ol-extensions/README.md)。
 
 ## 数据、渲染和部署约定
 
@@ -19,92 +19,62 @@
 
 ## Runtime 接入示例
 
-仓库的 [basic-vue 示例](../examples/basic-vue/README.md) 在 [appConfig.json](../examples/basic-vue/src/appConfig.json) 的 `layers` 中声明 **小区扇区**，启动时加载丹佛采样站周边 120 个模拟站点的 1,464 条工参。分类图例使用 `field: 'frequency'` 和规则 `values` 中的数字频点。图层树使用可选的 `source.extent` 定位数据，经纬度范围按西、南、东、北填写。加载已保存或导入的示例工作区时，会将旧式数字 ID 图例迁移成频点规则。
-
-先安装 OpenLayers adapter 和业务插件，再把应用配置传给 `app.init()`。下面给出最小图层工厂示例，实际实现见 [sector-layer.ts](../examples/basic-vue/src/sector-layer.ts)。
+安装 OpenLayers Adapter 和官方扩展插件，再传入应用配置。Vue UI 可按需要安装。
 
 ```ts
-import type { GISPlugin, LayerConfig } from '@gis-kit/gis-core';
-import { createOLLayerHandle, useOLMap } from '@gis-kit/adapter-ol';
-import { SectorWebGLLayer } from '@gis-kit/ol-extensions';
+import { createOLAdapter } from '@gis-kit/adapter-ol';
+import { createGISApp } from '@gis-kit/gis-core';
+import { createOLExtensionsPlugin } from '@gis-kit/ol-extensions-plugins';
+import { createVueUI } from '@gis-kit/ui-vue';
 
-function dataUrl(config: LayerConfig): string {
-  const source = config.source;
-  if (
-    !source ||
-    typeof source !== 'object' ||
-    !('url' in source) ||
-    typeof source.url !== 'string' ||
-    !source.url.trim()
-  ) {
-    throw new Error('扇区图层需要 source.url');
-  }
-  return source.url;
-}
-
-const sectorPlugin: GISPlugin = {
-  name: 'business-sector',
-  install(app, _options, resources) {
-    app.registerLayerType('sector-webgl', {
-      normalize(config) {
-        dataUrl(config);
-        return config;
-      },
-      async create(context, config) {
-        const layer = new SectorWebGLLayer({
-          fields: { id: 'cellId', azimuth: 'azimuth', frequency: 'frequency' },
-          geometry: { radius: 100, ringGap: 30, maxRings: 3, angles: [60] },
-          style: { fillColor: '#2563eb', fillOpacity: 0.8 },
-        });
-        let stopSelection: (() => void) | undefined;
-        try {
-          await layer.setData(dataUrl(config));
-          const map = useOLMap(app);
-          stopSelection = app.interactions.onSelect((selected) => {
-            const selectedId = selected?.layerId === config.id ? selected.id : undefined;
-            layer.setHighlight(selectedId ?? null);
-          });
-          const handle = createOLLayerHandle(context, layer, config, {
-            dispose() {
-              stopSelection?.();
-              layer.dispose();
-            },
-          });
-          handle.identify = ({ pixel, signal }) => {
-            if (signal.aborted) return [];
-            return layer.pick(map, [pixel[0], pixel[1]]).hits.map((hit) => ({
-              id: hit.recordId,
-              title: String(hit.recordId),
-              properties: hit.properties,
-            }));
-          };
-          return handle;
-        } catch (error) {
-          stopSelection?.();
-          layer.dispose();
-          throw error;
-        }
-      },
-    }, resources);
-  },
-};
-
-// 创建应用时，在已安装的 OpenLayers adapter 之后安装插件。
-app.use(sectorPlugin);
-// 调用 app.init(config)，Runtime 读取 config.layers 并创建图层。
+const app = createGISApp({ id: 'radio-network' });
+app.use(createOLAdapter()).use(createOLExtensionsPlugin()).use(createVueUI());
+await app.init(appConfig);
+await app.mount('#app');
 ```
 
-### Runtime 边界
+在 `appConfig.layers` 中使用这段 JSON。字段名称按数据源填写，每层可以使用不同的字段和几何。
 
-- 工厂等待首批数据准备完成后返回 handle。默认图层的加载错误会走应用初始化失败流程。运行时临时增加图层仍可使用 `app.layers.add()`。移除用 `await app.layers.remove(id)`，由 Runtime 负责从地图移除并调用 handle 的清理回调。
-- `identify` 使用 Runtime 提供的 CSS 像素，并保留扇区图层返回的前后顺序和重复频点记录。选择回调把 `recordId` 送回扇区图层绘制高亮。复用 Runtime 的单击链路即可，页面无需另绑一套单击拾取。
-- 示例的 `LayerConfig.options` 只传原生 handle 支持的 `opacity`。首版将字段映射、几何、图例和数据 URL 校验保持在业务插件。若需要从配置驱动更多扇区选项，可在自定义配置和 `normalize` 中明确字段及错误路径。配置只保存可序列化数据。
-- 实际示例通过 `createOLLayerHandle` 的 `applyStyleAsync` 绑定 Runtime 的基础样式和频点分类，等待 `setStyle` 完成后发布新状态。图例快捷编辑与图层管理的「样式设置」共用该链路。业务插件仍可按需接入 `setGeometry`、`setFilter` 和 `setData`。
-- 换数据或重新排圈成功后，首版可清理该业务层当前的 Runtime 选择和临时候选。同频点记录、过滤记录和超限记录都可能仍能通过 `getRecord(id)` 查询。后续要精确保留选择时，需要额外暴露可绘制记录的查询能力，再接入 `canSelectFeature`。
+```json
+{
+  "id": "radio-sectors",
+  "type": "sector-webgl",
+  "title": "小区扇区",
+  "source": {
+    "type": "url",
+    "url": "./data/cells.geojson",
+    "extent": [-105.01, 39.726, -104.971, 39.754]
+  },
+  "options": {
+    "opacity": 0.85,
+    "fields": { "id": "cellId", "azimuth": "azimuth", "frequency": "frequency" },
+    "geometry": { "radius": 100, "ringGap": 30, "maxRings": 3, "angles": [60] }
+  },
+  "style": { "fillColor": "#2563eb", "fillOpacity": 0.8 },
+  "legend": {
+    "title": "按频点分类",
+    "type": "category",
+    "field": "frequency",
+    "items": [{ "id": "high", "label": "高频", "values": [2600, 3500], "color": "#f79219" }]
+  }
+}
+```
+
+也可以令 `source.type` 为 `inline`，把 GeoJSON FeatureCollection 放入 `source.data`。URL 与 Inline 均可提供用于定位的 WGS84 extent，顺序为西、南、东、北。
+
+[basic-vue 示例](../examples/basic-vue/README.md) 加载丹佛采样站周边 1,464 条工参。它在启动时迁移旧工作区的 source、字段映射和历史数字 ID 图例。其他项目的历史工作区可参照 [插件配置文档](../packages/ol-extensions-plugins/README.md) 在初始化前转换。
+
+### 样式、专题与生命周期
+
+- 已生效的图例支持单符号和频点字段的数字分类。未生效方案在激活时校验。未匹配的频点沿用基础填充色。
+- 配置中的 `options.opacity` 可动态修改。数据源、字段与几何在图层创建时读取，更换这些配置需要重建图层。
+- 图例编辑器通过频点观测生成草稿，保存后才应用。观测以所有通过校验的业务记录为口径，保留同频点重复值以及超限、未绘制记录，并把数值字符串归一成数字。
+- 图层工厂等待初次加载，默认超时 120 秒。失败或到期时清理 Worker 和图层资源。动态增删用 `app.layers.add(config)` 和 `app.layers.remove(id)`。
+- Runtime 合并拾取候选并管理选择。插件用 CSS 像素交给 Sector 原生图层做拾取，由选中的记录 ID 驱动高亮。样式提交等待异步渲染结果，普通写入失败时回滚已提交的样式。
 
 ## 普通 OpenLayers 验证
 
-在已有 EPSG:3857 地图中创建与上文相同的图层，然后执行 `map.addLayer(layer)` 和 `await layer.setData(url)`。页面在 `singleclick` 中调用 `layer.pick(map, event.pixel)`，使用全部命中结果构建候选列表，用户选定后调用 `layer.setHighlight(recordId)`。清除高亮传 `null`。永久卸载时解绑页面事件、`map.removeLayer(layer)`、`layer.dispose()`。可先运行仓库示例核对单击和高亮行为。
+在已有 EPSG:3857 地图中用原生 SectorWebGLLayer 创建图层，然后执行 `map.addLayer(layer)` 和 `await layer.setData(url)`。页面在 `singleclick` 中调用 `layer.pick(map, event.pixel)`，使用全部命中结果构建候选列表，用户选定后调用 `layer.setHighlight(recordId)`。清除高亮传 `null`。永久卸载时解绑页面事件、`map.removeLayer(layer)`、`layer.dispose()`。可先运行仓库示例核对单击和高亮行为。
 
 ```sh
 pnpm --filter @gis-kit/example-sector-webgl dev

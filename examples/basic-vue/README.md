@@ -25,3 +25,5 @@ and highlight. The example restores browser-local workspace configurations on
 startup. Use a fresh browser workspace to see the new default layer if an older
 saved configuration omits it.
 See the [sector integration plan](../../doc/sector-webgl-integration.md).
+
+The sample registers Sector through `@gis-kit/ol-extensions-plugins`. Its startup migration handles saved Sector URLs, field mappings, and historical numeric legend IDs. The legend editor can generate frequency categories from the loaded records.

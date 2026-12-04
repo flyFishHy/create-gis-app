@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "execution": {
+    "mode": "autonomous",
+    "maxRetriesPerTask": 3,
+    "maxDesignRevisions": 2,
+    "maxConvergenceRounds": 2,
+    "reportAfterEachTask": true
+  },
+  "approval": {
+    "largePlan": true,
+    "breakingApiChange": true,
+    "scopeExpansion": true,
+    "destructiveOperation": true,
+    "dependencyAddition": true,
+    "publishOrDeploy": true
+  },
+  "quality": {
+    "maxFunctionLines": 50,
+    "maxFileLines": 400,
+    "maxDepth": 3,
+    "maxCyclomaticComplexity": 10,
+    "maxCognitiveComplexity": 15,
+    "maxParams": 4,
+    "maxNestedCallbacks": 3,
+    "noNestedTernary": true,
+    "allowNewViolations": false
+  },
+  "verification": {
+    "lint": "required-for-code",
+    "typecheck": "required-if-typescript",
+    "tests": "required-when-applicable",
+    "build": "required-for-final-code",
+    "runtimePreview": "required-for-runtime-change",
+    "diffReview": "required-for-code",
+    "independentReview": "required-for-large"
+  }
+}

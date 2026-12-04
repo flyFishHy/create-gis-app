@@ -10,7 +10,7 @@
   "dependencies": {
     "@gis-kit/adapter-ol": "workspace:*",
     "@gis-kit/gis-core": "workspace:*",
-    "@gis-kit/ol-extensions": "workspace:*",
+    "@gis-kit/ol-extensions-plugins": "workspace:*",
     "@gis-kit/ui-vue": "workspace:*",
     "ol": "^10.11.0",
     "vue": "^3.5.45"

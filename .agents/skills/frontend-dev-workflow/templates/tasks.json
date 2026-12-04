@@ -1,0 +1,50 @@
+{
+  "runId": "<run-id>",
+  "planRevision": 1,
+  "designRevision": 1,
+  "requirementRevision": 1,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "<任务名称>",
+      "objective": "<目标>",
+      "dependsOn": [],
+      "acIds": [
+        "AC-001"
+      ],
+      "designIds": [
+        "D-001"
+      ],
+      "allowedPaths": [
+        "<真实路径>"
+      ],
+      "outOfScope": [],
+      "acceptance": [
+        {
+          "id": "TA-001",
+          "description": "<可验收条件>",
+          "acIds": [
+            "AC-001"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-001",
+          "kind": "unit-test",
+          "required": true,
+          "method": "<真实命令或方法>",
+          "cwd": "<相对业务根目录>",
+          "expected": "<预期证据>",
+          "acceptanceIds": [
+            "TA-001"
+          ]
+        }
+      ],
+      "standards": [
+        "C01",
+        "CODE-001"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { SectorWebGLLayer } from '../src/sector/SectorWebGLLayer.js';
 import { normalizeConfig } from '../src/sector/config.js';
 import { prepareSectors } from '../src/sector/data/prepare.js';
 import type { PrepareRequest, PrepareResponse } from '../src/sector/data/snapshot.js';
-import type { CellGeoJSON } from '../src/sector/types.js';
+import type { CellGeoJSON, SectorDataInput } from '../src/sector/types.js';
 
 const renderer = vi.hoisted(() => ({
   stageGeometry: vi.fn(async () => undefined),
@@ -41,7 +41,7 @@ class WorkerDouble {
     this.onmessage?.(new MessageEvent('message', { data: response }));
   }
 
-  snapshot(id: number, receiveRecords = true, data = sample): void {
+  snapshot(id: number, receiveRecords = true, data: SectorDataInput = sample): void {
     const { records, ...snapshot } = prepareSectors(data, normalizeConfig(options));
     this.respond({ id, snapshot, records: receiveRecords ? records : undefined });
   }
@@ -112,7 +112,7 @@ describe('sector update sequencing', () => {
     worker.snapshot(2, false);
     await expect(failed).rejects.toThrow('upload failure');
     expect(layer.getDataStats()?.instances).toBe(1);
-    await layer.setStyle({ strokeWidth: 2 });
+    await layer.setStyle({ strokeWidth: 2, fillColor: 'rgb(37, 99, 235)' });
     expect(worker.messages.at(-1)).toEqual({ type: 'cancel', id: 2 });
     expect(renderer.setPaint).toHaveBeenLastCalledWith(expect.objectContaining({ width: 2 }));
     const recolor = layer.setStyle({ fillColor: '#0f0' });
@@ -135,5 +135,66 @@ describe('sector update sequencing', () => {
     layer.dispose();
     await abort;
     expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it('reports one normalized observation per accepted record regardless of render layout', async () => {
+    const data = {
+      type: 'FeatureCollection' as const,
+      features: [
+        ...[3500, '3500', 1800, 900, 600, 'invalid'].map((freq, id) => ({
+          type: 'Feature',
+          id,
+          geometry: { type: 'Point', coordinates: [108.95, 34.26] },
+          properties: { heading: 0, freq },
+        })),
+        null,
+      ],
+    };
+    expect(layer.getFrequencyObservations()).toBeUndefined();
+    const loading = layer.setData(data);
+    const worker = WorkerDouble.current;
+    worker.snapshot(1, true, data);
+    await loading;
+    const observations = layer.getFrequencyObservations();
+    expect(observations).toEqual([3500, 3500, 1800, 900, 600]);
+    expect(Object.isFrozen(observations)).toBe(true);
+    expect(layer.getFrequencyValues()).toEqual([600, 900, 1800, 3500]);
+    expect(layer.getDataStats()).toMatchObject({
+      valid: 5,
+      skipped: 2,
+      merged: 1,
+      overLimit: 1,
+      instances: 3,
+    });
+    const recolor = layer.setStyle({ fillColor: '#0f0' });
+    worker.respond({
+      id: 2,
+      recolor: { colors: [new Uint8Array(12)], representativeRow: Uint32Array.of(0, 2, 3) },
+    });
+    await recolor;
+    expect(layer.getFrequencyObservations()).toBe(observations);
+    const failed = expect(layer.setData(sample)).rejects.toThrow('load failure');
+    worker.respond({ id: 3, error: 'load failure' });
+    await failed;
+    expect(layer.getFrequencyObservations()).toBe(observations);
+  });
+
+  it('invalidates observations after a successful replacement and releases them on disposal', async () => {
+    const loading = layer.setData(sample);
+    const worker = WorkerDouble.current;
+    worker.snapshot(1);
+    await loading;
+    const original = layer.getFrequencyObservations();
+    expect(original).toEqual([3500]);
+
+    const empty = { type: 'FeatureCollection' as const, features: [] };
+    const replacement = layer.setData(empty);
+    expect(layer.getFrequencyObservations()).toBe(original);
+    worker.snapshot(2, true, empty);
+    await replacement;
+    expect(layer.getFrequencyObservations()).toEqual([]);
+    expect(Object.isFrozen(layer.getFrequencyObservations())).toBe(true);
+    layer.dispose();
+    expect(layer.getFrequencyObservations()).toBeUndefined();
   });
 });
