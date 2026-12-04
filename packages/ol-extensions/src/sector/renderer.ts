@@ -2,7 +2,12 @@ import type { FrameState } from 'ol/Map.js';
 import { readSectorFrame } from './ol-frame.js';
 import { createBatch, stageBatch } from './batch.js';
 import type { ColorUpload, SectorBatch } from './batch.js';
-import { emptySectorExtent, intersectsViewport, writeSectorExtent } from './geometry.js';
+import {
+  emptySectorExtent,
+  intersectsViewport,
+  sectorGeometryStride,
+  writeSectorExtent,
+} from './geometry.js';
 import type { SectorExtent } from './geometry.js';
 import { locateSector } from './picking.js';
 import type { DrawnFrame } from './picking.js';
@@ -24,11 +29,12 @@ export function highlightForRecord(
   if (instanceId < 0) return;
   const { chunk, localIndex } = locateSector(snapshot, instanceId);
   const extent = emptySectorExtent();
-  writeSectorExtent(extent, chunk.origin, chunk.geometry, localIndex * 6);
+  const offset = localIndex * sectorGeometryStride;
+  writeSectorExtent(extent, chunk.origin, chunk.geometry, offset);
   return {
     origin: chunk.origin,
     extent,
-    geometry: chunk.geometry.subarray(localIndex * 6, localIndex * 6 + 6),
+    geometry: chunk.geometry.subarray(offset, offset + sectorGeometryStride),
     instanceId,
   };
 }
@@ -198,12 +204,32 @@ export class SectorRenderer {
     gl.uniform1i(uniforms.hasClip, view.clip ? 1 : 0);
     const {
       linear: [a, b, c, d],
-      translate: [e, f],
       clip,
     } = view;
+    const [centerX, centerY] = frame.viewState.center;
     const draw = ([x, y]: SectorChunk['origin'], vao: WebGLVertexArrayObject, count: number) => {
-      gl.uniform2f(uniforms.originPixel, a * x + c * y + e, b * x + d * y + f);
-      if (clip) gl.uniform4f(uniforms.clip, clip[0] - x, clip[1] - y, clip[2] - x, clip[3] - y);
+      // Subtract a camera-relative anchor before adding the low part of the center in the shader.
+      const localViewX = centerX - x;
+      const localViewY = centerY - y;
+      const anchorX = Math.fround(localViewX);
+      const anchorY = Math.fround(localViewY);
+      const dx = anchorX - localViewX;
+      const dy = anchorY - localViewY;
+      gl.uniform4f(
+        uniforms.anchor,
+        anchorX,
+        anchorY,
+        width / 2 + a * dx + c * dy,
+        height / 2 + b * dx + d * dy
+      );
+      if (clip)
+        gl.uniform4f(
+          uniforms.clip,
+          clip[0] - centerX - dx,
+          clip[1] - centerY - dy,
+          clip[2] - centerX - dx,
+          clip[3] - centerY - dy
+        );
       gl.bindVertexArray(vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     };

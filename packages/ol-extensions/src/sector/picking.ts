@@ -1,7 +1,7 @@
 import type Flatbush from 'flatbush';
 import type { Pixel } from 'ol/pixel.js';
 import type { SectorSnapshot } from './data/snapshot.js';
-import { sectorDistance } from './geometry.js';
+import { sectorDistance, sectorGeometryStride } from './geometry.js';
 import type { readSectorFrame } from './ol-frame.js';
 import type { SectorPickHit, SectorPickOptions } from './types.js';
 
@@ -66,10 +66,10 @@ export function pickSectors(
     const fillVisible = fillOpacity > 0 && chunk.colors[localIndex * 4 + 3] > 0;
     if (!fillVisible && strokeHalf === 0) continue;
 
-    const offset = localIndex * 6;
+    const offset = localIndex * sectorGeometryStride;
     const { geometry, origin } = chunk;
-    const dx = x - origin[0] - geometry[offset];
-    const dy = y - origin[1] - geometry[offset + 1];
+    const dx = x - origin[0] - geometry[offset] - geometry[offset + 6];
+    const dy = y - origin[1] - geometry[offset + 1] - geometry[offset + 7];
     const sine = geometry[offset + 3];
     const cosine = geometry[offset + 4];
     const headingScale = (sine * sine + cosine * cosine) * view.resolution;

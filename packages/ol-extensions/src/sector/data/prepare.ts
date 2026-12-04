@@ -1,5 +1,11 @@
 import Flatbush from 'flatbush';
-import { emptySectorExtent, extendExtent, writeSectorExtent } from '../geometry.js';
+import {
+  emptySectorExtent,
+  extendExtent,
+  sectorGeometryStride,
+  writeSectorCenter,
+  writeSectorExtent,
+} from '../geometry.js';
 import type { CellId, CellProperties, Rgba, SectorDataStats, SectorFields } from '../types.js';
 import { finiteNumber, readFrequency } from './values.js';
 import type {
@@ -15,8 +21,10 @@ import type {
 const earthRadius = 6_378_137;
 const radians = Math.PI / 180;
 const maxLatitude = Math.atan(Math.sinh(Math.PI)) / radians;
-const gridSize = 20_000;
+const drawOrderGridSize = 20_000;
 const maxChunkInstances = 5_000;
+// With a midpoint origin this bounds center offsets to 100 km in projected units.
+const maxChunkCenterSpan = 200_000;
 
 interface DirectionGroup {
   x: number;
@@ -30,6 +38,42 @@ interface GridBucket {
   x: number;
   y: number;
   groups: DirectionGroup[];
+}
+
+function* partitionGroups(groups: readonly DirectionGroup[], maxRings: number) {
+  let start = 0;
+  while (start < groups.length) {
+    const first = groups[start];
+    let minX = first.x;
+    let minY = first.y;
+    let maxX = first.x;
+    let maxY = first.y;
+    let count = Math.min(first.buckets.size, maxRings);
+    let end = start + 1;
+    for (; end < groups.length; end++) {
+      const group = groups[end];
+      const next = Math.min(group.buckets.size, maxRings);
+      const nextMinX = Math.min(minX, group.x);
+      const nextMinY = Math.min(minY, group.y);
+      const nextMaxX = Math.max(maxX, group.x);
+      const nextMaxY = Math.max(maxY, group.y);
+      if (
+        count + next > maxChunkInstances ||
+        nextMaxX - nextMinX > maxChunkCenterSpan ||
+        nextMaxY - nextMinY > maxChunkCenterSpan
+      )
+        break;
+      minX = nextMinX;
+      minY = nextMinY;
+      maxX = nextMaxX;
+      maxY = nextMaxY;
+      count += next;
+    }
+
+    const origin = [(minX + maxX) / 2, (minY + maxY) / 2] as const;
+    yield { start, end, count, origin };
+    start = end;
+  }
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -253,8 +297,8 @@ export function buildSectorSnapshot(
       const y = earthRadius * Math.log(Math.tan(Math.PI / 4 + (lat * radians) / 2));
       group = { x, y, azimuth, scale: 1 / Math.cos(lat * radians), buckets: new Map() };
       groups.set(key, group);
-      const gx = Math.floor(x / gridSize);
-      const gy = Math.floor(y / gridSize);
+      const gx = Math.floor(x / drawOrderGridSize);
+      const gy = Math.floor(y / drawOrderGridSize);
       const gridKey = `${gx},${gy}`;
       const grid = grids.get(gridKey);
       if (grid) grid.groups.push(group);
@@ -264,7 +308,11 @@ export function buildSectorSnapshot(
     if (rows) rows.push(row);
     else group.buckets.set(frequency, [row]);
   }
-  for (const group of groups.values())
+  // Preserve the legacy blend and picking order while allowing chunks to span grid cells.
+  const orderedGroups = [...grids.values()]
+    .sort((a, b) => a.x - b.x || a.y - b.y)
+    .flatMap((grid) => grid.groups.sort((a, b) => a.x - b.x || a.y - b.y || a.azimuth - b.azimuth));
+  for (const group of orderedGroups)
     stats.instances += Math.min(group.buckets.size, config.maxRings);
 
   const frequency = new Float64Array(stats.instances);
@@ -280,65 +328,50 @@ export function buildSectorSnapshot(
   let instance = 0;
   let recordCursor = 0;
 
-  for (const grid of [...grids.values()].sort((a, b) => a.x - b.x || a.y - b.y)) {
-    grid.groups.sort((a, b) => a.x - b.x || a.y - b.y || a.azimuth - b.azimuth);
-    const origin = [(grid.x + 0.5) * gridSize, (grid.y + 0.5) * gridSize] as const;
-    let start = 0;
-    while (start < grid.groups.length) {
-      let end = start;
-      let count = 0;
-      while (end < grid.groups.length) {
-        const next = Math.min(grid.groups[end].buckets.size, config.maxRings);
-        if (count + next > maxChunkInstances) break;
-        count += next;
-        end++;
+  for (const { start, end, count, origin } of partitionGroups(orderedGroups, config.maxRings)) {
+    const geometry = new Float32Array(count * sectorGeometryStride);
+    const colors = new Uint8Array(count * 4);
+    const extent = emptySectorExtent();
+    const firstInstance = instance;
+    let local = 0;
+    for (let groupIndex = start; groupIndex < end; groupIndex++) {
+      const group = orderedGroups[groupIndex];
+      const frequencies = [...group.buckets.keys()].sort((a, b) => b - a);
+      const rings = Math.min(frequencies.length, config.maxRings);
+      for (let i = rings; i < frequencies.length; i++) {
+        stats.overLimit += group.buckets.get(frequencies[i])!.length;
       }
+      const sin = Math.sin(group.azimuth * radians);
+      const cos = Math.cos(group.azimuth * radians);
+      for (let ring = rings - 1; ring >= 0; ring--) {
+        const rows = group.buckets.get(frequencies[ring])!;
+        rows.sort((a, b) => compareIds(records[a].id, records[b].id));
+        const styled = styleBucket(rows, 0, rows.length, records, config);
+        const base = local * sectorGeometryStride;
+        writeSectorCenter(geometry, base, group.x - origin[0], group.y - origin[1]);
+        geometry[base + 2] = (config.radius + ring * config.ringGap) * group.scale;
+        geometry[base + 3] = sin;
+        geometry[base + 4] = cos;
+        geometry[base + 5] =
+          (config.angles[Math.min(ring, config.angles.length - 1)] * radians) / 2;
+        writeSectorExtent(instanceExtent, origin, geometry, base);
+        extendExtent(extent, instanceExtent);
+        index!.add(...instanceExtent);
+        writeColor(colors, local * 4, styled.color);
 
-      const geometry = new Float32Array(count * 6);
-      const colors = new Uint8Array(count * 4);
-      const extent = emptySectorExtent();
-      const firstInstance = instance;
-      let local = 0;
-      for (; start < end; start++) {
-        const group = grid.groups[start];
-        const frequencies = [...group.buckets.keys()].sort((a, b) => b - a);
-        const rings = Math.min(frequencies.length, config.maxRings);
-        for (let i = rings; i < frequencies.length; i++) {
-          stats.overLimit += group.buckets.get(frequencies[i])!.length;
-        }
-        const sin = Math.sin(group.azimuth * radians);
-        const cos = Math.cos(group.azimuth * radians);
-        for (let ring = rings - 1; ring >= 0; ring--) {
-          const rows = group.buckets.get(frequencies[ring])!;
-          rows.sort((a, b) => compareIds(records[a].id, records[b].id));
-          const styled = styleBucket(rows, 0, rows.length, records, config);
-          const base = local * 6;
-          geometry[base] = group.x - origin[0];
-          geometry[base + 1] = group.y - origin[1];
-          geometry[base + 2] = (config.radius + ring * config.ringGap) * group.scale;
-          geometry[base + 3] = sin;
-          geometry[base + 4] = cos;
-          geometry[base + 5] =
-            (config.angles[Math.min(ring, config.angles.length - 1)] * radians) / 2;
-          writeSectorExtent(instanceExtent, origin, geometry, base);
-          extendExtent(extent, instanceExtent);
-          index!.add(...instanceExtent);
-          writeColor(colors, local * 4, styled.color);
-
-          stats.merged += rows.length - 1;
-          frequency[instance] = frequencies[ring];
-          azimuth[instance] = group.azimuth;
-          ringIndex[instance] = ring;
-          representativeRow[instance] = styled.row;
-          recordRows.set(rows, recordCursor);
-          for (const row of rows) recordInstances[row] = instance;
-          recordCursor += rows.length;
-          recordOffsets[++instance] = recordCursor;
-          local++;
-        }
+        stats.merged += rows.length - 1;
+        frequency[instance] = frequencies[ring];
+        azimuth[instance] = group.azimuth;
+        ringIndex[instance] = ring;
+        representativeRow[instance] = styled.row;
+        recordRows.set(rows, recordCursor);
+        for (const row of rows) recordInstances[row] = instance;
+        recordCursor += rows.length;
+        recordOffsets[++instance] = recordCursor;
+        local++;
       }
-      chunks.push({ origin, extent, start: firstInstance, geometry, colors });
     }
+    chunks.push({ origin, extent, start: firstInstance, geometry, colors });
   }
   stats.chunks = chunks.length;
   if (index) {

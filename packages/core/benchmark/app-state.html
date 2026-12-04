@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Core AppState refresh benchmark</title>
+  </head>
+  <body>
+    <pre id="result">Running AppState benchmark…</pre>
+    <script type="module">
+      import { createGISApp } from '../dist/index.js';
+
+      const result = document.getElementById('result');
+      const warmup = 20;
+      const samples = 100;
+      const metadata = { description: 'x'.repeat(256) };
+
+      async function measure(layerCount) {
+        let center;
+        let revision = 0;
+        let notifyExtension;
+        let notifications = 0;
+        let metadataReads = 0;
+        const adapter = {
+          name: 'benchmark',
+          create() {},
+          destroy() {},
+          getView: () => view,
+          getSize: () => [800, 600],
+          updateSize() {},
+          setTarget() {},
+          addLayer() {},
+          removeLayer() {},
+          setLayerOrder() {},
+        };
+        const view = {
+          getCenter: () => center,
+          getZoom: () => 1,
+          setCenter: (value) => {
+            center = value;
+          },
+        };
+        const app = createGISApp().use({
+          name: 'benchmark',
+          install(runtime, _options, scope) {
+            runtime.registerMapAdapter(adapter, scope);
+            runtime.registerLayerType(
+              'benchmark',
+              {
+                create: () => ({
+                  setVisible() {},
+                  setZIndex() {},
+                  dispose() {},
+                  getMetadata() {
+                    metadataReads++;
+                    return metadata;
+                  },
+                }),
+              },
+              scope
+            );
+            runtime.registerStateSlice(
+              'benchmark',
+              {
+                snapshot: () => ({ revision }),
+                subscribe(listener) {
+                  notifyExtension = listener;
+                  return () => {
+                    notifyExtension = undefined;
+                  };
+                },
+              },
+              scope
+            );
+          },
+        });
+        const rows = [];
+        try {
+          await app.init({
+            layers: Array.from({ length: layerCount }, (_, index) => ({
+              id: `layer-${index}`,
+              type: 'benchmark',
+            })),
+          });
+          app.context.state.subscribe(() => {
+            notifications++;
+          });
+          const mapView = app.map.getView();
+          const operations = {
+            map: (index) => mapView.setCenter([index, index]),
+            layer: (index) => app.layers.setVisibility('layer-0', index % 2 === 0),
+            extension: (index) => {
+              revision = index;
+              notifyExtension();
+            },
+          };
+          for (const [operation, execute] of Object.entries(operations)) {
+            for (let index = 0; index < warmup; index++) {
+              execute(index);
+            }
+            const before = notifications;
+            const readsBefore = metadataReads;
+            const durations = [];
+            for (let index = 0; index < samples; index++) {
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+              const start = performance.now();
+              execute(index + warmup);
+              durations.push(performance.now() - start);
+            }
+            durations.sort((left, right) => left - right);
+            rows.push({
+              layerCount,
+              operation,
+              p50Ms: durations[Math.ceil(samples * 0.5) - 1],
+              p95Ms: durations[Math.ceil(samples * 0.95) - 1],
+              maxMs: durations.at(-1),
+              notifications: notifications - before,
+              metadataReads: metadataReads - readsBefore,
+            });
+          }
+        } finally {
+          await app.dispose();
+        }
+        return rows;
+      }
+
+      try {
+        const rows = [];
+        for (const count of [100, 500, 1_000]) {
+          rows.push(...(await measure(count)));
+        }
+        result.textContent = JSON.stringify(
+          { browser: navigator.userAgent, warmup, samples, subscribers: 1, rows },
+          null,
+          2
+        );
+        result.dataset.status = 'complete';
+      } catch (error) {
+        result.textContent = String(error?.stack ?? error);
+        result.dataset.status = 'error';
+      }
+    </script>
+  </body>
+</html>

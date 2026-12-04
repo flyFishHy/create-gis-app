@@ -1,6 +1,7 @@
 import Layer from 'ol/layer/Layer.js';
 import type { FrameState } from 'ol/Map.js';
 import type { SectorChunk } from '../../../../packages/ol-extensions/src/sector/data/snapshot.js';
+import { sectorGeometryStride } from '../../../../packages/ol-extensions/src/sector/geometry.js';
 
 export function canvasReference(chunks: readonly SectorChunk[]) {
   const canvas = document.createElement('canvas');
@@ -45,9 +46,11 @@ export function canvasReference(chunks: readonly SectorChunk[]) {
         continue;
       const ox = a * x0 + c * y0 + e;
       const oy = b * x0 + d * y0 + f;
-      for (let i = 0, j = 0; i < geometry.length; i += 6, j += 4) {
-        const x = ox + a * geometry[i] + c * geometry[i + 1];
-        const y = oy + b * geometry[i] + d * geometry[i + 1];
+      for (let i = 0, j = 0; i < geometry.length; i += sectorGeometryStride, j += 4) {
+        const localX = geometry[i] + geometry[i + 6];
+        const localY = geometry[i + 1] + geometry[i + 7];
+        const x = ox + a * localX + c * localY;
+        const y = oy + b * localX + d * localY;
         const sine = geometry[i + 3];
         const cosine = geometry[i + 4];
         const radius = (geometry[i + 2] * Math.hypot(sine, cosine)) / resolution;

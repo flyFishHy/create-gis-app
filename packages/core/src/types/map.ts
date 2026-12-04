@@ -1,5 +1,5 @@
 import type { Unsubscribe } from './common.js';
-import type { MapLayerHandle } from '../types.js';
+import type { MapLayerHandle } from './layer-handle.js';
 import type { MapStateSnapshot } from './state.js';
 
 export interface MapConfig {

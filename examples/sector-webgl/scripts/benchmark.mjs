@@ -33,6 +33,7 @@ const { values } = parseArgs({
     swiftshader: { type: 'boolean' },
     object: { type: 'boolean' },
     'context-loss': { type: 'boolean' },
+    precision: { type: 'boolean' },
   },
 });
 
@@ -74,7 +75,7 @@ const viewport = {
   deviceScaleFactor: number(values.dpr, 'dpr', 1, 3, false),
   mobile: false,
 };
-if (values.trace && counts.length * datasets.length !== 1) {
+if (values.trace && !values.precision && counts.length * datasets.length !== 1) {
   throw new Error('--trace requires one count and one distribution.');
 }
 
@@ -214,6 +215,23 @@ async function saveTrace(client, file) {
   await pipeline(Readable.from(chunks()), createWriteStream(file));
 }
 
+async function runInBrowser(client, expression, timeout) {
+  const loaded = client.next('Page.loadEventFired');
+  await client.send('Page.navigate', {
+    url: `http://127.0.0.1:${server.address().port}/benchmark.html`,
+  });
+  await loaded;
+  if (values.trace) {
+    await client.send('Tracing.start', {
+      categories: 'devtools.timeline,blink.user_timing,cc,gpu,toplevel',
+      transferMode: 'ReturnAsStream',
+    });
+  }
+  const result = await evaluate(client, expression, timeout);
+  if (values.trace) await saveTrace(client, values.trace);
+  return result;
+}
+
 let child;
 let client;
 try {
@@ -258,32 +276,32 @@ try {
     run,
     cases: [],
   };
-  for (const distribution of datasets) {
-    for (const count of counts) {
-      process.stderr.write(`Benchmarking ${distribution} / ${count}\n`);
-      await pipeline(Readable.from(geoJson(count, distribution, seed)), createWriteStream(dataset));
-      const loaded = client.next('Page.loadEventFired');
-      await client.send('Page.navigate', {
-        url: `http://127.0.0.1:${server.address().port}/benchmark.html`,
-      });
-      await loaded;
-      if (values.trace) {
-        await client.send('Tracing.start', {
-          categories: 'devtools.timeline,blink.user_timing,cc,gpu,toplevel',
-          transferMode: 'ReturnAsStream',
+  if (values.precision) {
+    report.precision = await runInBrowser(client, 'runSectorPrecisionCheck()', 30_000);
+    if (values.out) await writeFile(values.out, JSON.stringify(report, null, 2) + '\n');
+  } else {
+    for (const distribution of datasets) {
+      for (const count of counts) {
+        process.stderr.write(`Benchmarking ${distribution} / ${count}\n`);
+        await pipeline(
+          Readable.from(geoJson(count, distribution, seed)),
+          createWriteStream(dataset)
+        );
+        const timeout =
+          (run.seconds * run.repeat * run.modes.length * run.scenes.length + 240) * 1000;
+        const result = await runInBrowser(
+          client,
+          `runSectorBenchmark(${JSON.stringify({ ...run, distribution })})`,
+          timeout
+        );
+        report.cases.push({
+          distribution,
+          count,
+          inputBytes: (await stat(dataset)).size,
+          ...result,
         });
+        if (values.out) await writeFile(values.out, JSON.stringify(report, null, 2) + '\n');
       }
-      const timeout =
-        (run.seconds * run.repeat * run.modes.length * run.scenes.length + 240) * 1000;
-      const result = await evaluate(
-        client,
-        `runSectorBenchmark(${JSON.stringify({ ...run, distribution })})`,
-        timeout
-      );
-      if (values.trace) await saveTrace(client, values.trace);
-      report.cases.push({ distribution, count, inputBytes: (await stat(dataset)).size, ...result });
-      const json = JSON.stringify(report, null, 2) + '\n';
-      if (values.out) await writeFile(values.out, json);
     }
   }
   if (!values.out) process.stdout.write(JSON.stringify(report, null, 2) + '\n');

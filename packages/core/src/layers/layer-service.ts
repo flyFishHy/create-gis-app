@@ -145,10 +145,12 @@ export class LayerServiceImpl implements LayerService {
     if (event) {
       if (this.mutationEvents) {
         this.mutationEvents.push(event);
+        // The transaction projects the snapshot once after all affected layers commit.
+        this.reconcileSelection();
       } else {
         this.emit(event);
-        return;
       }
+      return;
     }
     this.changed();
   }

@@ -11,3 +11,15 @@ pnpm --filter @gis-kit/example-sector-webgl dev
 ```sh
 pnpm --filter @gis-kit/example-sector-webgl generate:sample
 ```
+
+## 高缩放回归检查
+
+使用 Node.js 22+ 和本机 Chrome 或 Chromium（可通过 `--chrome` 指定）。检查使用两个合在同一 Chunk 的扇区，覆盖缩放 22、24、26、28，三种旋转角及图层裁剪开关。每次检查比对 264 个 WebGL 像素和零容差拾取结果。出现不符时，命令以非零状态退出，并报告缩放、旋转和采样点。
+
+```sh
+pnpm --filter @gis-kit/example-sector-webgl... build
+node examples/sector-webgl/scripts/benchmark.mjs --precision --dpr 1
+node examples/sector-webgl/scripts/benchmark.mjs --precision --dpr 2
+```
+
+使用 `--swiftshader --width 480 --height 320` 可在软件 WebGL 后端复测。使用 `--out sector-precision.json` 保存结果。

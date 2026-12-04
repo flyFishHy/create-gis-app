@@ -22,7 +22,7 @@ export class AppStateImpl {
   private readonly slices = new Map<string, StateContributor>();
   private read?: () => Pick<AppStateSnapshot, 'map' | 'layers' | 'data'>;
   private cached?: DeepReadonly<AppStateSnapshot>;
-  private signature = '';
+  private signatures: readonly string[] = [];
   private readonly branches = new Map<string, { signature: string; value: JsonValue }>();
   private revision = -1;
   private depth = 0;
@@ -158,9 +158,11 @@ export class AppStateImpl {
       value[key] = branch.value;
       signatures.push(signature);
     }
-    const signature = JSON.stringify(signatures);
-    if (signature !== this.signature) {
-      this.signature = signature;
+    if (
+      signatures.length !== this.signatures.length ||
+      signatures.some((signature, index) => signature !== this.signatures[index])
+    ) {
+      this.signatures = signatures;
       this.cached = freeze({
         ...(value as object),
         revision: ++this.revision,

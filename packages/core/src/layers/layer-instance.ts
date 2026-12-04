@@ -9,7 +9,7 @@ import {
   validateActiveLegendId,
   validateDefaultLegendId,
   isDefaultLegend,
-} from '../config/app-config.js';
+} from '../config/layer-config.js';
 import { configError, deepFreeze, isPlainObject, validateJsonValue } from '../config/json.js';
 import { GISRuntimeError } from '../errors.js';
 import type {
@@ -166,7 +166,9 @@ export class LayerInstanceImpl implements LayerInstance {
     return this.getThematicLegendTypes().length > 0;
   }
   getThematicLegendTypes(): readonly ('category' | 'interval')[] {
-    if (!this.supportsStyleEditing()) return [];
+    if (!this.supportsStyleEditing()) {
+      return [];
+    }
     const thematic = layerCapability(this.handle, 'styling')?.thematic;
     return thematic === true ? ['category', 'interval'] : (thematic ?? []);
   }
@@ -189,7 +191,9 @@ export class LayerInstanceImpl implements LayerInstance {
     ]);
   }
   getFieldObservations(field: string) {
-    if (this.currentStatus !== 'ready') return undefined;
+    if (this.currentStatus !== 'ready') {
+      return undefined;
+    }
     return layerCapability(this.handle, 'attributes')?.getFieldObservations?.(field);
   }
 
@@ -549,8 +553,9 @@ export class LayerInstanceImpl implements LayerInstance {
       id = currentId;
     }
     if (id == null) {
+      const usedIds = new Set(backup.map((entry) => entry.id));
       id = this.id;
-      for (let index = 2; backup.some((entry) => entry.id === id); index++) {
+      for (let index = 2; usedIds.has(id); index++) {
         id = `${this.id}-${index}`;
       }
     }

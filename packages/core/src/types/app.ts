@@ -1,5 +1,5 @@
 import type { MapAdapter, MapConfig, MapService } from './map.js';
-import type { LayerConfig, LayerService, LayerTypeDefinition } from '../types.js';
+import type { LayerConfig, LayerService, LayerTypeDefinition } from './layer.js';
 import type { DataProcessor, DataService, DataSourceConfig } from './data.js';
 import type { UIAdapter, UIConfig } from './ui.js';
 import type { GISRuntimeError } from '../errors.js';

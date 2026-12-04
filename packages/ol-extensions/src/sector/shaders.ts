@@ -6,9 +6,10 @@ layout(location=2) in float a_radius;
 layout(location=3) in vec2 a_heading;
 layout(location=4) in float a_halfAngle;
 layout(location=5) in vec4 a_color;
+layout(location=6) in vec2 a_centerLow;
 
 uniform mat2 u_worldToPixel;
-uniform vec2 u_originPixel;
+uniform vec4 u_anchor;
 uniform vec2 u_viewport;
 uniform float u_resolution;
 uniform float u_strokeWidth;
@@ -24,8 +25,9 @@ void main() {
   float halfWidth = a_radius * sin(a_halfAngle);
   vec2 local = vec2(a_quad.x * (halfWidth + pad), mix(-pad, a_radius + pad, a_quad.y));
   vec2 right = vec2(a_heading.y, -a_heading.x);
-  v_worldOffset = a_center + right * local.x + a_heading * local.y;
-  vec2 pixel = u_originPixel + u_worldToPixel * v_worldOffset;
+  vec2 center = (a_center - u_anchor.xy) + a_centerLow;
+  v_worldOffset = center + right * local.x + a_heading * local.y;
+  vec2 pixel = u_anchor.zw + u_worldToPixel * v_worldOffset;
   gl_Position = vec4(2.0 * pixel.x / u_viewport.x - 1.0,
                      1.0 - 2.0 * pixel.y / u_viewport.y, 0.0, 1.0);
   v_localPx = local / u_resolution;

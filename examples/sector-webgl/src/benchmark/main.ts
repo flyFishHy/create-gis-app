@@ -5,6 +5,7 @@ import Map from 'ol/Map.js';
 import View from 'ol/View.js';
 import { fromLonLat } from 'ol/proj.js';
 import { canvasReference } from './canvas.js';
+import { runSectorPrecisionCheck } from './precision.js';
 import { gpuTimer, probeWebGL, probeWorker, snapshotBytes } from './probe.js';
 
 const scenes = { far: 3500, mid: 22, near: 2.5 } as const;
@@ -424,4 +425,4 @@ async function runSectorBenchmark(options: RunOptions) {
   }
 }
 
-Object.assign(window, { runSectorBenchmark });
+Object.assign(window, { runSectorBenchmark, runSectorPrecisionCheck });

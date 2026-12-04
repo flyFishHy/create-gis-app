@@ -1,15 +1,15 @@
+import { assembleApp } from './app-assembly.js';
+import { cleanupRuntime } from './cleanup-coordinator.js';
 import { normalizeConfig } from '../config/app-config.js';
 import { ResourceScopeImpl, assertResourceScopeActive } from './resource-scope.js';
-import { LayerServiceImpl } from '../layers/layer-service.js';
-import { MapServiceImpl } from '../map/map-service.js';
-import { DataServiceImpl } from '../data/data-service.js';
-import { EventServiceImpl } from './event-service.js';
-import { InteractionServiceImpl } from '../interactions/interaction-service.js';
-import { SearchServiceImpl } from '../search/search-service.js';
+import type { LayerServiceImpl } from '../layers/layer-service.js';
+import type { MapServiceImpl } from '../map/map-service.js';
+import type { DataServiceImpl } from '../data/data-service.js';
+import type { EventServiceImpl } from './event-service.js';
+import type { InteractionServiceImpl } from '../interactions/interaction-service.js';
+import type { SearchServiceImpl } from '../search/search-service.js';
 import { GISRuntimeError } from '../errors.js';
-import { AppContextImpl } from '../context/app-context.js';
-import { AppStateImpl } from '../state/app-state.js';
-import { createSnapshotReader } from '../state/read-snapshot.js';
+import type { AppStateImpl } from '../state/app-state.js';
 import { resolvePluginOrder } from './plugin-order.js';
 import type { StateContributor } from '../types.js';
 import type {
@@ -72,56 +72,16 @@ class GISAppImpl implements GISApp {
   constructor(options: GISAppOptions) {
     this.id = options.id ?? createId();
     this.name = options.name;
-    this.events = new EventServiceImpl(options.onError);
-    this.search = new SearchServiceImpl(() => this.status, this.events);
-    this.#state = new AppStateImpl(this.events);
-    this.map = new MapServiceImpl(this.#state);
-    const dependencies = { state: this.#state, context: () => this.context };
-    this.layers = new LayerServiceImpl(this.map, dependencies);
-    this.data = new DataServiceImpl(dependencies);
-    this.interactions = new InteractionServiceImpl(dependencies, this.events);
-    const assembly = AppContextImpl.create({
-      map: this.map,
-      layers: this.layers,
-      data: this.data,
-      interactions: this.interactions,
-      search: this.search,
-      events: this.events,
-      resources: this.resources,
-      state: this.#state.view,
-    });
+    const assembly = assembleApp(this.resources, options.onError);
+    this.events = assembly.events;
+    this.search = assembly.search;
+    this.#state = assembly.state;
+    this.map = assembly.map;
+    this.layers = assembly.layers;
+    this.data = assembly.data;
+    this.interactions = assembly.interactions;
     this.context = assembly.context;
     this.initializeContextConfig = assembly.initializeConfig;
-    const map = this.map;
-    const layers = this.layers;
-    const data = this.data;
-    const events = this.events;
-    this.#state.connect(
-      createSnapshotReader(
-        () => map.snapshot(),
-        () => layers.list(),
-        () => data.snapshot()
-      )
-    );
-    this.resources.add(() => data.clear());
-    const unsubscribeLayerEvents = this.layers.subscribe((event) => {
-      if (!event.id) {
-        return;
-      }
-      if (event.type === 'add') {
-        events.emit('layer:added', { layerId: event.id });
-      } else if (event.type === 'remove') {
-        events.emit('layer:removed', { layerId: event.id });
-      } else if (event.type === 'visibility') {
-        events.emit('layer:visibility-changed', {
-          layerId: event.id,
-          visible: event.visible ?? true,
-        });
-      } else if (event.type === 'update') {
-        events.emit('layer:updated', { layerId: event.id });
-      }
-    });
-    this.resources.add(unsubscribeLayerEvents);
   }
 
   get status(): AppStatus {
@@ -240,7 +200,7 @@ class GISAppImpl implements GISApp {
         } catch {
           /* preserve initialization failure */
         }
-        const cleanupErrors = await this.cleanupResources();
+        const cleanupErrors = await cleanupRuntime(this, this.pluginCleanupScopes());
         this.currentStatus = 'error';
         const error =
           cause instanceof GISRuntimeError
@@ -332,7 +292,7 @@ class GISAppImpl implements GISApp {
         errors.push(error);
       }
 
-      errors.push(...(await this.cleanupResources()));
+      errors.push(...(await cleanupRuntime(this, this.pluginCleanupScopes())));
       if (this.interactions.getSelection()) {
         this.interactions.clearSelection();
       }
@@ -467,39 +427,19 @@ class GISAppImpl implements GISApp {
     this.interactions.registerTool(id, definition, resources);
   }
 
-  private async cleanupResources(): Promise<unknown[]> {
-    this.search.dispose();
-    const errors: unknown[] = [];
-    this.data.abortPending();
-    await this.data.settle();
-    await this.layers.settle();
+  private *pluginCleanupScopes(): Iterable<ResourceScope> {
     for (const record of [...this.installationOrder].reverse()) {
-      try {
-        if (!record.resources.disposed) {
-          await record.resources.dispose();
-        }
-      } catch (error) {
-        errors.push(error);
+      if (!record.resources.disposed) {
+        yield record.resources;
       }
     }
     for (const record of [...this.plugins.values()].reverse()) {
-      if (record.installed || record.resources.disposed) {
-        continue;
-      }
-      try {
-        await record.resources.dispose();
-      } catch (error) {
-        errors.push(error);
+      if (!record.installed && !record.resources.disposed) {
+        yield record.resources;
       }
     }
-    for (const scope of [this.mapResources, this.resources]) {
-      try {
-        await scope.dispose();
-      } catch (error) {
-        errors.push(error);
-      }
-    }
-    return errors;
+    yield this.mapResources;
+    yield this.resources;
   }
 
   private hasMapAdapter(): boolean {

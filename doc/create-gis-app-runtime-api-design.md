@@ -447,10 +447,11 @@ UI 表面和字体整理仅涉及 ui-vue：两种布局共享可调玻璃背景�
 状态栏避让均不改变 Runtime API、AppState 或 OL 能力。配置仍使用现有 theme token，
 其余细分样式由 CSS 变量覆盖，不新增展示状态或服务。
 
-当前 Core 内部实现按职责整理：`runtime/gis-app.ts` 保留服务装配及生命周期协调，
-插件依赖排序提取为纯函数；`state/` 独立快照投影与 JSON 清洗，`data/` 分离 DataSet，
-`config/` 分离 JSON/UI 校验，`types/` 按领域保存公共契约，`errors.ts` 保存错误模型。
-原内部入口及 `types.ts` 保留兼容转出，包根公共 API 不变；图层/图例契约暂留原文件。
+`runtime/gis-app.ts` 协调生命周期与插件注册，`runtime/app-assembly.ts` 装配服务、
+上下文和快照，`runtime/cleanup-coordinator.ts` 等待在途任务并逐作用域清理。
+拾取请求、取消和弹窗通知由 `FeaturePickCoordinator` 负责，选择和工具切换仍由
+`InteractionService` 提供。应用、图层、UI 及 JSON 各自校验，公共类型按领域定义，
+由 `types.ts` 和包根继续导出。
 
 业务写操作在 disposing/disposed 后拒绝，已取得的 MapView 代理也执行调用时检查。
 内部清理仍可清空选择、读取现存地图及解除 target。注册必须检查资源作用域，绑定
@@ -1359,9 +1360,11 @@ export interface ResourceScope {
 -   UI Adapter 创建的 Vue App。
 -   插件安装的扩展注册。
 
-插件安装时应获得自己的 ResourceScope。v1 不支持运行时热卸载，但插件安装
-失败回滚和 Runtime dispose 都必须释放对应 Scope；注册能力、事件监听和其他
-副作用都要登记在该 Scope 中。
+插件安装时获得专属 ResourceScope，能力注册、监听和其他插件副作用均登记到该
+作用域。`AppContext.resources` 是根作用域，供生命周期与应用一致的资源使用。
+初始化失败及应用销毁都会先等待在途数据与图层操作，再逆序释放插件作用域，
+随后释放图层和地图，最后释放根作用域。工厂在返回图层 Handle 前负责自身清理，
+返回后由 LayerService 接管 Handle。
 
 v1
 可以只支持应用级插件安装和应用整体销毁，不必实现运行时热卸载插件。若未来增加

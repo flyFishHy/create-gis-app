@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { packSectors } from '../src/sector/batch.js';
+import { sectorGeometryStride } from '../src/sector/geometry.js';
 import type { SectorInstance } from '../src/sector/types.js';
 
 const instance: SectorInstance = {
@@ -19,8 +20,10 @@ describe('packSectors', () => {
     expect(Array.from(geometry.slice(0, 5))).toEqual([0.25, 0.5, 120, 0, 1]);
     expect(geometry[5]).toBeCloseTo(Math.PI / 6);
     expect(Array.from(colors.slice(0, 4))).toEqual([255, 128, 0, 191]);
-    expect(Array.from(geometry.slice(6, 10))).toEqual([0.25, 0.5, 85, 1]);
-    expect(geometry[10]).toBeCloseTo(0);
+    expect(Array.from(geometry.slice(sectorGeometryStride, sectorGeometryStride + 4))).toEqual([
+      0.25, 0.5, 85, 1,
+    ]);
+    expect(geometry[sectorGeometryStride + 4]).toBeCloseTo(0);
   });
 
   it('rejects invalid apertures and radii before upload', () => {

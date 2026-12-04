@@ -14,10 +14,11 @@
     "test:watch": "vitest",
     "lint": "eslint . --max-warnings 0",
     "lint:quality": "eslint --config eslint.quality.config.js \"packages/*/src/**/*.{js,cjs,mjs,ts,cts,mts,vue}\"",
+    "lint:quality:check": "node scripts/check-quality.mjs",
     "lint:fix": "eslint . --fix --max-warnings 0",
     "format": "prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" --write",
     "format:check": "prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" --check",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm lint && pnpm lint:quality:check && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
     "clean": "pnpm -r --if-present clean"
   },
   "devDependencies": {

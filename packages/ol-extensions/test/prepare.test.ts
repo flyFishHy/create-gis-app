@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, normalizeFilter } from '../src/sector/config.js';
 import { prepareSectors, recolorSectors } from '../src/sector/data/prepare.js';
+import { sectorGeometryStride } from '../src/sector/geometry.js';
+import { locateSector } from '../src/sector/picking.js';
 
 const fields = { id: 'id', azimuth: 'heading', frequency: 'freq' };
 const cell = (id: string, freq: unknown, heading: unknown, metric?: unknown) => ({
@@ -105,7 +107,7 @@ describe('prepareSectors', () => {
     expect(Array.from(snapshot.frequency)).toEqual([2600, 3500]);
     expect(Array.from(snapshot.chunks[0].colors)).toEqual([255, 0, 0, 255, 0, 0, 255, 255]);
     expect(snapshot.chunks[0].geometry[5]).toBeCloseTo(Math.PI / 6);
-    expect(snapshot.chunks[0].geometry[11]).toBeCloseTo(Math.PI / 6);
+    expect(snapshot.chunks[0].geometry[sectorGeometryStride + 5]).toBeCloseTo(Math.PI / 6);
   });
 
   it('uses base paint for unmatched values and separate no-data paint for missing values', () => {
@@ -178,14 +180,45 @@ describe('prepareSectors', () => {
   it('keeps deterministic spatial chunk order and bounded local coordinates', () => {
     const config = normalizeConfig({ fields });
     const east = cell('east', 3500, 0);
-    east.geometry.coordinates[0] += 1;
+    east.geometry.coordinates[0] += 2;
     const west = cell('west', 3500, 0);
-    const snapshot = prepareSectors(collection(east, west), config);
-    const reversed = prepareSectors(collection(west, east), config);
+    const middle = cell('middle', 3500, 0);
+    middle.geometry.coordinates[0] += 1;
+    const snapshot = prepareSectors(collection(east, west, middle), config);
+    const reversed = prepareSectors(collection(middle, west, east), config);
     expect(snapshot.chunks).toEqual(reversed.chunks);
     expect(snapshot.chunks).toHaveLength(2);
+    expect(snapshot.chunks.map(({ start }) => start)).toEqual([0, 2]);
     expect(snapshot.chunks[0].origin[0]).toBeLessThan(snapshot.chunks[1].origin[0]);
-    expect(Math.abs(snapshot.chunks[1].geometry[0])).toBeLessThanOrEqual(10_000);
+    expect(Math.abs(snapshot.chunks[0].geometry[0])).toBeLessThanOrEqual(100_000);
+    expect(snapshot.chunks[0].geometry[0]).toBe(-snapshot.chunks[0].geometry[sectorGeometryStride]);
+  });
+
+  it('merges legacy grid cells without changing their relative draw order', () => {
+    const south = cell('south', 3500, 0);
+    south.geometry.coordinates = [0.02, 0.01];
+    const north = cell('north', 3500, 0);
+    north.geometry.coordinates = [0.01, 0.19];
+
+    const snapshot = prepareSectors(collection(north, south), normalizeConfig({ fields }));
+    expect(snapshot.chunks).toHaveLength(1);
+    expect(Array.from(snapshot.recordInstances)).toEqual([1, 0]);
+  });
+
+  it('keeps coincident direction groups intact at the instance limit', () => {
+    const features = Array.from({ length: 1667 }, (_, direction) =>
+      [3500, 2600, 1800].map((frequency) =>
+        cell(`${direction}-${frequency}`, frequency, direction / 10)
+      )
+    ).flat();
+    const snapshot = prepareSectors(collection(...features), normalizeConfig({ fields }));
+
+    expect(snapshot.chunks.map(({ start }) => start)).toEqual([0, 4998]);
+    expect(snapshot.chunks.map(({ colors }) => colors.length / 4)).toEqual([4998, 3]);
+    expect(snapshot.ringIndex.slice(4995)).toEqual(Uint8Array.of(2, 1, 0, 2, 1, 0));
+    expect(locateSector(snapshot, 4997)).toMatchObject({ chunkIndex: 0, localIndex: 4997 });
+    expect(locateSector(snapshot, 4998)).toMatchObject({ chunkIndex: 1, localIndex: 0 });
+    expect(snapshot.recordInstances.slice(4998)).toEqual(Int32Array.of(5000, 4999, 4998));
   });
 
   it('rejects duplicate explicit IDs and overlapping legend intervals', () => {

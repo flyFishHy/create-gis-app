@@ -423,18 +423,19 @@ CPU 快照中的实例数组与 GPU 的排列采用同一稳定顺序（chunk �
 | geometry | radiusProjected | float32 | 4 |
 | geometry | sinAzimuth, cosAzimuth | float32 × 2 | 8 |
 | geometry | halfAngle | float32 | 4 |
+| geometry | localX、localY 的舍入残差 | float32 × 2 | 8 |
 | color | RGBA | uint8 × 4, normalized | 4 |
-| 合计 | | | **28** |
+| 合计 | | | **36** |
 
 半径、方位角 sin/cos、半角由 Worker 计算一次；不在每次地图缩放中重复计算。GPU 不需要频点、原始 ID、业务属性和图例对象，除非后续功能确实需要它们。
 
-| 实例数 | 单份 GPU 实例属性估算（28 B/实例） |
+| 实例数 | 单份 GPU 实例属性估算（36 B/实例） |
 | ---: | ---: |
-| 100,000 | 2.8 MB |
-| 200,000 | 5.6 MB |
-| 500,000 | 14.0 MB（约 13.35 MiB） |
+| 100,000 | 3.6 MB |
+| 200,000 | 7.2 MB |
+| 500,000 | 18.0 MB（约 17.17 MiB） |
 
-基础几何、VAO、驱动副本、Framebuffer、浏览器合成、CPU 数组、索引及 Worker 中间对象另外计费。双快照切换期间 GPU 实例属性可能暂时接近 28 MB；GeoJSON 文本和属性对象往往比实例 Buffer 更占内存。
+基础几何、VAO、驱动副本、Framebuffer、浏览器合成、CPU 数组、索引及 Worker 中间对象另外计费。双快照切换期间 GPU 实例属性可能暂时接近 36 MB；GeoJSON 文本和属性对象往往比实例 Buffer 更占内存。
 
 50 万原始记录最多生成 50 万实例（每个实例至少对应一条记录，不额外虚构频点），不应按 150 万实例预算，除非未来引入额外复制规则。
 
@@ -597,9 +598,9 @@ const quadVertices = new Float32Array([
 ### 8.3 VAO/VBO 绑定
 
 ```ts
-// geometryData interleaved stride = 24 bytes
+// geometryData interleaved stride = 32 bytes
 // layout location 0 是每顶点的 quad position
-// locations 1..4 是每实例属性，location 5 是颜色
+// locations 1..4 和 6 是每实例几何，location 5 是颜色
 function initChunkVao(
   gl: WebGL2RenderingContext,
   baseBuffer: WebGLBuffer,
@@ -620,11 +621,12 @@ function initChunkVao(
     { location: 1, size: 2, offset: 0 },
     { location: 2, size: 1, offset: 8 },
     { location: 3, size: 2, offset: 12 },
-    { location: 4, size: 1, offset: 20 }
+    { location: 4, size: 1, offset: 20 },
+    { location: 6, size: 2, offset: 24 }
   ];
   for (const attr of attrs) {
     gl.enableVertexAttribArray(attr.location);
-    gl.vertexAttribPointer(attr.location, attr.size, gl.FLOAT, false, 24, attr.offset);
+    gl.vertexAttribPointer(attr.location, attr.size, gl.FLOAT, false, 32, attr.offset);
     gl.vertexAttribDivisor(attr.location, 1);
   }
 
@@ -652,20 +654,9 @@ NDC.x = 2 * pixelX / width - 1
 NDC.y = 1 - 2 * pixelY / height
 ```
 
-CPU 用双精度计算局部原点的屏幕坐标，再传给 GPU；不先把绝对世界坐标降为 Float32 再相减。
+实例中心保存 `Float32(center - chunkOrigin)` 和它的舍入残差。CPU 计算视口中心相对块原点的偏移，再将其舍入为可由 GPU 精确读取的锚点。`u_anchor.xy` 存锚点的块局部坐标，`u_anchor.zw` 存 CPU 以双精度算出的锚点 CSS 像素。GPU 先从实例中心高位减锚点，再加中心残差和扇区几何偏移，最后乘地图线性矩阵。
 
-```ts
-function getChunkOriginPixel(
-  transform: readonly number[],
-  origin: readonly [number, number]
-): [number, number] {
-  const [a, b, c, d, e, f] = transform;
-  return [a * origin[0] + c * origin[1] + e,
-          b * origin[0] + d * origin[1] + f];
-}
-```
-
-地图线性矩阵 `mat2(a,b,c,d)`、CSS viewport size、resolution 每帧更新；chunkOriginPixel 每个可见块更新。大范围 chunk 在极高 zoom 可能仍产生局部 Float32 误差；通过限制块的空间跨度、测试边缘位置，必要时使用 high/low split 或进一步划分，不能只限制实例数量。
+图层 clip 转到同一锚点坐标系。CPU 拾取和 AABB 用高位与残差恢复中心。地图线性矩阵、CSS 视口尺寸和 resolution 每帧更新，锚点及 clip 每可见块更新。
 
 ### 8.5 Vertex Shader 参考
 
@@ -680,9 +671,10 @@ layout(location=2) in float a_radius;
 layout(location=3) in vec2 a_heading; // sin, cos
 layout(location=4) in float a_halfAngle;
 layout(location=5) in vec4 a_color;
+layout(location=6) in vec2 a_centerLow;
 
 uniform mat2 u_worldToPixel;
-uniform vec2 u_originPixel;
+uniform vec4 u_anchor;
 uniform vec2 u_viewport;
 uniform float u_resolution;
 uniform float u_strokeWidth;
@@ -702,8 +694,9 @@ void main() {
   );
   vec2 forward = a_heading;
   vec2 right = vec2(a_heading.y, -a_heading.x);
-  vec2 worldLocal = a_centerLocal + right * local.x + forward * local.y;
-  vec2 pixel = u_originPixel + u_worldToPixel * worldLocal;
+  vec2 center = (a_centerLocal - u_anchor.xy) + a_centerLow;
+  vec2 worldLocal = center + right * local.x + forward * local.y;
+  vec2 pixel = u_anchor.zw + u_worldToPixel * worldLocal;
   gl_Position = vec4(2.0 * pixel.x / u_viewport.x - 1.0,
                      1.0 - 2.0 * pixel.y / u_viewport.y, 0.0, 1.0);
   v_localPx = local / u_resolution;
@@ -830,11 +823,12 @@ flowchart LR
 
 ### 9.2 Chunk 构建策略
 
-1. 对方向组中心按固定空间网格分桶（投影坐标），例如初始网格边长 20km。每组只归属于一个网格桶，避免同一扇区重复绘制。
-2. 桶内方向组稳定排序；过密桶若超过实例目标上限（初始 5,000），递归空间四分或按中心空间排序再分批。极端同坐标无法继续空间细分时允许按方向组分批，但不拆方向组。
-3. 计算每块真实实例包围盒并集，选择合理局部 origin（例如格网中心或中心坐标范围中心）。空间 bbox 不是网格理论边界，因为扇区可能伸出原始桶。
-4. 以稳定格网/子块 ID 排序；输出顺序连续的实例属性与 drawRank。
-5. 初始比较 2,000 / 5,000 / 10,000 实例容量，并同时检查块的空间跨度、draw calls、边缘浪费与坐标精度。常量不是固定标准。
+1. 保留旧版投影坐标顺序，先按 20 km 网格列、行排序，再按桶内组中心 X、Y 和方位角排序。该顺序决定重叠扇区的层叠和拾取顺序。
+2. 顺序装入完整方向组，允许跨网格合块。加入下一组会使实例数超过 5,000，或使任一轴的方向组中心跨度超过 200 km 时，开始新 Chunk。
+3. 取 Chunk 的方向组中心包围盒中点作为局部原点，将中心偏移控制在每轴 100 km 投影单位以内。用实际写入的 Float32 扇区几何计算每个实例的包围盒，取并集作为 Chunk 的裁剪范围。
+4. 按 Chunk 数组顺序分配连续的全局实例索引。该索引同时用于实例属性、Flatbush 和拾取顺序，Chunk 的 `start` 记录全局起点。
+
+200 km 跨度是当前合块上限。中心残差和视口锚点用于控制宽块的高缩放误差，实测范围见[高缩放顶点精度](sector-webgl-performance.md#高缩放顶点精度)。
 
 保守 bbox 使用中心 ± 投影半径足以保证不漏几何；如果需要更精确，可通过圆弧端点、圆心和落在角域内的轴向极值计算实际 bbox。为避免 CPU Float64 与 GPU 局部 Float32 舍入造成极小边缘漏绘，bbox 额外加与块局部坐标精度对应的小量误差余量，拾取也在边界使用容差。
 

@@ -1,5 +1,19 @@
 export type SectorExtent = [number, number, number, number];
 
+export const sectorGeometryStride = 8;
+
+export function writeSectorCenter(
+  geometry: Float32Array,
+  offset: number,
+  localX: number,
+  localY: number
+): void {
+  geometry[offset] = localX;
+  geometry[offset + 1] = localY;
+  geometry[offset + 6] = localX - geometry[offset];
+  geometry[offset + 7] = localY - geometry[offset + 1];
+}
+
 export function emptySectorExtent(): SectorExtent {
   return [Infinity, Infinity, -Infinity, -Infinity];
 }
@@ -17,8 +31,8 @@ export function writeSectorExtent(
   geometry: Float32Array,
   offset: number
 ): void {
-  const localX = geometry[offset];
-  const localY = geometry[offset + 1];
+  const localX = geometry[offset] + geometry[offset + 6];
+  const localY = geometry[offset + 1] + geometry[offset + 7];
   const radius = geometry[offset + 2];
   const sin = geometry[offset + 3];
   const cos = geometry[offset + 4];

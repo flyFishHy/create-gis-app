@@ -1,4 +1,5 @@
-import { normalizeLayerInput, normalizeLayerLegend } from '../config/app-config.js';
+import { normalizeLayerInput } from '../config/app-config.js';
+import { normalizeLayerLegend } from '../config/layer-config.js';
 import { GISRuntimeError } from '../errors.js';
 import type {
   AppContext,

@@ -1,11 +1,17 @@
 import type { SectorChunk } from './data/snapshot.js';
-import { emptySectorExtent, extendExtent, writeSectorExtent } from './geometry.js';
+import {
+  emptySectorExtent,
+  extendExtent,
+  sectorGeometryStride,
+  writeSectorCenter,
+  writeSectorExtent,
+} from './geometry.js';
 import type { SectorInstance } from './types.js';
 import { fragmentShader, vertexShader } from './shaders.js';
 
 const uniformNames = [
   'worldToPixel',
-  'originPixel',
+  'anchor',
   'viewport',
   'resolution',
   'fillOpacity',
@@ -13,6 +19,14 @@ const uniformNames = [
   'strokeColor',
   'hasClip',
   'clip',
+] as const;
+
+const geometryAttributes = [
+  [1, 2, 0],
+  [2, 1, 2],
+  [3, 2, 3],
+  [4, 1, 5],
+  [6, 2, 6],
 ] as const;
 
 interface RenderChunk {
@@ -47,7 +61,7 @@ export function packSectors(
   instances: readonly SectorInstance[],
   origin: readonly [number, number]
 ): SectorChunk {
-  const geometry = new Float32Array(instances.length * 6);
+  const geometry = new Float32Array(instances.length * sectorGeometryStride);
   const colors = new Uint8Array(instances.length * 4);
   const extent = emptySectorExtent();
   const instanceExtent = emptySectorExtent();
@@ -62,22 +76,17 @@ export function packSectors(
       throw new RangeError(`Invalid sector at index ${index}.`);
     }
     const radians = (azimuth % 360) * (Math.PI / 180);
+    const offset = index * sectorGeometryStride;
+    writeSectorCenter(geometry, offset, center[0] - origin[0], center[1] - origin[1]);
     geometry.set(
-      [
-        center[0] - origin[0],
-        center[1] - origin[1],
-        radius,
-        Math.sin(radians),
-        Math.cos(radians),
-        angle * (Math.PI / 360),
-      ],
-      index * 6
+      [radius, Math.sin(radians), Math.cos(radians), angle * (Math.PI / 360)],
+      offset + 2
     );
     colors.set(
       color.map((value) => Math.round(value * 255)),
       index * 4
     );
-    writeSectorExtent(instanceExtent, origin, geometry, index * 6);
+    writeSectorExtent(instanceExtent, origin, geometry, offset);
     extendExtent(extent, instanceExtent);
   });
   return { origin, extent, start: 0, geometry, colors };
@@ -169,6 +178,14 @@ function bindColors(gl: WebGL2RenderingContext, buffer: WebGLBuffer): void {
   gl.vertexAttribDivisor(5, 1);
 }
 
+function bindGeometry(gl: WebGL2RenderingContext): void {
+  for (const [location, size, offset] of geometryAttributes) {
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, size, gl.FLOAT, false, sectorGeometryStride * 4, offset * 4);
+    gl.vertexAttribDivisor(location, 1);
+  }
+}
+
 function* buildBatch(
   gl: WebGL2RenderingContext,
   data: readonly SectorChunk[]
@@ -210,23 +227,12 @@ function* buildBatch(
       return buffer;
     };
 
-    const bindGeometry = () => {
-      const components = [2, 1, 2, 1];
-      let offset = 0;
-      components.forEach((size, index) => {
-        const location = index + 1;
-        gl.enableVertexAttribArray(location);
-        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 24, offset * 4);
-        gl.vertexAttribDivisor(location, 1);
-        offset += size;
-      });
-    };
     const chunks: RenderChunk[] = [];
     for (const { origin, extent, geometry, colors } of data) {
       const vao = makeVao();
       makeBuffer();
       gl.bufferData(gl.ARRAY_BUFFER, geometry, gl.STATIC_DRAW);
-      bindGeometry();
+      bindGeometry(gl);
       const colorBuffer = makeBuffer();
       gl.bufferData(gl.ARRAY_BUFFER, colors, gl.STATIC_DRAW);
       bindColors(gl, colorBuffer);
@@ -237,8 +243,8 @@ function* buildBatch(
     }
     const highlightVao = makeVao();
     const highlightBuffer = makeBuffer();
-    gl.bufferData(gl.ARRAY_BUFFER, 24, gl.DYNAMIC_DRAW);
-    bindGeometry();
+    gl.bufferData(gl.ARRAY_BUFFER, sectorGeometryStride * 4, gl.DYNAMIC_DRAW);
+    bindGeometry(gl);
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
     const error = gl.getError();

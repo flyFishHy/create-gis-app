@@ -32,7 +32,7 @@ function setup() {
         cell('middle', 2600, 10),
         cell('outer', 1800, 10),
         cell('extra', 900, 10),
-        cell('far', 3500, 10, 1),
+        cell('far', 3500, 10, 2),
       ],
     },
     config
@@ -90,6 +90,60 @@ describe('sector clipping and picking', () => {
     );
     expect(snapshot.recordInstances[0]).toBe(snapshot.recordInstances[1]);
     expect(snapshot.recordInstances[4]).toBe(-1);
+  });
+
+  it('keeps visible geometry and topmost order across a chunk boundary', () => {
+    const { frame } = setup();
+    const snapshot = prepareSectors(
+      {
+        type: 'FeatureCollection',
+        features: [
+          cell('east', 3500, 10, 0.004),
+          cell('anchor', 3500, 10, -1.8),
+          cell('west', 3500, 10, -0.004),
+        ],
+      },
+      normalizeConfig({
+        fields: { azimuth: 'heading', frequency: 'frequency' },
+        geometry: { radius: 2000 },
+      })
+    );
+    const index = Flatbush.from(snapshot.indexBuffer!);
+    const viewport = [-200, 800, 200, 1200];
+    frame.view.extent = viewport;
+    frame.view.translate = [200, 1200];
+    expect(snapshot.chunks.map(({ start }) => start)).toEqual([0, 2]);
+    frame.visibleChunks = Uint8Array.from(snapshot.chunks, ({ extent }) =>
+      Number(intersectsViewport(extent, viewport, 0))
+    );
+    expect(frame.visibleChunks).toEqual(Uint8Array.of(1, 1));
+    const hits = pickSectors(snapshot, index, frame, [200, 200], 0, 0, 'all');
+    expect(hits.map(({ recordId }) => recordId)).toEqual(['east', 'west']);
+    expect(pickSectors(snapshot, index, frame, [200, 200], 0, 0, 'topmost')).toEqual(
+      hits.slice(0, 1)
+    );
+    frame.visibleChunks[1] = 0;
+    expect(pickSectors(snapshot, index, frame, [200, 200], 0, 0, 'topmost')).toEqual(hits.slice(1));
+  });
+
+  it('picks the tip of a distant-in-chunk sector at high zoom', () => {
+    const east = cell('east', 3500, 10, 108.939813);
+    const west = cell('west', 3500, 10, 107.191543);
+    const snapshot = prepareSectors(
+      { type: 'FeatureCollection', features: [west, east] },
+      normalizeConfig({ fields: { azimuth: 'heading', frequency: 'frequency' } })
+    );
+    expect(snapshot.chunks).toHaveLength(1);
+    const index = Flatbush.from(snapshot.indexBuffer!);
+    const { frame } = setup();
+    const centerX = (6_378_137 * east.geometry.coordinates[0] * Math.PI) / 180;
+    const resolution = 0.001;
+    frame.view.resolution = resolution;
+    frame.view.linear = [1 / resolution, 0, 0, -1 / resolution];
+    frame.view.translate = [200 - centerX / resolution, 200];
+    frame.visibleChunks = Uint8Array.of(1);
+    const hits = pickSectors(snapshot, index, frame, [200, 199], 0, 0, 'topmost');
+    expect(hits.map(({ recordId }) => recordId)).toEqual(['east']);
   });
 
   it('uses CSS pixels after rotation and honors clipping and visible chunks', () => {

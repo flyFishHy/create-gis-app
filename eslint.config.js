@@ -65,8 +65,8 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: '^(?:vue|ol|@vue/[^/]+)(?:/|$)',
-              message: 'Keep Core independent of Vue and OpenLayers.',
+              regex: '^(?:vue|ol|@vue/[^/]+|element-plus|maplibre-gl|leaflet)(?:/|$)',
+              message: 'Keep Core independent of UI frameworks and map engines.',
             },
             {
               regex: '^(?:@gis-kit/|(?:\\.{1,2}/)+)(?:adapter-ol|ui-vue|ol-vue)(?:/|$)',
@@ -87,6 +87,22 @@ export default defineConfig([
             {
               regex: '^(?:ol|(?:@gis-kit/|(?:\\.{1,2}/)+)(?:adapter-ol|ol-vue))(?:/|$)',
               message: 'Use the public Core API for map capabilities in ui-vue.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/adapter-ol/src/**/*.{js,cjs,mjs,ts,cts,mts,vue}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?:@gis-kit/|(?:\\.{1,2}/)+)(?:ui-vue|ol-vue)(?:/|$)',
+              message: 'Keep the OpenLayers adapter independent of UI packages.',
             },
           ],
         },

@@ -37,6 +37,14 @@ fails. Map adapter registration belongs to the plugin scope, with detachment
 deferred until map destruction when the engine is still in use by layer cleanup.
 Map listener cleanup failures do not prevent engine destruction.
 
+Plugins own registrations and listeners through the scope passed to
+`install(app, options, resources)`. `app.context.resources` is the root scope,
+for resources that live as long as the application. During shutdown Runtime
+settles pending data and layer operations, releases plugin scopes in reverse
+installation order, clears layers before destroying the map, then releases the
+root scope. A layer factory owns resources until it returns its handle, after
+which LayerService owns the handle's release.
+
 Every reported `app:error` also reaches `GISAppOptions.onError` once per emission.
 Failing error listeners or callbacks cannot replace the originating failure.
 Promise-returning operations still reject for callers to handle. Tool activation
@@ -44,17 +52,15 @@ failures use `TOOL_ACTIVATION_FAILED` and preserve their original cause.
 
 ## Internal modules and compatibility
 
-`runtime/gis-app.ts` assembles services and coordinates lifecycle; plugin dependency
-sorting is an internal pure function. `context/` retains the application-local
-capability container; `state/` contains snapshot projection, JSON sanitization and
-the internal writer. `data/` separates DataSet lifecycle from loading and processing.
-`config/` separates JSON/UI validation from application and layer validation.
-Public contracts are grouped under `types/`; errors live in `errors.ts`.
+`runtime/gis-app.ts` coordinates lifecycle and plugin registration.
+`runtime/app-assembly.ts` connects services, context, and state.
+`runtime/cleanup-coordinator.ts` settles pending work and releases resource
+scopes. `interactions/feature-pick-coordinator.ts` owns identify requests,
+cancellation, and picker notifications. `config/` separates application,
+layer, UI, and JSON validation.
 
-The package-root API is unchanged. `types.ts` remains a compatibility barrel and
-currently retains the layer/legend contracts. The former internal `gis-app.ts` and
-`data-service.ts` entry files also re-export their moved implementations. None of
-these internal modules is a new package export or a new Manager/Registry.
+Public contracts live under `types/` and are re-exported through `types.ts` and
+the package root. Errors live in `errors.ts`.
 
 ## Configuration
 

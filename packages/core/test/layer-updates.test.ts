@@ -58,6 +58,43 @@ it('commits and reads grouped capabilities on a third-party handle', async () =>
   }
 });
 
+it('applies both common properties through the commit hook without calling fallback setters', async () => {
+  const handle = {
+    commitUpdate: vi.fn(() => undefined),
+    getMetadata: vi.fn(() => ({})),
+    setVisible: vi.fn(),
+    setZIndex: vi.fn(),
+    dispose() {},
+  };
+  const app = createGISApp().use(
+    createFakeMapPlugin(undefined, { test: createFakeLayerDefinition(() => handle) })
+  );
+  await app.init({ layers: [{ id: 'one', type: 'test' }] });
+  try {
+    handle.setVisible.mockClear();
+    handle.setZIndex.mockClear();
+    handle.getMetadata.mockClear();
+    await app.layers.update('one', { title: 'Updated', visible: false, zIndex: 4 });
+
+    expect(handle.commitUpdate).toHaveBeenCalledExactlyOnceWith({
+      title: 'Updated',
+      visible: false,
+      zIndex: 4,
+    });
+    expect(handle.setVisible).not.toHaveBeenCalled();
+    expect(handle.setZIndex).not.toHaveBeenCalled();
+    expect(handle.getMetadata).toHaveBeenCalledOnce();
+    expect(app.context.state.snapshot().layers[0]).toMatchObject({
+      title: 'Updated',
+      visible: false,
+      zIndex: 4,
+      version: 1,
+    });
+  } finally {
+    await app.dispose();
+  }
+});
+
 it('restores both zIndex and visibility when a combined group update fails', async () => {
   const writes = new Map<string, { visible: boolean; zIndex: number }>();
   const failure = new Error('injected visibility failure');
