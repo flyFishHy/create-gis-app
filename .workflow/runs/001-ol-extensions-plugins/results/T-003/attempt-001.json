@@ -1,0 +1,195 @@
+{
+  "acceptance": [
+    {
+      "status": "PASS",
+      "evidence": ["results/T-003/attempt-001.json", "integration.md"],
+      "id": "TA-003"
+    }
+  ],
+  "snapshot": {
+    "algorithm": "sha256",
+    "files": [
+      {
+        "path": ".prettierignore",
+        "sha256": "133fda53925c51143bfa7d9d3ad07dfddaf846d259a692788815c6115a592781"
+      },
+      {
+        "path": "doc/create-gis-app-runtime-api-design.md",
+        "sha256": "24b0adaf6cf1639be014e7ac8a998b2fc27d6ad9a984e2b481b01a0ec652248f"
+      },
+      {
+        "path": "doc/create-gis-app-vue-ui-api-design.md",
+        "sha256": "a8961f53e0d49816a7c408ac3521b79d8a9467bd03ece7c6c1c17b33e7ad50eb"
+      },
+      {
+        "path": "doc/runtime-api.md",
+        "sha256": "cc35d82238710973df259832023b27e7873b00dccb6caca20842bca3af9144d8"
+      },
+      {
+        "path": "doc/sector-webgl-integration.md",
+        "sha256": "cfb32dfb12815e99b932e793f0ed73c5589e100622457b765b3021314092655a"
+      },
+      {
+        "path": "doc/vue-ui-api.md",
+        "sha256": "a28c1a2186897192b116e59991dca61cda3bc3a1f009801ecf4decf0b882b1b1"
+      },
+      {
+        "path": "eslint.config.js",
+        "sha256": "466ba1541797029f471c3977c66eb3809d85bb200659581b6f4101767048172a"
+      },
+      {
+        "path": "examples/basic-vue/package.json",
+        "sha256": "74f5999345f1c02f6ad68bf30c586f40ac70147c322c7472b0be8f87d4426bed"
+      },
+      {
+        "path": "examples/basic-vue/README.md",
+        "sha256": "18019fb7e83a599b6cfc1f029d2298ce71f35a29e40d1c73c3cdf6a80f9e63f7"
+      },
+      {
+        "path": "examples/basic-vue/src/appConfig.json",
+        "sha256": "278c279fb0c937a5ea54c18e4be7fb977a2a4ea2ea4854ab8497f1ba74fb2638"
+      },
+      {
+        "path": "examples/basic-vue/src/main.ts",
+        "sha256": "e8a8abff29ab4a8385503019a01052cc8bbc3be680bed66164e8c8d491c34d05"
+      },
+      {
+        "path": "examples/basic-vue/src/migrate-sector-workspace.ts",
+        "sha256": "45ed0ef1e456923ad1b444a71f0edc8d9553993bd21d2c1ae414c1cf5b5c37f9"
+      },
+      {
+        "path": "examples/basic-vue/src/sector-layer.ts",
+        "sha256": null
+      },
+      {
+        "path": "examples/basic-vue/src/sector-style.ts",
+        "sha256": null
+      },
+      {
+        "path": "packages/ol-extensions-plugins/package.json",
+        "sha256": "0be573bd7d50b33125492a5cfe4068701c8458d3e9ce7d2963c1a383fd8d77b5"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/README.md",
+        "sha256": "ee1e2b3827e2745270f95ef02588acd252f7bfee724fd185e57b0921b84a4f53"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/index.ts",
+        "sha256": "b6e3d3d533ff415631ce15bb6bab6b979cdecbf16bc94c7610559a69bffccf36"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/plugins.ts",
+        "sha256": "d703056d75337c398f27890217245fd0cd9c3d495e34632d747045af82dd4eb3"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/sector/sector-config.ts",
+        "sha256": "6bd87dc4a40bde947c9180ac158633c66c5684a1f41e31b0ec857b2f47100fe6"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts",
+        "sha256": "2eb0b6445f87edf3ebcb0893aed0ec70f1c508914f812af01660a931be9664f0"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/sector/sector-style-update.ts",
+        "sha256": "f1bb1942b1e280d37f4210229aebf129040f98836099e86dfd820aea4e1b17a4"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/sector/sector-style.ts",
+        "sha256": "ac3ddd1991d912869d291314e341d3372357f7c49970b871eba4112d690f7cca"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/test/runtime.test.ts",
+        "sha256": "9dd668e4e087e97006b251bd3be4b7afb6cd153b5381adfbe3a8bd5c016d7a46"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/tsconfig.json",
+        "sha256": "01de78c04a096209a4482a07f57c87f9bcc5eea513234dbded9645a1faf46c78"
+      },
+      {
+        "path": "packages/ol-extensions/README.md",
+        "sha256": "917a8c7912f8a950841560491ba237c820e3b1f56f8c5f0b30f349e7f24242a7"
+      },
+      {
+        "path": "packages/ol-extensions/src/index.ts",
+        "sha256": "090034fae1ffce8875e97950c022d38010f3968d263629caa04a1685c6ec673d"
+      },
+      {
+        "path": "packages/ol-extensions/src/sector/data/sector.worker.ts",
+        "sha256": "e457a6553add16c95cc2270da1f13a7eb51c8965fe433c48bcef8a22bf02cdd9"
+      },
+      {
+        "path": "packages/ol-extensions/src/sector/data/snapshot.ts",
+        "sha256": "55845a40dd819677eb22132c02fe107259d0ef23b706186a497bc6f3b085fbf0"
+      },
+      {
+        "path": "packages/ol-extensions/src/sector/SectorWebGLLayer.ts",
+        "sha256": "9689c7164ec593d1977775169600257a57aab9410f80151d8e6d266f8e3bb99c"
+      },
+      {
+        "path": "packages/ol-extensions/src/sector/types.ts",
+        "sha256": "2c1b097247383581f9df1ea31007609f5d74635416f642890fdbba6077b8babf"
+      },
+      {
+        "path": "packages/ol-extensions/test/updates.test.ts",
+        "sha256": "0d880658e8c03e02231f9fa0081806f4759a6f6b26bdcfbc55a2ba906bb7583d"
+      },
+      {
+        "path": "packages/ol-vue/test/sector-editing.test.ts",
+        "sha256": "546c23307c7a071b042f333bb2d823151790cdf255afa1b84c280d0c460a9a0a"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "sha256": "8d9cc33aed8b44f2aefcfa27a9b86d5999f630e3d293b74462dfd5a1a7eeaf81"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "b6b327be5dfb4df8721fb02c22fdc1361e48c374582085f03421a32bc5094f32"
+      },
+      {
+        "path": "vitest.config.ts",
+        "sha256": "3b12c49d4df1759d50292a2829ce82381c9a0a696d91c4d460d885968234331b"
+      }
+    ],
+    "head": "1a4ca761ec7a88685d7a671b583faefb2321dd42"
+  },
+  "attempt": 1,
+  "revisions": {
+    "designRevision": 1,
+    "planRevision": 1,
+    "requirementRevision": 1
+  },
+  "review": {
+    "findings": [
+      {
+        "resolution": "已在迁移时补齐几何参数并验证往返",
+        "severity": "P2",
+        "id": "REV-001"
+      }
+    ],
+    "status": "PASS"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "command": "pnpm test（由 pnpm check 执行）",
+      "result": "331 通过，3 跳过，覆盖原生、插件、OL/Vue 及 UI",
+      "id": "TC-003-1"
+    },
+    {
+      "exitCode": 0,
+      "status": "PASS",
+      "command": "pnpm check",
+      "result": "Lint、质量基线、格式、类型、测试、构建全部完成",
+      "id": "TC-003-2"
+    },
+    {
+      "status": "PASS",
+      "evidence": "integration.md",
+      "method": "IAB 生产构建及 A/B",
+      "id": "TC-003-3"
+    }
+  ],
+  "taskId": "T-003",
+  "conclusion": "PASS",
+  "timestamp": "2026-12-05T08:00:04.9491589+08:00"
+}

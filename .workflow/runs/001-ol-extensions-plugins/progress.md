@@ -1,5 +1,5 @@
 # 工作流进度
 
-- 完成 2/3。
-- 阶段 execute，执行 T-003。
-- 检查点 5。
+- 阶段 Deliver，已完成 3/3 项。
+- G1 至 G7 均已通过。
+- 证据见 integration.md 与 delivery.md。
