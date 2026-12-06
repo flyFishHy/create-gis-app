@@ -1,6 +1,7 @@
 import { assembleApp } from './app-assembly.js';
 import { cleanupRuntime } from './cleanup-coordinator.js';
 import { normalizeConfig } from '../config/app-config.js';
+import { configExportError, projectExportResources } from '../layers/layer-config-export.js';
 import { ResourceScopeImpl, assertResourceScopeActive } from './resource-scope.js';
 import type { LayerServiceImpl } from '../layers/layer-service.js';
 import type { MapServiceImpl } from '../map/map-service.js';
@@ -15,6 +16,7 @@ import type { StateContributor } from '../types.js';
 import type {
   AppContext,
   AppStatus,
+  ExportLayerConfigOptions,
   GISApp,
   GISAppConfig,
   GISAppOptions,
@@ -22,8 +24,10 @@ import type {
   DataSourceConfig,
   LayerConfig,
   LayerTypeDefinition,
+  JsonValue,
   MapAdapter,
   MapConfig,
+  MapStateSnapshot,
   GISPlugin,
   PluginInstance,
   ResourceScope,
@@ -36,6 +40,23 @@ interface PluginRecord {
   readonly options: unknown;
   readonly resources: ResourceScopeImpl;
   installed: boolean;
+}
+
+function exportMapConfig(view: MapStateSnapshot, map?: MapConfig): MapConfig {
+  const center = view.center?.every(Number.isFinite)
+    ? Object.freeze([...view.center] as const)
+    : map?.center;
+  const zoom = Number.isFinite(view.zoom) ? view.zoom : map?.zoom;
+  const config = {
+    center,
+    zoom,
+    projection: view.projection ?? map?.projection,
+    minZoom: map?.minZoom,
+    maxZoom: map?.maxZoom,
+  };
+  return Object.freeze(
+    Object.fromEntries(Object.entries(config).filter(([, value]) => value != null))
+  );
 }
 
 export function createGISApp(options: GISAppOptions = {}): GISApp {
@@ -55,7 +76,7 @@ class GISAppImpl implements GISApp {
   readonly #state: AppStateImpl;
   private readonly initializeContextConfig: (config: Readonly<GISAppConfig>) => void;
   private get currentStatus(): AppStatus {
-    return this.#state.status;
+    return this.#state.lifecycleStatus;
   }
   private set currentStatus(status: AppStatus) {
     this.#state.setStatus(status);
@@ -90,6 +111,31 @@ class GISAppImpl implements GISApp {
 
   get config(): Readonly<GISAppConfig> | undefined {
     return this.context.config;
+  }
+
+  exportScene(options: ExportLayerConfigOptions = {}): Readonly<GISAppConfig> {
+    if (!this.config || !['ready', 'mounted', 'unmounted'].includes(this.status)) {
+      throw configExportError(
+        'app-unavailable',
+        '$',
+        'Initialize the application before exporting its scene.'
+      );
+    }
+    const { version, title, map, tools, data, ui } = this.config;
+    const view = this.map.snapshot();
+    const declared = {
+      ...(version === undefined ? {} : { version }),
+      ...(title === undefined ? {} : { title }),
+      ...(tools === undefined ? {} : { tools }),
+      ...(data === undefined ? {} : { data }),
+      ...(ui === undefined ? {} : { ui }),
+    };
+    const resources = projectExportResources(declared as JsonValue, '$', options);
+    return Object.freeze({
+      ...(resources as GISAppConfig),
+      ...(view.ready || map ? { map: exportMapConfig(view, map) } : {}),
+      layers: this.layers.exportConfig(options),
+    });
   }
 
   registerStateSlice(name: string, contributor: StateContributor, resources: ResourceScope): void {
@@ -157,11 +203,13 @@ class GISAppImpl implements GISApp {
           this.installationOrder.push(record);
           record.plugin.install(this, record.options, record.resources);
           record.installed = true;
+          this.assertNotShuttingDown();
         }
 
         stage = 'plugin-initialization';
         for (const record of orderedPlugins) {
           await record.plugin.onInit?.(this, record.options);
+          this.assertNotShuttingDown();
         }
 
         stage = 'initial-layer-create';
@@ -177,6 +225,7 @@ class GISAppImpl implements GISApp {
           stage = 'data-initialization';
           for (const [id, source] of Object.entries(configuredData)) {
             await this.data.load(source as DataSourceConfig, { id });
+            this.assertNotShuttingDown();
           }
         }
         const mapConfig = this.config?.map as MapConfig | undefined;
@@ -185,13 +234,16 @@ class GISAppImpl implements GISApp {
           await this.map.create(mapConfig ?? {});
           this.mapResources.add(() => this.map.destroy());
           this.mapResources.add(() => this.layers.clear());
+          this.assertNotShuttingDown();
           stage = 'initial-layer-create';
           for (const layer of initialLayers) {
             await this.layers.addPrepared(layer);
           }
         }
 
+        this.assertNotShuttingDown();
         this.currentStatus = 'ready';
+        this.assertNotShuttingDown();
         this.events.emit('app:ready', { appId: this.id });
       } catch (cause) {
         this.currentStatus = 'error';
@@ -313,6 +365,9 @@ class GISAppImpl implements GISApp {
       }
       this.events.close();
     });
+    this.#state.requestShutdown();
+    this.layers.abortPending();
+    this.data.abortPending();
     return this.disposePromise;
   }
 
@@ -452,8 +507,14 @@ class GISAppImpl implements GISApp {
     return result;
   }
 
+  private assertNotShuttingDown(): void {
+    if (this.#state.status === 'disposing') {
+      throw new DOMException('Application shutdown was requested.', 'AbortError');
+    }
+  }
+
   private assertStatus(expected: AppStatus, action: string): void {
-    if (this.currentStatus === 'disposed' || this.currentStatus === 'disposing') {
+    if (this.#state.status === 'disposed' || this.#state.status === 'disposing') {
       throw new GISRuntimeError({
         code: 'APP_DISPOSED',
         message: `Cannot ${action}; the app is ${this.currentStatus}.`,

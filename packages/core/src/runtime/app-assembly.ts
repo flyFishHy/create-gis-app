@@ -16,7 +16,9 @@ export function assembleApp(resources: ResourceScope, onError: GISAppOptions['on
   const map = new MapServiceImpl(state);
   const dependencies = { state, context: () => context };
   const layers = new LayerServiceImpl(map, dependencies);
-  const data = new DataServiceImpl(dependencies);
+  const data = new DataServiceImpl(dependencies, (operation) =>
+    layers.batchMutation(operation, 'data-projection')
+  );
   const interactions = new InteractionServiceImpl(dependencies, events);
   const { context, initializeConfig } = AppContextImpl.create({
     map,
@@ -40,17 +42,18 @@ export function assembleApp(resources: ResourceScope, onError: GISAppOptions['on
     if (!event.id) {
       return;
     }
+    const payload = { layerId: event.id, revision: event.revision };
     if (event.type === 'add') {
-      events.emit('layer:added', { layerId: event.id });
+      events.emit('layer:added', payload);
     } else if (event.type === 'remove') {
-      events.emit('layer:removed', { layerId: event.id });
+      events.emit('layer:removed', payload);
     } else if (event.type === 'visibility') {
       events.emit('layer:visibility-changed', {
-        layerId: event.id,
+        ...payload,
         visible: event.visible ?? true,
       });
     } else if (event.type === 'update') {
-      events.emit('layer:updated', { layerId: event.id });
+      events.emit('layer:updated', payload);
     }
   });
   resources.add(unsubscribeLayerEvents);

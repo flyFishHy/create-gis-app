@@ -526,6 +526,43 @@
   }
 }
 
+.gis-ui-feature-picker-search,
+.gis-ui-feature-picker-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+}
+
+.gis-ui-feature-picker-search {
+  input {
+    min-width: 0;
+    flex: 1;
+    border: 1px solid var(--gis-ui-border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  small {
+    white-space: nowrap;
+  }
+}
+
+.gis-ui-feature-picker-pages button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.gis-ui-feature-picker-group {
+  display: block;
+  padding: 6px 8px 2px;
+  color: var(--gis-ui-text-muted);
+  font-size: var(--gis-ui-font-xs);
+}
+
 .gis-ui-feature-picker-list {
   border-top: 1px solid var(--gis-ui-border);
 

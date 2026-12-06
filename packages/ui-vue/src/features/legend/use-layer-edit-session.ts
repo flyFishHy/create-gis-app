@@ -4,11 +4,6 @@ import type { LegendEditValue } from '../../components/legend-editor-types.js';
 import { useAppState } from '../../use-app-state.js';
 import { useGISApp } from '../../use-gis-app.js';
 
-export const legendBaselines = new WeakMap<
-  LayerInstance,
-  Pick<LayerUpdate, 'legends' | 'activeLegendId' | 'defaultLegendId' | 'style'>
->();
-
 export function useLayerEditSession(
   layer: LayerInstance,
   complete: () => void,

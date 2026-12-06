@@ -1,9 +1,17 @@
 import type { JsonValue, Unsubscribe } from './common.js';
 import type { MapLocation } from './map.js';
 import type { AppContext } from './app.js';
+import type { ResourceScope } from './plugin.js';
 import type { FeaturePickCandidate, FeatureReference, LayerIdentifyQuery } from './interaction.js';
 import type { LegendDefinition, LegendValue } from './legend.js';
 import type { MapLayerHandle } from './layer-handle.js';
+
+export type LayerStyleSymbol = 'circle' | 'line' | 'fill' | 'sector';
+
+export interface LayerStyleDescriptor {
+  readonly symbol: LayerStyleSymbol;
+  readonly editableProperties: readonly (keyof LayerStyle)[];
+}
 
 export interface LayerStyle {
   readonly fillColor?: string;
@@ -19,6 +27,8 @@ export interface LayerStyle {
 export interface LayerField {
   readonly name: string;
   readonly type: 'string' | 'number' | 'boolean';
+  /** Observed scalar types when the field is mixed, in legacy type precedence order. */
+  readonly valueTypes?: readonly LayerField['type'][];
 }
 
 /** One loaded feature's attribute value, projected away from the map engine. */
@@ -54,6 +64,25 @@ export interface LayerUpdate {
   readonly options?: Readonly<Record<string, JsonValue>>;
 }
 
+export interface LayerAppearance {
+  readonly style?: LayerStyle;
+  readonly legends: readonly LayerLegendEntry[];
+  readonly activeLegendId: string | null;
+  readonly defaultLegendId: string | null;
+}
+
+export interface ExportLayerConfigOptions {
+  /** Reference uses the declared sources. Inline-live snapshots supported datasets. */
+  readonly dataPolicy?: 'reference' | 'inline-live';
+  /** Resolve relative resource URLs against this base when exporting a portable file. */
+  readonly baseUrl?: string;
+}
+
+export interface LayerAddOptions {
+  /** Exclude this runtime layer and its descendants from scene exports. */
+  readonly transient?: boolean;
+}
+
 /** A discrete, UTC-normalized date/time field exposed by a layer adapter. */
 export interface LayerTimeDimension {
   readonly field: string;
@@ -67,9 +96,18 @@ export interface LayerTimeFilter {
   readonly end: number;
 }
 
+/** Lease a layer while an adapter changes the data it uses. */
+export interface LayerDataChange {
+  commit(): void;
+  dispose(): void;
+}
+
 export interface LayerInstance {
+  getInitialAppearance(): LayerAppearance;
+  beginDataChange?(): LayerDataChange;
   readonly style: LayerStyle | undefined;
   supportsStyleEditing?(): boolean;
+  getStyleDescriptor?(): LayerStyleDescriptor | undefined;
   supportsThematicEditing?(): boolean;
   getThematicLegendTypes?(): readonly ('category' | 'interval')[];
   /** Stored legend definition before adapter presentation is resolved. */
@@ -105,10 +143,20 @@ export interface LayerInstance {
   getMetadata(): Readonly<Record<string, unknown>>;
 }
 
+/** Resources registered here are released on failed creation or with the returned handle. */
+export interface LayerCreationContext {
+  readonly signal: AbortSignal;
+  readonly resources: ResourceScope;
+}
+
 export interface LayerTypeDefinition {
   /** Validate or normalize the adapter-specific fields before any layer factory runs. */
   normalize?(config: LayerConfig): LayerConfig;
-  create(context: AppContext, config: LayerConfig): MapLayerHandle | Promise<MapLayerHandle>;
+  create(
+    context: AppContext,
+    config: LayerConfig,
+    creation?: LayerCreationContext
+  ): MapLayerHandle | Promise<MapLayerHandle>;
 }
 
 export interface LayerTreeItem {
@@ -134,13 +182,16 @@ export interface LayerService {
     query: LayerIdentifyQuery
   ): Promise<readonly FeaturePickCandidate[]> | undefined;
   getDataLocation(id: string): MapLocation | undefined;
-  add(config: LayerConfig): Promise<LayerInstance>;
+  add(config: LayerConfig, options?: LayerAddOptions): Promise<LayerInstance>;
   addChild(groupId: string, config: LayerConfig): Promise<LayerInstance>;
   remove(id: string): Promise<void>;
   update(id: string, patch: LayerUpdate): Promise<void>;
   get(id: string): LayerInstance | undefined;
   has(id: string): boolean;
   list(): LayerInstance[];
+  exportConfig(options?: ExportLayerConfigOptions): readonly LayerConfig[];
+  /** Preflight declared layers with the currently registered layer types. */
+  validateConfig(configs: readonly LayerConfig[]): void;
   setVisibility(id: string, visible: boolean): void;
   /** A shared value, null for mixed leaves, or undefined when unsupported. */
   getOpacity(id: string): number | null | undefined;
@@ -153,6 +204,8 @@ export interface LayerService {
       type: 'add' | 'remove' | 'update' | 'order' | 'visibility';
       id?: string;
       visible?: boolean;
+      /** The state revision produced by this mutation, even during observer reentry. */
+      revision?: number;
     }) => void
   ): Unsubscribe;
 }

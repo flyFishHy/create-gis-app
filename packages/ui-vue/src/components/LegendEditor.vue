@@ -187,8 +187,12 @@ function itemColor(item: LegendItem): string {
     defaultColor.value
   );
 }
+function isNumericField(field: LayerField) {
+  return field.type === 'number' && (field.valueTypes?.every((type) => type === 'number') ?? true);
+}
+
 const fields = computed(() =>
-  (props.fields ?? []).filter((field) => draft.value.type !== 'interval' || field.type === 'number')
+  (props.fields ?? []).filter((field) => draft.value.type !== 'interval' || isNumericField(field))
 );
 const typeOptions = computed(() =>
   (props.thematicTypes ?? ['category', 'interval']).map((value) => ({
@@ -245,7 +249,7 @@ function setType(type: string) {
   const field =
     type === 'category' ||
     props.fields?.some(
-      (candidate) => candidate.name === draft.value.field && candidate.type === 'number'
+      (candidate) => candidate.name === draft.value.field && isNumericField(candidate)
     )
       ? draft.value.field
       : undefined;
@@ -284,10 +288,19 @@ const blueColors = [
 ];
 const palette = ref('categorical');
 const method = ref('equal-interval');
+function generationFieldError(field: string) {
+  const description = props.fields?.find((candidate) => candidate.name === field);
+  return draft.value.type === 'interval' && description && !isNumericField(description)
+    ? text('generationNumeric')
+    : '';
+}
 function generate() {
   if (!classified.value || props.saving || props.blocked) return;
-  validation.value = '';
   const field = draft.value.field!;
+  validation.value = generationFieldError(field);
+  if (validation.value) {
+    return;
+  }
   const colors = palette.value === 'blue' ? blueColors : ruleColors;
   try {
     const observations = props.getFieldObservations?.(field);
@@ -320,13 +333,19 @@ function generate() {
     return;
   }
   refreshValues();
-  if (validation.value) {
-    return;
+  if (!validation.value) {
+    generateLegacyRules(colors);
   }
+}
+function generateLegacyRules(colors: readonly string[]) {
   if (draft.value.type === 'interval') {
     const values = candidates.value
       .filter((value) => typeof value === 'number')
       .sort((leftValue, rightValue) => leftValue - rightValue);
+    if (values.length !== candidates.value.length) {
+      validation.value = text('generationNumeric');
+      return;
+    }
     const min = values[0],
       max = values.at(-1);
     if (min === undefined || max === undefined) {

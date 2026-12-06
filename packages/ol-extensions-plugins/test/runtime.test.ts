@@ -167,6 +167,25 @@ describe('registration and configuration', () => {
     );
     expect(app.layers.getDataLocation('second')).toBeUndefined();
     expect(app.layers.get('second')?.getFields()).toEqual([{ name: 'channel', type: 'number' }]);
+    await app.layers.update('second', { options: { opacity: 0.4 } });
+    await expect(app.layers.update('second', { options: { opacity: 2 } })).rejects.toThrow();
+    const scene = app.exportScene();
+    expect(scene.layers?.[0]?.source).toEqual(sector.source);
+    expect(scene.layers?.[1]).toMatchObject({
+      source: { type: 'inline', data },
+      options: {
+        opacity: 0.4,
+        fields: second.options.fields,
+        geometry: { radius: 30, angles: [80, 40] },
+      },
+    });
+    const restored = createApp();
+    await restored.init(JSON.parse(JSON.stringify(scene)));
+    expect(restored.layers.getOpacity('second')).toBe(0.4);
+    expect(restored.exportScene()).toEqual(scene);
+    expect(() => app.exportScene({ dataPolicy: 'inline-live' })).toThrow(
+      /cannot export its live source/i
+    );
   });
 
   it('exposes repeated observations separately from frequency candidates', async () => {
@@ -463,11 +482,35 @@ describe('sector style and lifecycle', () => {
     });
     const result = expect(app.layers.add(sector)).rejects.toThrow('timed out after 25 ms');
     await started.promise;
-    const disposal = app.dispose();
     await vi.advanceTimersByTimeAsync(25);
     await result;
     load.reject(new Error('late worker error'));
-    await disposal;
+    await app.dispose();
+    expect(app.layers.has(sector.id)).toBe(false);
+    expect(native.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('releases a pending Sector on shutdown before its load timeout', async () => {
+    vi.useFakeTimers();
+    const app = createApp(createSectorWebGLPlugin({ loadTimeoutMs: 25 }));
+    await app.init({});
+    const started = deferred();
+    const load = deferred();
+    native.load.mockImplementationOnce(() => {
+      started.resolve();
+      return load.promise;
+    });
+    const schedule = vi.spyOn(globalThis, 'setTimeout');
+    const clear = vi.spyOn(globalThis, 'clearTimeout');
+    const cancelled = expect(app.layers.add(sector)).rejects.toMatchObject({
+      code: 'APP_DISPOSED',
+    });
+    await started.promise;
+    await Promise.all([cancelled, app.dispose()]);
+    load.reject(new Error('late worker error'));
+    const timer = schedule.mock.calls.findIndex(([, delay]) => delay === 25);
+    expect(timer).toBeGreaterThanOrEqual(0);
+    expect(clear).toHaveBeenCalledWith(schedule.mock.results[timer]?.value);
     expect(app.layers.has(sector.id)).toBe(false);
     expect(native.dispose).toHaveBeenCalledOnce();
   });

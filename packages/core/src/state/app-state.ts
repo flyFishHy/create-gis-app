@@ -14,6 +14,7 @@ export { stateValue } from './json-value.js';
 /** Internal writer. Only the frozen read facade is exposed through AppContext. */
 export class AppStateImpl {
   private statusValue: AppStatus = 'created';
+  private shutdownRequested = false;
   private interactionValue: AppStateSnapshot['interactions'] = {
     activeToolId: null,
     selection: null,
@@ -23,7 +24,7 @@ export class AppStateImpl {
   private read?: () => Pick<AppStateSnapshot, 'map' | 'layers' | 'data'>;
   private cached?: DeepReadonly<AppStateSnapshot>;
   private signatures: readonly string[] = [];
-  private readonly branches = new Map<string, { signature: string; value: JsonValue }>();
+  private branches = new Map<string, { signature: string; value: JsonValue }>();
   private revision = -1;
   private depth = 0;
   private notifying = false;
@@ -37,7 +38,15 @@ export class AppStateImpl {
 
   constructor(private readonly events: EventService) {}
   get status(): AppStatus {
+    return this.shutdownRequested && this.statusValue !== 'disposed'
+      ? 'disposing'
+      : this.statusValue;
+  }
+  get lifecycleStatus(): AppStatus {
     return this.statusValue;
+  }
+  requestShutdown(): void {
+    this.shutdownRequested = true;
   }
   get interactions(): AppStateSnapshot['interactions'] {
     return this.interactionValue;
@@ -47,8 +56,12 @@ export class AppStateImpl {
     this.refresh();
   }
   setStatus(status: AppStatus): void {
-    this.statusValue = status;
-    this.refresh();
+    this.batch(
+      () => {
+        this.statusValue = status;
+      },
+      (cause) => this.recoverProjection('app-status-projection', cause)
+    );
   }
   setInteractions(patch: Partial<AppStateSnapshot['interactions']>): void {
     this.interactionValue = freeze(
@@ -56,23 +69,63 @@ export class AppStateImpl {
     ) as unknown as AppStateSnapshot['interactions'];
     this.refresh();
   }
-  batch<T>(operation: () => T, onRefreshError?: (cause: unknown) => void): T {
+  batch<T>(
+    operation: () => T,
+    onRefreshError?: (cause: unknown) => void,
+    onProjected?: (revision: number) => void
+  ): T {
     this.depth++;
+    let failed = false;
     try {
       return operation();
+    } catch (cause) {
+      failed = true;
+      throw cause;
     } finally {
       this.depth--;
+      this.refreshAfterBatch(failed, onRefreshError, onProjected);
+    }
+  }
+
+  private refreshAfterBatch(
+    failed: boolean,
+    onRefreshError?: (cause: unknown) => void,
+    onProjected?: (revision: number) => void
+  ): void {
+    if (this.depth) {
+      return;
+    }
+    try {
+      this.refresh(onProjected);
+    } catch (cause) {
       if (onRefreshError) {
-        try {
-          this.refresh();
-        } catch (cause) {
-          onRefreshError(cause);
-        }
+        onRefreshError(cause);
+      } else if (failed) {
+        this.report(
+          cause,
+          'state-projection',
+          'Could not project state after an operation failed.'
+        );
       } else {
-        this.refresh();
+        throw cause;
       }
     }
   }
+  recoverProjection(
+    stage: string,
+    cause: unknown,
+    onProjected?: (revision: number) => void
+  ): boolean {
+    try {
+      this.refresh(onProjected);
+    } catch (retryError) {
+      this.report(cause, stage, 'Could not project the committed state.', [retryError]);
+      return false;
+    }
+    this.report(cause, stage, 'State projection recovered after retrying.');
+    return true;
+  }
+
   snapshot(): DeepReadonly<AppStateSnapshot> {
     if (!this.cached) {
       this.refresh();
@@ -126,8 +179,8 @@ export class AppStateImpl {
       }
     };
   }
-  refresh(): void {
-    if (!this.read || this.closed) {
+  refresh(onProjected?: (revision: number) => void): void {
+    if (!this.read || this.closed || this.depth) {
       return;
     }
     const base = this.read();
@@ -143,6 +196,7 @@ export class AppStateImpl {
     // domains. Never trust identity of mutable adapter/plugin inputs.
     const value: Record<string, JsonValue> = { status: this.statusValue };
     const signatures: string[] = [this.statusValue];
+    const branches = new Map(this.branches);
     for (const [key, input] of Object.entries({
       ...base,
       interactions: this.interactionValue,
@@ -150,14 +204,15 @@ export class AppStateImpl {
     })) {
       const json = stateValue(input);
       const signature = JSON.stringify(json);
-      let branch = this.branches.get(key);
+      let branch = branches.get(key);
       if (!branch || branch.signature !== signature) {
         branch = { signature, value: freeze(json) };
-        this.branches.set(key, branch);
+        branches.set(key, branch);
       }
       value[key] = branch.value;
       signatures.push(signature);
     }
+    this.branches = branches;
     if (
       signatures.length !== this.signatures.length ||
       signatures.some((signature, index) => signature !== this.signatures[index])
@@ -169,7 +224,8 @@ export class AppStateImpl {
       }) as unknown as DeepReadonly<AppStateSnapshot>;
       this.pending = true;
     }
-    if (this.depth || this.notifying || !this.pending) {
+    onProjected?.(this.revision);
+    if (this.notifying || !this.pending) {
       return;
     }
     this.notifying = true;
@@ -195,13 +251,19 @@ export class AppStateImpl {
     this.slices.clear();
     this.branches.clear();
   }
-  private report(cause: unknown): void {
+  private report(
+    cause: unknown,
+    stage = 'state-observer',
+    message = 'State observer failed.',
+    cleanupErrors?: unknown[]
+  ): void {
     this.events.emit('app:error', {
       error: new GISRuntimeError({
         code: 'APP_INVALID_STATE',
-        stage: 'state-observer',
-        message: 'State observer failed.',
+        stage,
+        message,
         cause,
+        cleanupErrors,
       }),
     });
   }

@@ -1,12 +1,25 @@
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createGISApp, parseGISAppConfig, type LegendValue } from '@gis-kit/gis-core';
+import {
+  createGISApp,
+  parseGISAppConfig,
+  type LayerLegend,
+  type LegendValue,
+} from '@gis-kit/gis-core';
 import Feature from 'ol/Feature.js';
 import Point from 'ol/geom/Point.js';
 import type VectorLayer from 'ol/layer/Vector.js';
 import type VectorSource from 'ol/source/Vector.js';
 import type Style from 'ol/style/Style.js';
 import { createVueUI } from '../../ui-vue/src/vue-ui.js';
+import {
+  baseColor,
+  categoryCases,
+  categoryItems,
+  intervalCases,
+  intervalItems,
+  missingColor,
+} from '../../geojson-style-kit/test/matching-cases.js';
 import { createOLAdapter, useOLMap } from '../src/index.js';
 
 beforeEach(() =>
@@ -97,6 +110,70 @@ function save(dialog: HTMLDialogElement) {
     .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   return flushPromises();
 }
+
+it('renders the shared matching cases and filters only ordinary rule matches', async () => {
+  const { app, host, mapLayer, layer, source } = await startEditor();
+  const examples = [
+    {
+      scheme: {
+        type: 'category',
+        field: 'value',
+        items: categoryItems.map(({ value, count: _count, ...item }) => ({
+          ...item,
+          values: [value],
+        })),
+      },
+      cases: categoryCases,
+      filter: 'number',
+    },
+    {
+      scheme: {
+        type: 'interval',
+        field: 'value',
+        ranges: intervalItems.map(({ count: _count, ...item }) => item),
+      },
+      cases: intervalCases,
+      filter: 'high',
+    },
+  ] as const satisfies readonly {
+    scheme: LayerLegend;
+    cases: typeof categoryCases;
+    filter: string;
+  }[];
+  try {
+    for (const { scheme, cases, filter } of examples) {
+      await layer.update({
+        style: { fillColor: baseColor },
+        legend: { ...scheme, noData: { id: filter, label: 'Missing', color: missingColor } },
+      });
+      const samples = cases.map((example, index) => {
+        const feature = makeFeature(example.value, index);
+        feature.setId(index);
+        return { ...example, feature };
+      });
+      source.clear();
+      source.addFeatures(samples.map(({ feature }) => feature));
+      const styleFor = (feature: Feature) =>
+        mapLayer.getStyleFunction()?.(feature, 1) as Style | undefined;
+      for (const example of samples) {
+        expect(styleFor(example.feature)?.getFill()?.getColor(), example.name).toBe(example.color);
+      }
+      layer.setLegendFilter(filter);
+      for (const example of samples) {
+        const included = example.ruleId === filter;
+        expect(Boolean(styleFor(example.feature)), example.name).toBe(included);
+        expect(
+          app.layers.canSelectFeature({ layerId: 'observations', id: example.feature.getId() }),
+          example.name
+        ).toBe(included);
+      }
+      layer.setLegendFilter(undefined);
+    }
+  } finally {
+    await app.dispose();
+    host.remove();
+  }
+});
 
 it('generates draft rules from full observations, preserves equivalent rule IDs and applies map colors and filters', async () => {
   const { app, host, mapLayer, source, layer } = await startEditor();
@@ -243,6 +320,32 @@ it('generates draft rules from full observations, preserves equivalent rule IDs 
   }
 });
 
+it('reports deterministic mixed field types and invalidates them when source attributes change', async () => {
+  const { app, host, source, layer } = await startEditor();
+  try {
+    const observations = ['1', 1, 1, true, null, Infinity, { nested: true }];
+    const expected = [
+      { name: 'stamp', type: 'number' },
+      { name: 'value', type: 'string', valueTypes: ['string', 'number', 'boolean'] },
+    ];
+    for (const values of [observations, [...observations].reverse()]) {
+      source.clear();
+      source.addFeatures(values.map(makeFeature));
+      expect(layer.getFields()).toEqual(expected);
+      expect(layer.getFieldObservations('value')?.filter((value) => value === 1)).toHaveLength(2);
+    }
+    const last = source.getFeatures().find((feature) => feature.get('value') === '1')!;
+    last.set('value', 7);
+    expect(layer.getFields()).toEqual([
+      expected[0],
+      { name: 'value', type: 'number', valueTypes: ['number', 'boolean'] },
+    ]);
+  } finally {
+    await app.dispose();
+    host.remove();
+  }
+});
+
 it.runIf(process.env.GIS_THEMATIC_PERF === '1').each([10_000, 100_000, 500_000])(
   'measures full-source snapshot and Generate rules click for %i features',
   async (size) => {
@@ -256,6 +359,14 @@ it.runIf(process.env.GIS_THEMATIC_PERF === '1').each([10_000, 100_000, 500_000])
         },
       });
       source.addFeatures(Array.from({ length: size }, (_, index) => makeFeature(index, index)));
+      const fieldsStart = performance.now();
+      const fields = layer.getFields();
+      const fieldsMs = performance.now() - fieldsStart;
+      expect(fields).toEqual([
+        { name: 'stamp', type: 'number' },
+        { name: 'value', type: 'number' },
+      ]);
+      expect(layer.getFields()).toBe(fields);
       await app.mount(host);
       const dialog = await openRuleEditor(host);
       const original = layer.getFieldObservations.bind(layer);
@@ -274,7 +385,12 @@ it.runIf(process.env.GIS_THEMATIC_PERF === '1').each([10_000, 100_000, 500_000])
       expect(observed).toHaveBeenCalledOnce();
       expect(dialog.querySelectorAll('input[name^="rangeMin-"]')).toHaveLength(5);
       console.info(
-        JSON.stringify({ size, snapshotMs: +snapshotMs.toFixed(1), clickMs: +clickMs.toFixed(1) })
+        JSON.stringify({
+          size,
+          fieldsMs: +fieldsMs.toFixed(1),
+          snapshotMs: +snapshotMs.toFixed(1),
+          clickMs: +clickMs.toFixed(1),
+        })
       );
     } finally {
       await app.dispose();

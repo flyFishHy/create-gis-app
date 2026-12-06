@@ -1,6 +1,7 @@
 import type {
   FieldObservation,
   LayerField,
+  LayerStyleDescriptor,
   LayerTimeDimension,
   LayerTimeFilter,
   LegendValue,
@@ -14,6 +15,38 @@ import { transformExtent } from 'ol/proj.js';
 import { unByKey } from 'ol/Observable.js';
 
 const invalidObservation = Object.freeze({ kind: 'invalid' } as const);
+const fieldTypeMasks = { string: 1, number: 2, boolean: 4 } as const;
+const fieldTypeOrder = ['string', 'number', 'boolean'] as const;
+
+const vectorStyleDescriptors = {
+  point: {
+    symbol: 'circle',
+    editableProperties: [
+      'fillColor',
+      'fillOpacity',
+      'strokeColor',
+      'strokeOpacity',
+      'strokeWidth',
+      'pointRadius',
+    ],
+  },
+  line: {
+    symbol: 'line',
+    editableProperties: ['strokeColor', 'strokeOpacity', 'strokeWidth', 'lineDash', 'lineCap'],
+  },
+  area: {
+    symbol: 'fill',
+    editableProperties: [
+      'fillColor',
+      'fillOpacity',
+      'strokeColor',
+      'strokeOpacity',
+      'strokeWidth',
+      'lineDash',
+      'lineCap',
+    ],
+  },
+} as const satisfies Record<string, LayerStyleDescriptor>;
 
 export function createVectorProperties(
   vectorSource: VectorSource,
@@ -64,16 +97,34 @@ export function createVectorProperties(
     if (cachedFields) {
       return cachedFields;
     }
-    const fields = new Map<string, LayerField['type']>();
+    const fields = new Map<string, number>();
     for (const feature of vectorSource.getFeatures()) {
-      for (const [name, value] of Object.entries(feature.getProperties())) {
-        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-          fields.set(name, typeof value as LayerField['type']);
+      const geometryName = feature.getGeometryName();
+      for (const name of feature.getKeys()) {
+        if (name === geometryName) {
+          continue;
+        }
+        const value: unknown = feature.get(name);
+        const type = typeof value;
+        if (
+          type === 'string' ||
+          type === 'boolean' ||
+          (type === 'number' && Number.isFinite(value))
+        ) {
+          fields.set(name, (fields.get(name) ?? 0) | fieldTypeMasks[type]);
         }
       }
     }
     cachedFields = Object.freeze(
-      Array.from(fields, ([name, type]) => Object.freeze({ name, type }))
+      [...fields.keys()].sort().map((name) => {
+        const mask = fields.get(name)!;
+        const valueTypes = fieldTypeOrder.filter((type) => (mask & fieldTypeMasks[type]) !== 0);
+        return Object.freeze({
+          name,
+          type: valueTypes[0]!,
+          ...(valueTypes.length > 1 ? { valueTypes: Object.freeze(valueTypes) } : {}),
+        });
+      })
     );
     return cachedFields;
   };
@@ -144,8 +195,8 @@ export function createVectorProperties(
     }
     return family;
   }
-  const getMetadata = () => {
-    cachedSummary ??= {
+  const getSummary = () =>
+    (cachedSummary ??= {
       geometryType: vectorSource.getFeatures()[0]?.getGeometry()?.getType(),
       styleGeometry: styleGeometry(),
       hasDataLocation: !!vectorSource.getExtent()?.every(Number.isFinite),
@@ -155,13 +206,15 @@ export function createVectorProperties(
         min: values[0],
         max: values.at(-1),
       })),
-    };
+    });
+  const getMetadata = () => {
+    const summary = getSummary();
     return {
-      geometryType: cachedSummary.geometryType,
-      styleGeometry: cachedSummary.styleGeometry,
-      hasDataLocation: cachedSummary.hasDataLocation,
+      geometryType: summary.geometryType,
+      styleGeometry: summary.styleGeometry,
+      hasDataLocation: summary.hasDataLocation,
       time: {
-        dimensions: cachedSummary.dimensions.map((item) => ({ ...item })),
+        dimensions: summary.dimensions.map((item) => ({ ...item })),
         filter: timeFilter ? { ...timeFilter } : null,
       },
     };
@@ -181,6 +234,10 @@ export function createVectorProperties(
 
   return {
     getFields,
+    getStyleDescriptor: () =>
+      vectorSource.isEmpty()
+        ? undefined
+        : vectorStyleDescriptors[getSummary().styleGeometry ?? 'area'],
     getFieldValues,
     getFieldObservations,
     getTimeDimensions: timeDimensions,

@@ -25,6 +25,8 @@ export function createVueUI(options: VueUIOptions = {}): GISPlugin<VueUIOptions>
         changeLayout,
         appProps: resolved.appProps ?? {},
         workspaceStorageKey: resolved.workspaceStorageKey,
+        workspaceConfig: resolved.workspaceConfig,
+        prepareWorkspaceImport: resolved.prepareWorkspaceImport,
       });
       runtime.registerUIAdapter(adapter, resources);
       trackVueUIAdapter(runtime, adapter, resources);
@@ -50,7 +52,7 @@ export function createVueUI(options: VueUIOptions = {}): GISPlugin<VueUIOptions>
       }
       context.panels.warnForUnknownConfiguredPanels();
       registerUIState(runtime, context, activeLayout, getTimeSelection, resources);
-      registerWorkspacePersistence(runtime, resolved.workspaceStorageKey, resources);
+      registerWorkspacePersistence(runtime, resolved, resources);
     },
   };
 }

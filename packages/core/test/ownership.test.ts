@@ -190,3 +190,106 @@ it('waits for pending creation cleanup and releases plugins before the map', asy
   expect(pluginCleanup).toHaveBeenCalledOnce();
   expect(adapter.destroyed).toBe(true);
 });
+
+it('cancels an initializing factory through its resource scope without publishing the handle', async () => {
+  let started!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const adapter = new FakeMapAdapter();
+  const attach = vi.spyOn(adapter, 'addLayer');
+  const released = vi.fn();
+  const disposed = vi.fn();
+  const app = createGISApp().use(
+    createFakeMapPlugin(adapter, {
+      waiting: {
+        async create(_context, _config, creation) {
+          if (!creation) throw new Error('Expected an operation scope');
+          await new Promise<void>((resolve) => {
+            creation.resources.add(() => {
+              released(creation.signal.aborted);
+              resolve();
+            });
+            started();
+          });
+          return { setVisible() {}, setZIndex() {}, dispose: disposed };
+        },
+      },
+    })
+  );
+  const ready = vi.fn();
+  app.events.on('app:ready', ready);
+  const init = expect(
+    app.init({ layers: [{ id: 'slow', type: 'waiting' }] })
+  ).rejects.toMatchObject({ code: 'APP_DISPOSED' });
+  await pending;
+  const closing = app.dispose();
+  expect(app.dispose()).toBe(closing);
+  await Promise.all([init, closing]);
+  expect(released.mock.calls).toEqual([[true]]);
+  expect(disposed).toHaveBeenCalledOnce();
+  expect(attach).not.toHaveBeenCalled();
+  expect(ready).not.toHaveBeenCalled();
+  expect(adapter.destroyed).toBe(true);
+});
+
+it('cancels an atomic pending group by a child ID and releases its reservations', async () => {
+  let started!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const stopped = vi.fn();
+  const disposed = vi.fn();
+  const adapter = new FakeMapAdapter();
+  const app = createGISApp().use(
+    createFakeMapPlugin(adapter, {
+      delayed: {
+        async create(_context, { id }, creation) {
+          if (id === 'slow') {
+            creation?.signal.addEventListener('abort', stopped, { once: true });
+            started();
+            await waiting;
+          }
+          return {
+            setVisible() {},
+            setZIndex() {},
+            dispose: () => {
+              disposed(id);
+            },
+          };
+        },
+      },
+    })
+  );
+  await app.init({});
+  try {
+    const adding = expect(
+      app.layers.add({
+        id: 'group',
+        type: 'GROUP',
+        children: [
+          { id: 'fast', type: 'delayed' },
+          { id: 'slow', type: 'delayed' },
+        ],
+      })
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    await pending;
+    const removal = app.layers.remove('slow');
+    expect(stopped).toHaveBeenCalledOnce();
+    await expect(app.layers.add({ id: 'fast', type: 'delayed' })).rejects.toMatchObject({
+      code: 'LAYER_DUPLICATE',
+    });
+    release();
+    await Promise.all([adding, removal]);
+    expect(disposed.mock.calls).toEqual([['slow'], ['fast']]);
+    expect(adapter.handles).toEqual([]);
+    await app.layers.add({ id: 'fast', type: 'delayed' });
+  } finally {
+    release();
+    await app.dispose();
+  }
+});

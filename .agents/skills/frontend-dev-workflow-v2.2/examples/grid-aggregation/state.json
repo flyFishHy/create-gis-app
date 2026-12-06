@@ -1,0 +1,73 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "example-grid-aggregation",
+  "mode": "autonomous",
+  "status": "completed",
+  "phase": "deliver",
+  "requirementRevision": 1,
+  "designRevision": 2,
+  "planRevision": 1,
+  "gates": {
+    "G1": {
+      "status": "pass",
+      "checkpointSeq": 1
+    },
+    "G2": {
+      "status": "pass",
+      "checkpointSeq": 2
+    },
+    "G3": {
+      "status": "pass",
+      "checkpointSeq": 3
+    },
+    "G4": {
+      "status": "pass",
+      "checkpointSeq": 5
+    },
+    "G5": {
+      "status": "pass",
+      "checkpointSeq": 6
+    },
+    "G6": {
+      "status": "pass",
+      "checkpointSeq": 7
+    },
+    "G7": {
+      "status": "pass",
+      "checkpointSeq": 8
+    }
+  },
+  "tasks": {
+    "T-001": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 10,
+      "checkpointSeq": 4,
+      "attemptRef": "results/T-001/attempt-002.json",
+      "blockedReason": null
+    },
+    "T-002": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 16,
+      "checkpointSeq": 5,
+      "attemptRef": "results/T-002/attempt-001.json",
+      "blockedReason": null
+    }
+  },
+  "currentTask": null,
+  "checkpointSeq": 8,
+  "nextAction": "模拟 run 已完成",
+  "blockedReason": null,
+  "size": "Standard",
+  "budgets": {
+    "designRevisions": 1,
+    "convergenceRounds": 0
+  },
+  "approvalRef": null,
+  "baselineEventSeq": 1
+}

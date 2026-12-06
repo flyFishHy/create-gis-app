@@ -5,6 +5,83 @@ import { nextTick } from 'vue';
 import { createFakeLayerDefinition, createFakeMapPlugin } from '../../core/test/fake-map.js';
 import { createVueUI } from '../src/vue-ui.js';
 
+it('resets to the creation appearance after a hidden edit, failed reset and same-ID replacement', async () => {
+  let rejectReset = false;
+  const app = createGISApp()
+    .use(
+      createFakeMapPlugin(undefined, {
+        vector: createFakeLayerDefinition((config) => {
+          let style = config.style ?? { strokeWidth: 2 };
+          return {
+            capabilities: { styling: { editable: true, getStyle: () => style } },
+            commitUpdate(patch) {
+              if (rejectReset && patch.style?.strokeWidth === 2) {
+                throw new Error('Could not apply the baseline');
+              }
+              style = patch.style ?? style;
+            },
+            setVisible() {},
+            setZIndex() {},
+            dispose() {},
+          };
+        }),
+      })
+    )
+    .use(createVueUI({ config: { locale: 'en' } }));
+  const host = document.createElement('div');
+  document.body.append(host);
+  const legend = {
+    id: 'saved',
+    type: 'category',
+    field: 'kind',
+    items: [{ id: 'rule', label: 'Initial', values: ['one'] }],
+  } as const;
+  const reset = async () => {
+    host.querySelector<HTMLButtonElement>('[aria-label="Reset Layer"]')!.click();
+    await flushPromises();
+  };
+  try {
+    await app.init({
+      layers: [{ id: 'layer', type: 'vector', title: 'Layer', visible: false, legend }],
+    });
+    const initial = app.layers.get('layer')!;
+    expect(initial.getInitialAppearance().style).toEqual({ strokeWidth: 2 });
+    await initial.update({ style: { strokeWidth: 8 }, zIndex: 3 });
+    await app.mount(host);
+    expect(host.querySelector('[aria-label="Reset Layer"]')).toBeNull();
+    app.layers.setVisibility('layer', true);
+    await nextTick();
+    rejectReset = true;
+    const version = initial.version;
+    await reset();
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+      'Could not apply the baseline'
+    );
+    expect(initial.version).toBe(version);
+    expect(initial.style?.strokeWidth).toBe(8);
+    rejectReset = false;
+    await reset();
+    expect(initial.style?.strokeWidth).toBe(2);
+    expect(initial.zIndex).toBe(3);
+    expect(initial.visible).toBe(true);
+    await initial.dispose();
+    const replacement = await app.layers.add({
+      id: 'layer',
+      type: 'vector',
+      title: 'Layer',
+      legend,
+      style: { strokeWidth: 4 },
+    });
+    await replacement.update({ style: { strokeWidth: 9 } });
+    await reset();
+    expect(replacement.style?.strokeWidth).toBe(4);
+    expect(initial.getInitialAppearance().style?.strokeWidth).toBe(2);
+  } finally {
+    await app.dispose();
+    host.remove();
+  }
+});
+
 it('edits supported root and hidden child layers, preserving excluded fields and thematic rules', async () => {
   const commits = vi.fn();
   const app = createGISApp()
@@ -401,6 +478,85 @@ it('edits supported root and hidden child layers, preserving excluded fields and
     expect(open()!.querySelector('[role="alert"]')?.textContent).toContain('removed');
     save();
     expect(commits).toHaveBeenCalledTimes(1);
+  } finally {
+    await app.dispose();
+    target.remove();
+  }
+});
+
+it('edits only declared fields for an unknown type and preserves the rest of its style', async () => {
+  const commit = vi.fn();
+  const app = createGISApp()
+    .use(
+      createFakeMapPlugin(undefined, {
+        'unknown-beam': createFakeLayerDefinition(() => ({
+          capabilities: {
+            styling: {
+              editable: true,
+              getStyle: () => undefined,
+              getStyleDescriptor: () => ({ symbol: 'sector', editableProperties: ['strokeWidth'] }),
+            },
+          },
+          setVisible() {},
+          setZIndex() {},
+          dispose() {},
+          commitUpdate(patch) {
+            commit(patch);
+            return undefined;
+          },
+        })),
+      })
+    )
+    .use(createVueUI({ config: { locale: 'en' } }));
+  const target = document.createElement('div');
+  document.body.append(target);
+  try {
+    await app.init({
+      layers: [
+        {
+          id: 'beam',
+          type: 'unknown-beam',
+          title: 'Beam',
+          style: { fillColor: '#003366', strokeWidth: 2 },
+        },
+      ],
+    });
+    await app.mount(target);
+    const open = async () => {
+      target.querySelector<HTMLButtonElement>('button[aria-label="Style settings Beam"]')?.click();
+      await nextTick();
+      const dialog = target.querySelector<HTMLDialogElement>('.gis-ui-layer-style-dialog');
+      if (!dialog) throw new Error('Expected a style dialog');
+      return dialog;
+    };
+    const edit = (dialog: HTMLDialogElement) => {
+      const width = dialog.querySelector<HTMLInputElement>('input[name="strokeWidth"]');
+      if (!width) throw new Error('Expected the declared width input');
+      width.value = '4';
+      width.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const first = await open();
+    expect(first.querySelector('.gis-ui-layer-style-preview path')).not.toBeNull();
+    expect(
+      first.querySelector('[name="fillColor"], [name="strokeColor"], [name="pointRadius"]')
+    ).toBeNull();
+    edit(first);
+    [...first.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Cancel')
+      ?.click();
+    await nextTick();
+    expect(commit).not.toHaveBeenCalled();
+
+    const second = await open();
+    edit(second);
+    await nextTick();
+    second
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await flushPromises();
+    expect(commit).toHaveBeenCalledExactlyOnceWith({
+      style: { fillColor: '#003366', strokeWidth: 4 },
+    });
   } finally {
     await app.dispose();
     target.remove();

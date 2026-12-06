@@ -1,0 +1,52 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "<run-id>",
+  "mode": "autonomous",
+  "status": "planning",
+  "phase": "requirement",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "gates": {
+    "G1": {
+      "status": "pending",
+      "checkpointSeq": null
+    },
+    "G2": {
+      "status": "pending",
+      "checkpointSeq": null
+    },
+    "G3": {
+      "status": "pending",
+      "checkpointSeq": null
+    },
+    "G4": {
+      "status": "pending",
+      "checkpointSeq": null
+    },
+    "G5": {
+      "status": "pending",
+      "checkpointSeq": null
+    },
+    "G6": {
+      "status": "pending",
+      "checkpointSeq": null
+    },
+    "G7": {
+      "status": "pending",
+      "checkpointSeq": null
+    }
+  },
+  "tasks": {},
+  "currentTask": null,
+  "checkpointSeq": 0,
+  "nextAction": "执行需求分析",
+  "blockedReason": null,
+  "size": null,
+  "budgets": {
+    "designRevisions": 0,
+    "convergenceRounds": 0
+  },
+  "approvalRef": null,
+  "baselineEventSeq": null
+}

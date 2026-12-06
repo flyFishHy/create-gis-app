@@ -2,20 +2,26 @@ import { layerCapability } from './layer-capabilities.js';
 import { applyEngineEffects, type LayerEngineEffect } from './layer-engine-effects.js';
 import { projectLayerZIndices } from './layer-order.js';
 import { projectDescendantVisibility } from './layer-visibility.js';
+import { normalizeLayerLegend, normalizeLayerStyle } from '../config/layer-config.js';
+import { deepFreeze, validateJsonValue } from '../config/json.js';
 import {
-  normalizeLayerLegend,
-  normalizeLayerLegends,
-  normalizeLayerStyle,
-  validateActiveLegendId,
-  validateDefaultLegendId,
-  isDefaultLegend,
-} from '../config/layer-config.js';
-import { configError, deepFreeze, isPlainObject, validateJsonValue } from '../config/json.js';
+  effectiveLegend,
+  initialLegendState,
+  type LayerLegendState,
+} from './layer-legend-state.js';
+import { planLayerUpdate } from './layer-update-plan.js';
+import {
+  configExportError,
+  exportInlineSource,
+  projectExportResources,
+} from './layer-config-export.js';
 import { GISRuntimeError } from '../errors.js';
 import type {
   LayerConfig,
+  LayerAppearance,
+  ExportLayerConfigOptions,
+  JsonValue,
   LayerInstance,
-  LayerLegendEntry,
   LayerStyle,
   LayerTimeDimension,
   LayerTimeFilter,
@@ -29,6 +35,7 @@ type LayerInstanceChange =
 
 export interface LayerInstanceOptions {
   config: LayerConfig;
+  transient?: boolean;
   handle?: MapLayerHandle;
   onDispose: () => Promise<void>;
   changed: (event?: LayerInstanceChange) => void;
@@ -48,12 +55,14 @@ export class LayerInstanceImpl implements LayerInstance {
   private disposal?: Promise<void>;
   private updates: Promise<void> = Promise.resolve();
   private pendingUpdates = 0;
-  private asyncUpdateInProgress = false;
+  private engineUpdateInProgress = false;
   private updateController?: AbortController;
-  private currentLegends: readonly LayerLegendEntry[];
-  private currentActiveLegendId: string | null;
-  private currentDefaultLegendId: string | null;
+  private dataChangeInProgress = false;
+  private legendState: LayerLegendState;
   private currentStyle?: LayerStyle;
+  private currentOptions?: LayerConfig['options'];
+  private readonly initialAppearance: LayerAppearance;
+  private unprojectedOptions = false;
   private currentVersion = 0;
   private currentZIndex?: number;
 
@@ -61,30 +70,102 @@ export class LayerInstanceImpl implements LayerInstance {
   readonly type: string;
 
   constructor(private readonly options: LayerInstanceOptions) {
-    const {
-      id,
-      type,
-      title,
-      visible = true,
-      legend,
-      legends,
-      activeLegendId,
-      defaultLegendId,
-      style,
-      zIndex,
-    } = options.config;
+    const { id, type, title, visible = true, style, zIndex } = options.config;
     this.id = id;
     this.type = type;
     this.currentTitle = title;
     this.currentVisible = visible;
     this.currentZIndex = zIndex;
-    this.currentLegends =
-      legends ?? normalizeLayerLegends(legend ? [{ ...legend, id: legend.id ?? id }] : [], id);
-    const legacyDefault = legend && isDefaultLegend(legend);
-    this.currentDefaultLegendId = legacyDefault ? (legend.id ?? id) : (defaultLegendId ?? null);
-    this.currentActiveLegendId =
-      legend && !legacyDefault ? (legend.id ?? id) : (activeLegendId ?? null);
+    this.legendState = initialLegendState(options.config);
     this.currentStyle = style === undefined ? undefined : normalizeLayerStyle(style);
+    this.currentOptions = options.config.options;
+    const effectiveStyle = this.style;
+    this.initialAppearance = Object.freeze({
+      ...this.legendState,
+      ...(effectiveStyle ? { style: normalizeLayerStyle(effectiveStyle) } : {}),
+    });
+  }
+
+  getInitialAppearance(): LayerAppearance {
+    return this.initialAppearance;
+  }
+
+  get transient(): boolean {
+    return this.options.transient === true;
+  }
+
+  exportOwnConfig(
+    options: ExportLayerConfigOptions,
+    children?: readonly LayerConfig[]
+  ): LayerConfig {
+    this.assertIdle();
+    const path = `layers.${this.id}`;
+    if (this.unprojectedOptions) {
+      throw configExportError(
+        'options-unavailable',
+        path,
+        `Layer "${this.id}" cannot export updated adapter options.`
+      );
+    }
+    const original = this.options.config;
+    let source = original.source;
+    if (options.dataPolicy === 'inline-live' && source !== undefined) {
+      const inline = this.handle?.configExport?.getInlineSource?.();
+      if (inline === undefined) {
+        throw configExportError(
+          'inline-source-unavailable',
+          path,
+          `Layer "${this.id}" cannot export its live source inline.`
+        );
+      }
+      source = exportInlineSource(inline, `${path}.source`);
+    }
+    return Object.freeze({
+      id: this.id,
+      type: this.type,
+      visible: this.ownVisible,
+      ...(this.title !== undefined ? { title: this.title } : {}),
+      ...(children ? { children } : { zIndex: this.zIndex }),
+      ...(source === undefined
+        ? {}
+        : {
+            source: projectExportResources(
+              source,
+              `${path}.source`,
+              options,
+              typeof source === 'string'
+            ),
+          }),
+      ...(this.currentOptions === undefined
+        ? {}
+        : {
+            options: projectExportResources(
+              this.currentOptions,
+              `${path}.options`,
+              options
+            ) as LayerConfig['options'],
+          }),
+      ...(this.currentStyle === undefined ? {} : { style: this.currentStyle }),
+      ...this.exportLegendConfig(original, options, path),
+    });
+  }
+
+  private exportLegendConfig(
+    original: LayerConfig,
+    options: ExportLayerConfigOptions,
+    path: string
+  ) {
+    if (this.legends.length || original.legends || original.legend) {
+      return {
+        legends: projectExportResources(
+          this.legends as unknown as JsonValue,
+          `${path}.legends`,
+          options
+        ) as unknown as LayerConfig['legends'],
+        activeLegendId: this.activeLegendId,
+        defaultLegendId: this.defaultLegendId,
+      };
+    }
   }
 
   private get handle() {
@@ -152,6 +233,15 @@ export class LayerInstanceImpl implements LayerInstance {
   }
   get style(): LayerStyle | undefined {
     return layerCapability(this.handle, 'styling')?.getStyle?.() ?? this.currentStyle;
+  }
+  getStyleDescriptor() {
+    const descriptor = layerCapability(this.handle, 'styling')?.getStyleDescriptor?.();
+    if (descriptor) {
+      return Object.freeze({
+        symbol: descriptor.symbol,
+        editableProperties: Object.freeze([...descriptor.editableProperties]),
+      });
+    }
   }
   supportsStyleEditing(): boolean {
     return (
@@ -222,18 +312,16 @@ export class LayerInstanceImpl implements LayerInstance {
       : legend;
   }
   get legendConfig() {
-    return this.currentLegends.find(
-      ({ id }) => id === (this.activeLegendId ?? this.defaultLegendId)
-    );
+    return effectiveLegend(this.legendState);
   }
   get legends() {
-    return this.currentLegends;
+    return this.legendState.legends;
   }
   get activeLegendId() {
-    return this.currentActiveLegendId;
+    return this.legendState.activeLegendId;
   }
   get defaultLegendId() {
-    return this.currentDefaultLegendId;
+    return this.legendState.defaultLegendId;
   }
   settleUpdates(): Promise<void> {
     return this.updates;
@@ -384,6 +472,7 @@ export class LayerInstanceImpl implements LayerInstance {
 
   async update(patch: LayerUpdate): Promise<void> {
     this.assertActive();
+    this.assertDataIdle();
     validateJsonValue(patch, 'layer.update', new WeakSet(), true);
     const captured = deepFreeze(JSON.parse(JSON.stringify(patch)) as LayerUpdate);
     this.pendingUpdates++;
@@ -439,47 +528,34 @@ export class LayerInstanceImpl implements LayerInstance {
   private async applyUpdate(patch: LayerUpdate): Promise<void> {
     this.assertActive();
     this.validateUpdate(patch);
-    const { legends, activeLegendId, defaultLegendId } = this.planLegends(patch);
-    const nextLegend = legends.find(({ id }) => id === (activeLegendId ?? defaultLegendId));
-    const legendChanged = !sameLegend(this.legendConfig, nextLegend);
-    const nextStyle =
-      patch.style === undefined ? this.currentStyle : normalizeLayerStyle(patch.style);
-    const {
-      expectedVersion: _expectedVersion,
-      legend: _legend,
-      legends: _legends,
-      activeLegendId: _activeLegendId,
-      defaultLegendId: _defaultLegendId,
-      ...rest
-    } = patch;
-    const enginePatch = {
-      ...rest,
-      ...(patch.visible !== undefined ? { visible: patch.visible && this.inheritedVisible } : {}),
-      ...(legendChanged
-        ? { legend: nextLegend ? Object.freeze({ ...nextLegend, layerId: this.id }) : null }
-        : {}),
-      ...(patch.style !== undefined ? { style: nextStyle } : {}),
-    };
+    const { legend, enginePatch, style } = planLayerUpdate(
+      {
+        id: this.id,
+        legend: this.legendState,
+        style: this.currentStyle,
+        inheritedVisible: this.inheritedVisible,
+      },
+      patch
+    );
     const handle = this.handle;
+    const options = this.prepareOptionsUpdate(patch.options);
     const commitUpdate = handle?.commitUpdate;
     const commitUpdateAsync = handle?.commitUpdateAsync;
     if (Object.keys(enginePatch).length) {
-      if (commitUpdate) {
-        commitUpdate.call(handle, enginePatch);
-      } else if (commitUpdateAsync || handle?.update) {
-        this.asyncUpdateInProgress = true;
-        try {
-          if (commitUpdateAsync) {
-            const controller = new AbortController();
-            this.updateController = controller;
-            await commitUpdateAsync.call(handle, enginePatch, controller.signal);
-          } else {
-            await handle?.update?.(enginePatch);
-          }
-        } finally {
-          this.updateController = undefined;
-          this.asyncUpdateInProgress = false;
+      this.engineUpdateInProgress = true;
+      try {
+        if (commitUpdate) {
+          commitUpdate.call(handle, enginePatch);
+        } else if (commitUpdateAsync) {
+          const controller = new AbortController();
+          this.updateController = controller;
+          await commitUpdateAsync.call(handle, enginePatch, controller.signal);
+        } else if (handle?.update) {
+          await handle.update(enginePatch);
         }
+      } finally {
+        this.updateController = undefined;
+        this.engineUpdateInProgress = false;
       }
     }
     this.assertActive();
@@ -496,10 +572,10 @@ export class LayerInstanceImpl implements LayerInstance {
       if (patch.title !== undefined) {
         this.currentTitle = patch.title;
       }
-      this.currentLegends = legends;
-      this.currentActiveLegendId = activeLegendId;
-      this.currentDefaultLegendId = defaultLegendId;
-      this.currentStyle = nextStyle;
+      this.legendState = legend;
+      this.currentStyle = style;
+      this.currentOptions = options.value;
+      this.unprojectedOptions = options.unprojected;
       this.currentVersion++;
       this.options.changed(
         patch.visible === undefined
@@ -509,67 +585,25 @@ export class LayerInstanceImpl implements LayerInstance {
     });
   }
 
-  private planLegends(patch: LayerUpdate) {
-    if (patch.legend === undefined) {
-      const legends =
-        patch.legends === undefined ? this.legends : normalizeLayerLegends(patch.legends, this.id);
-      const activeLegendId =
-        patch.activeLegendId !== undefined
-          ? validateActiveLegendId(patch.activeLegendId, legends)
-          : legends.some(({ id }) => id === this.activeLegendId)
-            ? this.activeLegendId
-            : null;
-      const defaultLegendId = validateDefaultLegendId(
-        patch.defaultLegendId !== undefined
-          ? patch.defaultLegendId
-          : legends.some(({ id }) => id === this.defaultLegendId)
-            ? this.defaultLegendId
-            : null,
-        legends,
-        activeLegendId
-      );
-      return { legends, activeLegendId, defaultLegendId };
+  private prepareOptionsUpdate(patch: LayerUpdate['options']) {
+    const previous = { value: this.currentOptions, unprojected: this.unprojectedOptions };
+    if (!patch || !Object.keys(patch).length) {
+      return previous;
     }
-    if (
-      patch.legends !== undefined ||
-      patch.activeLegendId !== undefined ||
-      patch.defaultLegendId !== undefined
-    ) {
-      throw configError('Use either legend or legends with activeLegendId.', 'layer.update.legend');
+    const contract = this.handle?.configExport;
+    if (!contract?.projectOptions) {
+      return { ...previous, unprojected: true };
     }
-    const currentId = this.activeLegendId ?? this.defaultLegendId;
-    const replacesDefault = currentId !== null && currentId === this.defaultLegendId;
-    const backup = this.legends.filter(({ id }) => id !== currentId);
-    if (patch.legend === null) {
-      return {
-        legends: Object.freeze(backup),
-        activeLegendId: null,
-        defaultLegendId: replacesDefault ? null : this.defaultLegendId,
-      };
+    const value = contract.projectOptions(this.currentOptions, patch);
+    if (value === undefined) {
+      return { ...previous, value };
     }
-    let id = patch.legend.id ?? currentId;
-    if (currentId !== null && backup.some((entry) => entry.id === id)) {
-      // The legacy editor can submit a definition captured before another entry was activated.
-      id = currentId;
-    }
-    if (id == null) {
-      const usedIds = new Set(backup.map((entry) => entry.id));
-      id = this.id;
-      for (let index = 2; usedIds.has(id); index++) {
-        id = `${this.id}-${index}`;
-      }
-    }
-    const entry = { ...patch.legend, id };
-    const next =
-      currentId === null
-        ? [...backup, entry]
-        : this.legends.map((legend) => (legend.id === currentId ? entry : legend));
-    const becomesDefault = (replacesDefault || currentId === null) && isDefaultLegend(entry);
-    return {
-      legends: normalizeLayerLegends(next, this.id),
-      activeLegendId: becomesDefault ? null : id,
-      defaultLegendId: becomesDefault ? id : replacesDefault ? null : this.defaultLegendId,
-    };
+    validateJsonValue(value, 'layer.options', new WeakSet());
+    return { ...previous, value: deepFreeze(JSON.parse(JSON.stringify(value)) as typeof value) };
+  }
+
+  abortUpdate(reason: unknown): void {
+    this.updateController?.abort(reason);
   }
 
   dispose(): Promise<void> {
@@ -578,11 +612,15 @@ export class LayerInstanceImpl implements LayerInstance {
     }
     try {
       this.options.assertCanDispose();
+      this.assertDataIdle();
+      for (const leaf of this.options.leaves?.() ?? []) {
+        leaf.assertDataIdle();
+      }
     } catch (error) {
       return Promise.reject(error);
     }
     this.currentStatus = 'disposed';
-    this.updateController?.abort(new DOMException('Layer was disposed.', 'AbortError'));
+    this.abortUpdate(new DOMException('Layer was disposed.', 'AbortError'));
     // Prevent queued commits immediately, but release the handle only after active work settles.
     this.disposal = this.updates.then(() => this.options.onDispose());
     this.options.changed();
@@ -603,11 +641,47 @@ export class LayerInstanceImpl implements LayerInstance {
     return this.handle;
   }
 
-  assertIdle(): void {
-    if (this.asyncUpdateInProgress) {
+  beginDataChange() {
+    this.assertActive();
+    this.assertIdle();
+    this.assertOpacityReady();
+    this.dataChangeInProgress = true;
+    let committed = false;
+    let released = false;
+    return {
+      commit: () => {
+        if (!committed && !released) {
+          committed = true;
+          this.currentVersion++;
+          this.options.changed({ type: 'update', id: this.id });
+        }
+      },
+      dispose: () => {
+        if (!released) {
+          released = true;
+          this.dataChangeInProgress = false;
+        }
+      },
+    };
+  }
+
+  private assertDataIdle(): void {
+    if (this.dataChangeInProgress) {
       throw new GISRuntimeError({
         code: 'APP_INVALID_STATE',
-        message: `Layer "${this.id}" is processing an asynchronous adapter update.`,
+        message: `Layer "${this.id}" is processing a data update.`,
+        stage: 'data-update',
+        detail: { layerId: this.id, reason: 'busy' },
+      });
+    }
+  }
+
+  assertIdle(): void {
+    this.assertDataIdle();
+    if (this.engineUpdateInProgress) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message: `Layer "${this.id}" is processing an adapter update.`,
         stage: 'layer-operation',
         detail: { layerId: this.id, reason: 'busy' },
       });
@@ -625,7 +699,8 @@ export class LayerInstanceImpl implements LayerInstance {
     }
   }
 
-  recordOpacityWrite(): void {
+  recordOpacityWrite(opacity: number): void {
+    this.currentOptions = Object.freeze({ ...this.currentOptions, opacity });
     this.currentVersion++;
   }
 
@@ -639,21 +714,4 @@ export class LayerInstanceImpl implements LayerInstance {
       });
     }
   }
-}
-
-function sameLegend(before: LayerLegendEntry | undefined, after: LayerLegendEntry | undefined) {
-  if (before === after) {
-    return true;
-  }
-  const canonical = (value: LayerLegendEntry | undefined) =>
-    JSON.stringify(value, (_key, item: unknown) =>
-      isPlainObject(item)
-        ? Object.fromEntries(
-            Object.keys(item)
-              .sort()
-              .map((key) => [key, item[key]])
-          )
-        : item
-    );
-  return canonical(before) === canonical(after);
 }

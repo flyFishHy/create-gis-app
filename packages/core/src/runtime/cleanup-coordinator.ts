@@ -5,7 +5,7 @@ import type { ResourceScope } from '../types.js';
 
 interface RuntimeCleanupServices {
   readonly data: Pick<DataServiceImpl, 'abortPending' | 'settle'>;
-  readonly layers: Pick<LayerServiceImpl, 'settle'>;
+  readonly layers: Pick<LayerServiceImpl, 'abortPending' | 'settle'>;
   readonly search: Pick<SearchServiceImpl, 'dispose'>;
 }
 
@@ -15,6 +15,7 @@ export async function cleanupRuntime(
 ): Promise<unknown[]> {
   search.dispose();
   data.abortPending();
+  layers.abortPending();
   await data.settle();
   await layers.settle();
 

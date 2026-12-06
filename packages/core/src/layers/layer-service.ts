@@ -1,17 +1,21 @@
 import { layerCapability } from './layer-capabilities.js';
 import { applyEngineEffects, type LayerEngineEffect } from './layer-engine-effects.js';
 import { planLayerMove } from './layer-order.js';
+import { configExportError, preserveExportStacking } from './layer-config-export.js';
 import type { ServiceDependencies } from '../context/service-dependencies.js';
 import { GISRuntimeError } from '../errors.js';
 import type {
   AppContext,
+  ExportLayerConfigOptions,
   FeaturePickCandidate,
   FeatureReference,
+  LayerAddOptions,
   LayerConfig,
   LayerIdentifyQuery,
   LayerInstance,
   LayerMoveIntent,
   LayerService,
+  LayerTreeItem,
   LayerTypeDefinition,
   LayerUpdate,
   MapLocation,
@@ -26,6 +30,7 @@ export type LayerEvent = {
   type: 'add' | 'remove' | 'update' | 'order' | 'visibility';
   id?: string;
   visible?: boolean;
+  revision?: number;
 };
 type LayerListener = (event: LayerEvent) => void;
 
@@ -63,8 +68,6 @@ export class LayerServiceImpl implements LayerService {
       assertCanMutate: (action) => this.assertCanMutate(action),
       assertCanDispose: () => this.assertOpacityIdle(),
       layerNotFound: (id) => this.layerNotFound(id),
-      changed: () => this.changed(),
-      publish: (event) => this.publish(event),
       emit: (event) => this.emit(event),
       layerChanged: (instance, event) => this.layerChanged(instance, event),
       batchMutation: (operation) => this.batchMutation(operation),
@@ -74,8 +77,7 @@ export class LayerServiceImpl implements LayerService {
     return this.dependencies.context();
   }
   private changed(): void {
-    this.reconcileSelection();
-    this.dependencies.state.refresh();
+    this.batchMutation(() => {});
   }
 
   private reconcileSelection(): void {
@@ -89,16 +91,18 @@ export class LayerServiceImpl implements LayerService {
     }
   }
 
-  private batchMutation(
-    operation: () => void,
-    recoverProjection?: (cause: unknown) => boolean
-  ): void {
+  batchMutation(operation: () => void, stage = 'layer-projection'): void {
     if (this.mutationEvents) {
       operation();
       return;
     }
     const events: LayerEvent[] = [];
-    let queuedAt = 0;
+    const projectEvents = (revision: number) => {
+      for (const event of events) {
+        event.revision = revision;
+      }
+    };
+    let queuedAt: number | undefined;
     this.mutationDepth++;
     try {
       this.dependencies.state.batch(
@@ -106,18 +110,22 @@ export class LayerServiceImpl implements LayerService {
           this.mutationEvents = events;
           try {
             operation();
-          } finally {
-            this.mutationEvents = undefined;
+            this.reconcileAfterMutation(stage);
             queuedAt = this.queuedMutationEvents.length;
             this.queuedMutationEvents.push(...events);
+          } finally {
+            this.mutationEvents = undefined;
           }
         },
-        recoverProjection &&
-          ((cause) => {
-            if (!recoverProjection(cause)) {
-              this.queuedMutationEvents.splice(queuedAt, events.length);
-            }
-          })
+        (cause) => {
+          if (
+            !this.dependencies.state.recoverProjection(stage, cause, projectEvents) &&
+            queuedAt !== undefined
+          ) {
+            this.queuedMutationEvents.splice(queuedAt, events.length);
+          }
+        },
+        projectEvents
       );
     } finally {
       if (--this.mutationDepth === 0) {
@@ -143,13 +151,7 @@ export class LayerServiceImpl implements LayerService {
       return;
     }
     if (event) {
-      if (this.mutationEvents) {
-        this.mutationEvents.push(event);
-        // The transaction projects the snapshot once after all affected layers commit.
-        this.reconcileSelection();
-      } else {
-        this.emit(event);
-      }
+      this.emit(event);
       return;
     }
     this.changed();
@@ -172,12 +174,16 @@ export class LayerServiceImpl implements LayerService {
     }
   }
 
-  add(config: LayerConfig): Promise<LayerInstance> {
-    return this.trackAddition(this.creation.addTree(config));
+  add(config: LayerConfig, options?: LayerAddOptions): Promise<LayerInstance> {
+    return this.trackAddition(this.creation.addTree(config, undefined, options?.transient));
   }
 
   prepareInitial(configs: readonly LayerConfig[]): readonly LayerConfig[] {
     return configs.map((config, index) => this.creation.prepare(config, `layers[${index}]`));
+  }
+
+  validateConfig(configs: readonly LayerConfig[]): void {
+    this.prepareInitial(configs);
   }
 
   addPrepared(config: LayerConfig): Promise<LayerInstance> {
@@ -209,6 +215,18 @@ export class LayerServiceImpl implements LayerService {
     }
   }
 
+  abortPending(): void {
+    const reason = new GISRuntimeError({
+      code: 'APP_DISPOSED',
+      stage: 'layer-operation',
+      message: 'Application shutdown was requested.',
+    });
+    void this.creation.abortPending(reason);
+    for (const instance of this.tree.list()) {
+      instance.abortUpdate(reason);
+    }
+  }
+
   async settle(): Promise<void> {
     while (this.tasks.size) {
       await Promise.allSettled([...this.tasks]);
@@ -218,10 +236,15 @@ export class LayerServiceImpl implements LayerService {
 
   async remove(id: string): Promise<void> {
     const instance = this.tree.get(id);
-    if (!instance) {
+    if (instance) {
+      await instance.dispose();
+      return;
+    }
+    const pending = this.creation.cancelPending(id);
+    if (!pending) {
       throw this.layerNotFound(id);
     }
-    await instance.dispose();
+    await pending;
   }
 
   async update(id: string, patch: LayerUpdate): Promise<void> {
@@ -245,6 +268,28 @@ export class LayerServiceImpl implements LayerService {
 
   getTree() {
     return this.tree.snapshot();
+  }
+
+  exportConfig(options: ExportLayerConfigOptions = {}): readonly LayerConfig[] {
+    if (this.mutationEvents) {
+      throw configExportError(
+        'busy',
+        'layers',
+        'Scene export must wait for the current layer mutation.'
+      );
+    }
+    const project = (nodes: readonly LayerTreeItem[]): readonly LayerConfig[] =>
+      Object.freeze(
+        nodes.flatMap((node) => {
+          const instance = this.tree.get(node.id);
+          if (!instance || instance.status !== 'ready' || instance.transient) {
+            return [];
+          }
+          const children = node.kind === 'group' ? project(node.children) : undefined;
+          return children?.length === 0 ? [] : [instance.exportOwnConfig(options, children)];
+        })
+      );
+    return preserveExportStacking(project(this.tree.snapshot()), this.tree.ids());
   }
 
   getChildren(id: string): readonly LayerInstance[] {
@@ -310,57 +355,43 @@ export class LayerServiceImpl implements LayerService {
   private commitOpacity(leaves: LayerInstanceImpl[], opacity: number): void {
     this.assertOpacityIdle(true);
     const effects = leaves.map((leaf) => this.prepareOpacity(leaf, opacity));
-    this.batchMutation(
-      () => {
-        this.opacityWriteInProgress = true;
-        try {
-          applyEngineEffects(effects, 'layer-opacity');
-          for (const leaf of leaves) {
-            leaf.recordOpacityWrite();
-            this.mutationEvents?.push({ type: 'update', id: leaf.id });
-          }
-        } finally {
-          this.opacityWriteInProgress = false;
+    this.batchMutation(() => {
+      this.opacityWriteInProgress = true;
+      try {
+        applyEngineEffects(effects, 'layer-opacity');
+        for (const leaf of leaves) {
+          leaf.recordOpacityWrite(opacity);
+          this.mutationEvents?.push({ type: 'update', id: leaf.id });
         }
-        try {
-          this.reconcileSelection();
-        } catch (cause) {
-          this.reportOpacityProjection(
-            cause,
-            'Could not reconcile selection after updating opacity.'
-          );
-        }
-      },
-      (cause) => {
-        try {
-          this.dependencies.state.refresh();
-        } catch (retryError) {
-          this.reportOpacityProjection(
-            cause,
-            'Could not refresh layer state after updating opacity.',
-            [retryError]
-          );
-          return false;
-        }
-        this.reportOpacityProjection(
-          cause,
-          'Layer state refreshed after retrying an opacity projection.'
-        );
-        return true;
+      } finally {
+        this.opacityWriteInProgress = false;
       }
-    );
+    }, 'layer-opacity-projection');
   }
 
-  private reportOpacityProjection(
-    cause: unknown,
+  private reconcileAfterMutation(stage: string): void {
+    try {
+      this.reconcileSelection();
+    } catch (cause) {
+      this.reportProjection(
+        stage,
+        'Could not reconcile selection after the layer mutation.',
+        cause
+      );
+    }
+  }
+
+  private reportProjection(
+    stage: string,
     message: string,
+    cause: unknown,
     cleanupErrors?: unknown[]
   ): void {
     this.context.events.emit('app:error', {
       error: new GISRuntimeError({
         code: 'APP_INVALID_STATE',
         message,
-        stage: 'layer-opacity-projection',
+        stage,
         cause,
         cleanupErrors,
       }),
@@ -574,6 +605,9 @@ export class LayerServiceImpl implements LayerService {
   }
 
   async clear(): Promise<void> {
+    const pending = this.creation.abortPending(
+      new DOMException('Layer creation was cleared.', 'AbortError')
+    );
     const errors: unknown[] = [];
     for (const instance of this.tree.list().reverse()) {
       try {
@@ -582,6 +616,7 @@ export class LayerServiceImpl implements LayerService {
         errors.push(error);
       }
     }
+    await pending;
     if (errors.length) {
       throw new GISRuntimeError({
         code: 'APP_DISPOSE_FAILED',
@@ -676,8 +711,9 @@ export class LayerServiceImpl implements LayerService {
   }
 
   private emit(event: LayerEvent): void {
-    this.changed();
-    this.publish(event);
+    this.batchMutation(() => {
+      this.mutationEvents?.push(event);
+    });
   }
 
   private publish(event: LayerEvent): void {

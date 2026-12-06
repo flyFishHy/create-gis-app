@@ -69,7 +69,10 @@ it('shares the standardized shapes between rule swatches, no-data and interactiv
   const picker = mount(LegendColor, {
     props: {
       mode: 'legend',
-      symbol: layerSymbol(undefined, 'sector-webgl'),
+      symbol: layerSymbol({
+        getMetadata: () => ({}),
+        getStyleDescriptor: () => ({ symbol: 'sector', editableProperties: [] }),
+      }),
       modelValue: '#ffa500',
       label: 'Color',
     },

@@ -1,0 +1,604 @@
+{
+  "runId": "002-code-review-refactor",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "id": "T00-01",
+      "title": "记录实际基准",
+      "objective": "核对 HEAD、工作区和已有 run",
+      "dependsOn": [],
+      "acIds": ["AC-BASE"],
+      "designIds": ["D-BASE"],
+      "allowedPaths": [],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-00-01",
+          "description": "核对 HEAD、工作区和已有 run",
+          "acIds": ["AC-BASE"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-00-01",
+          "kind": "verification",
+          "required": true,
+          "method": "git status --short、git rev-parse HEAD、现有 run 的 progress.md",
+          "cwd": ".",
+          "expected": "核对 HEAD、工作区和已有 run",
+          "acceptanceIds": ["TA-00-01"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T00-02",
+      "title": "运行现有门禁",
+      "objective": "记录 Lint、格式、类型、测试、构建及跳过原因",
+      "dependsOn": ["T00-01"],
+      "acIds": ["AC-BASE"],
+      "designIds": ["D-BASE"],
+      "allowedPaths": [],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-00-02",
+          "description": "记录 Lint、格式、类型、测试、构建及跳过原因",
+          "acIds": ["AC-BASE"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-00-02",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check",
+          "cwd": ".",
+          "expected": "记录 Lint、格式、类型、测试、构建及跳过原因",
+          "acceptanceIds": ["TA-00-02"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T00-03",
+      "title": "复现 P0",
+      "objective": "用确定性故障注入重现 C01、C02、C03",
+      "dependsOn": ["T00-01"],
+      "acIds": ["AC-BASE"],
+      "designIds": ["D-BASE"],
+      "allowedPaths": [".workflow/runs/002-code-review-refactor/dist/"],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-00-03",
+          "description": "用确定性故障注入重现 C01、C02、C03",
+          "acIds": ["AC-BASE"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-00-03",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run --config .workflow/runs/002-code-review-refactor/dist/vitest.baseline.config.ts baseline-probes --reporter=verbose",
+          "cwd": ".",
+          "expected": "用确定性故障注入重现 C01、C02、C03",
+          "acceptanceIds": ["TA-00-03"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T01-01",
+      "title": "创建与关闭取消",
+      "objective": "立即通知取消、禁止迟到挂载、保持旧 Factory 与更新行为",
+      "dependsOn": ["T00-02", "T00-03"],
+      "acIds": ["AC-C01"],
+      "designIds": ["D-C01"],
+      "allowedPaths": [
+        "packages/core/src/runtime/",
+        "packages/core/src/layers/",
+        "packages/core/src/types/",
+        "packages/core/src/index.ts",
+        "packages/core/src/types.ts",
+        "packages/core/src/data/",
+        "packages/core/test/",
+        "packages/adapter-ol/src/ol-adapter.ts",
+        "packages/adapter-ol/src/layers/",
+        "packages/adapter-ol/test/",
+        "packages/ol-extensions-plugins/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-01-01",
+          "description": "立即通知取消、禁止迟到挂载、保持旧 Factory 与更新行为",
+          "acIds": ["AC-C01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-01-01",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test packages/adapter-ol/test packages/ol-extensions-plugins/test",
+          "cwd": ".",
+          "expected": "立即通知取消、禁止迟到挂载、保持旧 Factory 与更新行为",
+          "acceptanceIds": ["TA-01-01"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T01-02",
+      "title": "提交与快照错误边界",
+      "objective": "一次性及持续投影失败、旧快照、根因、阶段事件及组操作一致",
+      "dependsOn": ["T00-02", "T00-03"],
+      "acIds": ["AC-C03"],
+      "designIds": ["D-C03"],
+      "allowedPaths": [
+        "packages/core/src/state/",
+        "packages/core/src/runtime/",
+        "packages/core/src/layers/",
+        "packages/core/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-01-02",
+          "description": "一次性及持续投影失败、旧快照、根因、阶段事件及组操作一致",
+          "acIds": ["AC-C03"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-01-02",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test",
+          "cwd": ".",
+          "expected": "一次性及持续投影失败、旧快照、根因、阶段事件及组操作一致",
+          "acceptanceIds": ["TA-01-02"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T01-03",
+      "title": "同步 DataSet 参与者",
+      "objective": "单次解析；补偿全部已尝试参与者；观察隔离、重入和相关状态一致；10 万级测量",
+      "dependsOn": ["T01-02"],
+      "acIds": ["AC-C02"],
+      "designIds": ["D-C02"],
+      "allowedPaths": [
+        "packages/core/src/data/",
+        "packages/core/src/types/",
+        "packages/core/src/index.ts",
+        "packages/core/src/types.ts",
+        "packages/core/src/layers/",
+        "packages/core/src/state/",
+        "packages/core/test/",
+        "packages/adapter-ol/src/layers/geojson/",
+        "packages/adapter-ol/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-01-03",
+          "description": "单次解析；补偿全部已尝试参与者；观察隔离、重入和相关状态一致；10 万级测量",
+          "acIds": ["AC-C02"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-01-03",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test packages/adapter-ol/test；同条件 10 万级 GeoJSON 更新记录解析次数、耗时和设备可测的内存",
+          "cwd": ".",
+          "expected": "单次解析；补偿全部已尝试参与者；观察隔离、重入和相关状态一致；10 万级测量",
+          "acceptanceIds": ["TA-01-03"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T01-04",
+      "title": "生命周期与数据文档",
+      "objective": "API 文档与企业级关闭、数据失败语义一致，生产慢加载和写入验证",
+      "dependsOn": ["T01-01", "T01-02", "T01-03"],
+      "acIds": ["AC-D01"],
+      "designIds": ["D-D01"],
+      "allowedPaths": ["README.md", "doc/", "packages/ol-extensions-plugins/README.md"],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-01-04",
+          "description": "API 文档与企业级关闭、数据失败语义一致，生产慢加载和写入验证",
+          "acIds": ["AC-D01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-01-04",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check；运行生产 Basic Vue，检查慢请求取消与 GeoJSON 路径",
+          "cwd": ".",
+          "expected": "API 文档与企业级关闭、数据失败语义一致，生产慢加载和写入验证",
+          "acceptanceIds": ["TA-01-04"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T02-01",
+      "title": "样式能力与 UI 解耦",
+      "objective": "旧插件与未知 type 对话框可用，实际样式字段正确",
+      "dependsOn": ["T01-04"],
+      "acIds": ["AC-C06", "AC-U01"],
+      "designIds": ["D-C06-U01"],
+      "allowedPaths": [
+        "packages/core/src/",
+        "packages/core/test/",
+        "packages/adapter-ol/",
+        "packages/ol-extensions-plugins/",
+        "packages/ui-vue/",
+        "packages/ol-vue/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-02-01",
+          "description": "旧插件与未知 type 对话框可用，实际样式字段正确",
+          "acIds": ["AC-C06", "AC-U01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02-01",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test/layer-capabilities.test.ts packages/adapter-ol/test packages/ui-vue/test/layer-style-editor.test.ts packages/ol-vue/test/sector-editing.test.ts",
+          "cwd": ".",
+          "expected": "旧插件与未知 type 对话框可用，实际样式字段正确",
+          "acceptanceIds": ["TA-02-01"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T02-02",
+      "title": "纯图例与更新计划",
+      "objective": "保持默认、多方案、legacy、版本和回滚行为",
+      "dependsOn": ["T01-04", "T01-02"],
+      "acIds": ["AC-C04"],
+      "designIds": ["D-C04"],
+      "allowedPaths": ["packages/core/src/layers/", "packages/core/test/"],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-02-02",
+          "description": "保持默认、多方案、legacy、版本和回滚行为",
+          "acIds": ["AC-C04"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02-02",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test",
+          "cwd": ".",
+          "expected": "保持默认、多方案、legacy、版本和回滚行为",
+          "acceptanceIds": ["TA-02-02"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T02-03",
+      "title": "单一编辑草稿",
+      "objective": "快捷/完整编辑可衔接保存、取消、切换和错误，无重复提交",
+      "dependsOn": ["T02-01"],
+      "acIds": ["AC-U02"],
+      "designIds": ["D-U02"],
+      "allowedPaths": [
+        "packages/ui-vue/src/features/",
+        "packages/ui-vue/src/components/LegendEditor.vue",
+        "packages/ui-vue/test/",
+        "packages/ol-vue/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-02-03",
+          "description": "快捷/完整编辑可衔接保存、取消、切换和错误，无重复提交",
+          "acIds": ["AC-U02"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02-03",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/ui-vue/test packages/ol-vue/test；实际浏览器验证保存、取消、焦点、主题和版本冲突",
+          "cwd": ".",
+          "expected": "快捷/完整编辑可衔接保存、取消、切换和错误，无重复提交",
+          "acceptanceIds": ["TA-02-03"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T02-04",
+      "title": "混合字段描述",
+      "objective": "顺序无关，混合字段不隐式改值，数据更新失效，观测保留重复",
+      "dependsOn": ["T01-04"],
+      "acIds": ["AC-A02"],
+      "designIds": ["D-A02"],
+      "allowedPaths": [
+        "packages/core/src/types/",
+        "packages/core/src/types.ts",
+        "packages/core/src/index.ts",
+        "packages/adapter-ol/src/layers/geojson/",
+        "packages/adapter-ol/test/",
+        "packages/ui-vue/src/",
+        "packages/ui-vue/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-02-04",
+          "description": "顺序无关，混合字段不隐式改值，数据更新失效，观测保留重复",
+          "acIds": ["AC-A02"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02-04",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/adapter-ol/test packages/ui-vue/test；GIS_THEMATIC_PERF=1 复测 1 万、10 万和 50 万条",
+          "cwd": ".",
+          "expected": "顺序无关，混合字段不隐式改值，数据更新失效，观测保留重复",
+          "acceptanceIds": ["TA-02-04"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T02-05",
+      "title": "候选搜索与分页",
+      "objective": "保留候选身份、锚点和键盘体验，DOM 有界，搜索覆盖全量",
+      "dependsOn": ["T01-04"],
+      "acIds": ["AC-U04"],
+      "designIds": ["D-U04"],
+      "allowedPaths": ["packages/ui-vue/src/", "packages/ui-vue/test/"],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-02-05",
+          "description": "保留候选身份、锚点和键盘体验，DOM 有界，搜索覆盖全量",
+          "acIds": ["AC-U04"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02-05",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/ui-vue/test；生产同环境测量 100、1,000、10,000 候选",
+          "cwd": ".",
+          "expected": "保留候选身份、锚点和键盘体验，DOM 有界，搜索覆盖全量",
+          "acceptanceIds": ["TA-02-05"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T02-06",
+      "title": "编辑与扩展文档",
+      "objective": "文档可追溯到测试和真实编辑/拾取",
+      "dependsOn": ["T02-01", "T02-02", "T02-03", "T02-04", "T02-05"],
+      "acIds": ["AC-D01"],
+      "designIds": ["D-D01"],
+      "allowedPaths": ["README.md", "doc/", "packages/ol-extensions-plugins/README.md"],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-02-06",
+          "description": "文档可追溯到测试和真实编辑/拾取",
+          "acIds": ["AC-D01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02-06",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check；生产两个示例的样式编辑与拾取",
+          "cwd": ".",
+          "expected": "文档可追溯到测试和真实编辑/拾取",
+          "acceptanceIds": ["TA-02-06"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T03-01",
+      "title": "可重建配置导出",
+      "objective": "当前树、可见性、顺序、已提交 options 和数据策略可往返",
+      "dependsOn": ["T02-06", "T01-01", "T02-02"],
+      "acIds": ["AC-C05"],
+      "designIds": ["D-C05"],
+      "allowedPaths": [
+        "packages/core/src/",
+        "packages/core/test/",
+        "packages/adapter-ol/",
+        "packages/ol-extensions-plugins/",
+        "schemas/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-03-01",
+          "description": "当前树、可见性、顺序、已提交 options 和数据策略可往返",
+          "acIds": ["AC-C05"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03-01",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test packages/adapter-ol/test packages/ol-extensions-plugins/test",
+          "cwd": ".",
+          "expected": "当前树、可见性、顺序、已提交 options 和数据策略可往返",
+          "acceptanceIds": ["TA-03-01"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T03-02",
+      "title": "实例创建外观基线",
+      "objective": "导入、隐藏、换实例和面板后挂载不影响 Reset",
+      "dependsOn": ["T03-01"],
+      "acIds": ["AC-U03"],
+      "designIds": ["D-U03"],
+      "allowedPaths": [
+        "packages/core/src/",
+        "packages/core/test/",
+        "packages/ui-vue/src/",
+        "packages/ui-vue/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-03-02",
+          "description": "导入、隐藏、换实例和面板后挂载不影响 Reset",
+          "acIds": ["AC-U03"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03-02",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/core/test packages/ui-vue/test",
+          "cwd": ".",
+          "expected": "导入、隐藏、换实例和面板后挂载不影响 Reset",
+          "acceptanceIds": ["TA-03-02"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T03-03",
+      "title": "Workspace 场景模式",
+      "objective": "旧初始模式默认；显式场景模式可往返，坏档和配额失败保留有效存档",
+      "dependsOn": ["T03-01"],
+      "acIds": ["AC-U05"],
+      "designIds": ["D-U05"],
+      "allowedPaths": [
+        "packages/ui-vue/src/",
+        "packages/ui-vue/test/",
+        "packages/ol-vue/test/",
+        "examples/basic-vue/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-03-03",
+          "description": "旧初始模式默认；显式场景模式可往返，坏档和配额失败保留有效存档",
+          "acIds": ["AC-U05"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03-03",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/ui-vue/test packages/ol-vue/test；生产场景与历史配置文件往返",
+          "cwd": ".",
+          "expected": "旧初始模式默认；显式场景模式可往返，坏档和配额失败保留有效存档",
+          "acceptanceIds": ["TA-03-03"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T03-04",
+      "title": "专题一致性契约",
+      "objective": "一致用例覆盖类型、缺失、端点、未匹配与频点语义",
+      "dependsOn": ["T02-06", "T02-04"],
+      "acIds": ["AC-A03"],
+      "designIds": ["D-A03"],
+      "allowedPaths": [
+        "packages/geojson-style-kit/",
+        "packages/adapter-ol/src/layers/geojson/",
+        "packages/adapter-ol/test/",
+        "packages/ol-extensions/",
+        "packages/ol-extensions-plugins/test/"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-03-04",
+          "description": "一致用例覆盖类型、缺失、端点、未匹配与频点语义",
+          "acIds": ["AC-A03"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03-04",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/geojson-style-kit/test packages/adapter-ol/test packages/ol-extensions/test packages/ol-extensions-plugins/test",
+          "cwd": ".",
+          "expected": "一致用例覆盖类型、缺失、端点、未匹配与频点语义",
+          "acceptanceIds": ["TA-03-04"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    },
+    {
+      "id": "T03-05",
+      "title": "配置、匹配与交付文档",
+      "objective": "文档、Schema 与两个生产示例一致，最终独立审查收敛",
+      "dependsOn": ["T03-01", "T03-02", "T03-03", "T03-04"],
+      "acIds": ["AC-D01"],
+      "designIds": ["D-D01"],
+      "allowedPaths": [
+        "README.md",
+        "doc/",
+        "examples/basic-vue/README.md",
+        "packages/ol-extensions-plugins/README.md"
+      ],
+      "outOfScope": ["原设计 Phase 4 和 §12.2 范围"],
+      "acceptance": [
+        {
+          "id": "TA-03-05",
+          "description": "文档、Schema 与两个生产示例一致，最终独立审查收敛",
+          "acIds": ["AC-D01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03-05",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check、git diff --check、两个生产示例及独立 G6",
+          "cwd": ".",
+          "expected": "文档、Schema 与两个生产示例一致，最终独立审查收敛",
+          "acceptanceIds": ["TA-03-05"]
+        }
+      ],
+      "standards": ["C04", "C06", "C11"]
+    }
+  ]
+}

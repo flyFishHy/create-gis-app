@@ -160,7 +160,112 @@ it('restores the committed engine order when a setter interrupts reordering', as
     expect(previous.map((id) => writes.get(id))).toEqual([0, 1, 2]);
     app.layers.setOrder([...previous].reverse());
     expect(adapter.handles).toEqual([...handles].reverse());
-    expect(events).toHaveBeenCalledExactlyOnceWith({ type: 'order' });
+    expect(events).toHaveBeenCalledExactlyOnceWith({
+      type: 'order',
+      revision: app.context.state.snapshot().revision,
+    });
+  } finally {
+    await app.dispose();
+  }
+});
+
+it.each([1, 2])(
+  'keeps the layer commit when metadata fails on %i projection reads',
+  async (reads) => {
+    const injected = new Error('metadata projection failed');
+    const adapter = new FakeMapAdapter();
+    let failures = 0;
+    let engineTitle: string | undefined;
+    const app = createGISApp().use(
+      createFakeMapPlugin(adapter, {
+        test: createFakeLayerDefinition(() => ({
+          setVisible() {},
+          setZIndex() {},
+          dispose() {},
+          commitUpdate(patch) {
+            engineTitle = patch.title;
+            failures = reads;
+            return undefined;
+          },
+          getMetadata() {
+            if (failures > 0) {
+              failures--;
+              throw injected;
+            }
+            return {};
+          },
+        })),
+      })
+    );
+    await app.init({ layers: [{ id: 'layer', type: 'test', title: 'Before' }] });
+    const layer = app.layers.get('layer');
+    if (!layer) throw new Error('Expected the created layer');
+    const old = app.context.state.snapshot();
+    const events = vi.fn(() => app.context.state.snapshot().layers[0]?.version);
+    const diagnostic = vi.fn();
+    app.layers.subscribe(events);
+    app.events.on('app:error', diagnostic);
+    try {
+      await expect(layer.update({ title: 'After' })).resolves.toBeUndefined();
+      expect(engineTitle).toBe('After');
+      expect(layer.title).toBe('After');
+      expect(layer.version).toBe(1);
+      expect(diagnostic).toHaveBeenCalledExactlyOnceWith({
+        error: expect.objectContaining({ cause: injected, stage: 'layer-projection' }),
+      });
+      if (reads === 2) {
+        expect(events).not.toHaveBeenCalled();
+        expect(app.context.state.snapshot()).toBe(old);
+        app.registerStateSlice(
+          'projection-recovery',
+          { snapshot: () => true, subscribe: () => () => {} },
+          app.context.resources
+        );
+      } else {
+        expect(events.mock.results[0]?.value).toBe(1);
+      }
+      expect(app.context.state.snapshot().layers[0]?.title).toBe('After');
+    } finally {
+      await app.dispose();
+    }
+  }
+);
+
+it('keeps an attached layer when its initial snapshot projection fails twice', async () => {
+  const adapter = new FakeMapAdapter();
+  let failures = 0;
+  const app = createGISApp().use(
+    createFakeMapPlugin(adapter, {
+      test: createFakeLayerDefinition(() => ({
+        setVisible() {},
+        setZIndex() {},
+        dispose() {},
+        getMetadata() {
+          if (failures > 0) {
+            failures--;
+            throw new Error('metadata projection failed');
+          }
+          return {};
+        },
+      })),
+    })
+  );
+  await app.init({});
+  const original = adapter.addLayer.bind(adapter);
+  vi.spyOn(adapter, 'addLayer').mockImplementationOnce((handle) => {
+    original(handle);
+    failures = 2;
+  });
+  const added = vi.fn();
+  app.events.on('layer:added', added);
+  try {
+    const layer = await app.layers.add({ id: 'layer', type: 'test' });
+    expect(app.layers.get(layer.id)).toBe(layer);
+    expect(adapter.handles).toHaveLength(1);
+    expect(app.context.state.snapshot().layers).toEqual([]);
+    expect(added).not.toHaveBeenCalled();
+    await app.layers.remove(layer.id);
+    expect(adapter.handles).toEqual([]);
   } finally {
     await app.dispose();
   }

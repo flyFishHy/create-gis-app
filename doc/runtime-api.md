@@ -39,11 +39,21 @@ Map listener cleanup failures do not prevent engine destruction.
 
 Plugins own registrations and listeners through the scope passed to
 `install(app, options, resources)`. `app.context.resources` is the root scope,
-for resources that live as long as the application. During shutdown Runtime
-settles pending data and layer operations, releases plugin scopes in reverse
-installation order, clears layers before destroying the map, then releases the
-root scope. A layer factory owns resources until it returns its handle, after
-which LayerService owns the handle's release.
+for resources that live as long as the application. Calling `dispose()`
+immediately requests cancellation of pending data and layer work. Runtime
+waits for pending work to unwind, releases plugin scopes in reverse installation
+order, clears layers before destroying the map, then releases the root scope.
+Initialization waits for its configured layers and does not emit `app:ready`
+after cancellation. Hooks and factories that ignore cancellation can delay
+shutdown.
+
+Runtime supplies `LayerCreationContext` as the third factory argument.
+The `signal` supports cooperative cancellation. The `resources` scope belongs
+to that factory invocation. Runtime releases it on failure or cancellation
+and releases remaining registrations with the handle on success. Existing
+two-argument factories and two-argument direct calls remain supported.
+Removing a pending ID cancels the full unpublished addition. Removing a group
+cancels pending descendants. Their reserved IDs become reusable after cleanup.
 
 Every reported `app:error` also reaches `GISAppOptions.onError` once per emission.
 Failing error listeners or callbacks cannot replace the originating failure.
@@ -183,6 +193,8 @@ Domain observer failures report app:error without undoing commits.
 The instance and service entry points for visibility and updates publish the same
 events after the committed state is available. An update containing `visible`
 publishes a visibility event. Group visibility events follow the completed cascade.
+Layer events include the revision of their projected state. A state observer
+can commit a newer revision before an earlier layer event is delivered.
 Layer additions publish only after the entire tree is ready. If creation fails,
 Core rolls back staged layers in reverse order. Adapters must safely handle
 `removeLayer(handle)` after a failed attach attempt, including partial attachment.
@@ -193,6 +205,8 @@ Initial and dynamic additions share validation for common layer fields.
 `add()` and `addChild()` capture a frozen JSON configuration tree before an
 asynchronous factory runs, including nested children and inline source values.
 Runtime reserves every ID in the branch before invoking its first factory.
+Await `layers.clear()` for pending additions it canceled to finish cleanup
+and release their reserved IDs. A factory that ignores cancellation can delay it.
 Adapter-specific source fields are interpreted by the layer factory.
 For GROUP, an explicit initial/update zIndex places its current leaf descendants
 in a contiguous interval [zIndex, zIndex+1), preserving their relative order.
@@ -213,6 +227,35 @@ back-to-front tree ordered by rendering zIndex, using list order to break ties.
 `getChildren(id)` returns direct children in membership order. `getLeaves(id)`
 returns descendant leaves in membership order, or the layer itself for a leaf ID.
 Unknown IDs return an empty array for both queries.
+
+`app.layers.exportConfig(options)` exports the committed layer tree as reusable
+`LayerConfig[]`. It preserves leaf order, own visibility, committed styles,
+legend schemes, options and opacity. Empty groups and branches created with
+`app.layers.add(config, { transient: true })` are omitted. `app.exportScene(options)`
+adds the current projection, center and zoom, and the declared application
+title, tools, data sources and UI configuration. Scene export runs separately
+from AppState. Rotation, filters, selection and adapter objects remain local to
+the current session.
+
+When tree traversal would reverse equal-z-index layers, the export writes
+stacking ranks for the leaves to preserve their rendered and picking order.
+
+The default `dataPolicy: 'reference'` keeps the declared URL or inline input.
+`dataPolicy: 'inline-live'` requests a copy of the current GeoJSON DataSet for
+each supported source. Sector and raster layers report an unavailable live
+source. Relative resource URLs retain their original form unless a `baseUrl`
+is supplied. Pass the original resource resolution base when moving a file
+between hosts or paths. Recognized credential settings, credential-bearing
+URLs and temporary object URLs fail export with a `scene-export` diagnostic.
+Raw inline feature attributes remain application data.
+
+A handle can supply `configExport.projectOptions` to describe what a successful
+options update commits, including replacement or merge semantics. It can also
+supply `configExport.getInlineSource` for current data snapshots. Successful
+application of options with no projection reports an export diagnostic.
+Use `parseGISAppConfig()` for JSON validation and
+`app.layers.validateConfig(config.layers ?? [])` to preflight the layer types
+registered on an initialized app.
 
 `layers.getOpacity(id)` returns a shared value from 0 to 1, `null` for mixed
 leaf values, or `undefined` for an empty or unsupported layer. `layers.setOpacity(id, value)`
@@ -238,10 +281,10 @@ Core merges live GROUP members only when their declared projections agree. Custo
 handles in a mixed-projection group must normalize first; Core does not transform.
 Hidden layers remain locatable. No bounds are cached in AppState; OL only exposes
 the derived hasDataLocation boolean so empty/nonempty changes refresh controls.
-If an OL vector synchronization observer fails after a DataSet update, the
-DataSet retains the accepted value and reports `app:error` at `data-observer`.
-A later successful DataSet update rebuilds the vector source, including when
-the caller resubmits the same accepted value.
+A GeoJSON DataSet update parses once and commits after writing successfully to
+the owned VectorSource. A failed write restores the prior features, selection,
+time filter, and layer version. A failed restoration reports the root cause
+with cleanup errors.
 
 ```ts
 const location = app.layers.getDataLocation('states')
@@ -262,6 +305,10 @@ registered with the same ID.
 `layer.supportsStyleEditing?.()` reports whether the ready instance can edit its
 base style. Adapters opt in through `capabilities.styling.editable: true` alongside
 `getStyle()` and a write hook that accepts a complete `LayerUpdate.style`.
+Adapters can supply `capabilities.styling.getStyleDescriptor()` with a symbol and
+its editable style properties. `layer.getStyleDescriptor()` exposes this optional
+capability. Vue uses the descriptor in its base-style form and retains the
+geometry-based fallback for older adapters.
 Adapters can declare `capabilities.styling.thematic: true` for both category and
 interval rendering, or an array listing a supported subset. The UI can query
 `supportsThematicEditing?.()` and `getThematicLegendTypes?.()`. Use `legendConfig`
@@ -356,9 +403,19 @@ of panel/theme/locale writes. No second writable Core UI state is introduced.
 ## Existing data and tools
 
 DataService supports URL JSON/text and inline values, processors and owned datasets.
-DataSet.validate rejects invalid updates before commit; subscribe observes updates.
-OL GeoJSON sources follow DataSet changes. Failed layer creation releases owned
-data; cleanup waits for pending creation/fetch tasks and aggregates cleanup errors.
+DataSet.validate runs pure validation. Adapter consumers may register a
+synchronous `registerUpdateParticipant` prepare callback. Runtime applies all
+prepared changes before committing the dataset and rolls back attempted changes
+in reverse order if apply or finalization fails. A participant's rollback
+restores any work performed by its `commit` hook. Post-commit notifications
+and ordinary subscribers run after a successful update. Their exceptions are
+reported through `app:error`. Reentrant updates to the same dataset are rejected.
+
+Layer and dataset mutations publish a snapshot after committing. A projection
+error is reported with one retry. If projection continues to fail, the previous
+snapshot remains readable and unavailable layer events are omitted until a
+healthy mutation refreshes state. Projection and observer errors do not undo
+committed writes.
 
 InteractionService owns selection and one active tool. FeatureReference.source
 omitted/layer means business layer; other owners manage their own invalidation.
@@ -606,7 +663,11 @@ its current value with `layer.getLegendFilter()`. Rule filtering composes with
 the time filter. Removing the selected rule clears its filter.
 
 LayerInstance.getFields() reads current scalar GeoJSON properties through the
-optional handle.getFields hook, returning name/type descriptors, not raw features.
+optional handle.getFields hook. GeoJSON returns descriptors ordered by field name.
+A mixed field includes a frozen `valueTypes` array in string, number, boolean
+precedence. The legacy `type` is the first observed type in that precedence.
+The editor offers mixed fields for categories and excludes them from new interval
+classification. Previously configured rules remain editable.
 LayerInstance.getFieldValues(field) delegates to an optional handle capability and
 returns frozen, deduplicated scalar values from the currently loaded GeoJSON source,
 including values outside the view or time filter and hidden layers. Data updates
@@ -639,6 +700,11 @@ reference if its entry still exists. Deleting the selected scheme or clearing
 its ID returns the layer to base styling and displays the default if present.
 OpenLayers receives the effective legend when it changes, clears the previous
 rule filter on an effective ID change and preserves the time filter.
+
+`layer.getInitialAppearance()` returns the frozen effective style and legend
+schemes captured when that instance was created. A version-checked
+`layer.update()` can restore its style and schemes together. A layer recreated
+from an imported workspace or with a reused ID captures its own baseline.
 
 Legacy `legend` input becomes a default entry when it meets the linked-symbol
 requirements and an active entry otherwise. Older lists with an active

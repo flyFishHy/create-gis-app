@@ -74,7 +74,7 @@ describe('GISApp lifecycle and plugins', () => {
     await app.dispose();
   });
 
-  it('serializes init and dispose calls made concurrently', async () => {
+  it('cancels init after a running plugin hook returns, without announcing ready', async () => {
     const app = createGISApp();
     let finishInit!: () => void;
     app.use({
@@ -85,12 +85,16 @@ describe('GISApp lifecycle and plugins', () => {
           finishInit = resolve;
         }),
     });
+    const ready = vi.fn();
+    app.events.on('app:ready', ready);
     const init = app.init({});
-    const dispose = app.dispose();
+    const cancelled = expect(init).rejects.toMatchObject({ cause: { name: 'AbortError' } });
     await Promise.resolve();
     expect(app.status).toBe('initializing');
+    const dispose = app.dispose();
     finishInit();
-    await Promise.all([init, dispose]);
+    await Promise.all([cancelled, dispose]);
+    expect(ready).not.toHaveBeenCalled();
     expect(app.status).toBe('disposed');
   });
 

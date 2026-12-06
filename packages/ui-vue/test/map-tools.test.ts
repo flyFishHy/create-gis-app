@@ -140,6 +140,83 @@ describe('Dashboard status and query placement', () => {
     }
   );
 
+  it('bounds picker rows, searches across groups, and preserves typed identities', async () => {
+    const app = createGISApp()
+      .use(createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() }))
+      .use(createVueUI({ config: { locale: 'en' } }));
+    const target = document.createElement('div');
+    document.body.append(target);
+    const dialog = () => target.querySelector<HTMLElement>('.gis-ui-feature-picker')!;
+    const choices = () => [
+      ...dialog().querySelectorAll<HTMLButtonElement>('.gis-ui-feature-picker-choice'),
+    ];
+    const pageButton = (label: string) =>
+      [...dialog().querySelectorAll<HTMLButtonElement>('footer button')].find(
+        (button) => button.textContent?.trim() === label
+      )!;
+    const candidates = Array.from({ length: 32 }, (_, index) => ({
+      id: index,
+      layerId: index % 2 ? 'second' : 'first',
+      title: 'Candidate ' + index,
+    }));
+    const stringId = {
+      id: '1',
+      layerId: 'second',
+      title: 'Last match',
+      properties: { name: 'Original' },
+    };
+    const pick = () =>
+      app.interactions.pickFeatures({
+        pixel: [20, 30],
+        layerIds: [],
+        candidates: [...candidates, stringId],
+      });
+    const search = async (query: string) => {
+      const input = dialog().querySelector<HTMLInputElement>('input[type="search"]')!;
+      input.value = query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await nextTick();
+    };
+    try {
+      await app.init({
+        layers: [
+          { id: 'first', type: 'test', title: 'Duplicate title' },
+          { id: 'second', type: 'test', title: 'Duplicate title' },
+        ],
+      });
+      await app.mount(target);
+      await pick();
+      expect(choices()).toHaveLength(15);
+      expect(choices()[1]?.textContent).toContain('Candidate 2');
+      pageButton('Next page').click();
+      await nextTick();
+      expect(choices()[0]?.textContent).toContain('Candidate 30');
+      pageButton('Previous page').click();
+      await nextTick();
+      expect(choices()[0]?.textContent).toContain('Candidate 0');
+      await search('no matching text');
+      expect(choices()).toHaveLength(0);
+      expect(dialog().textContent).toContain('No matching features');
+      await search('duplicate title');
+      expect(choices()).toHaveLength(15);
+      await search('last match');
+      expect(choices()).toHaveLength(1);
+      choices()[0]!.click();
+      await nextTick();
+      expect(app.interactions.getSelection()).toMatchObject({
+        id: '1',
+        layerId: 'second',
+        properties: { name: 'Original' },
+      });
+      await pick();
+      expect(choices()).toHaveLength(15);
+      expect(dialog().querySelector('input')?.value).toBe('');
+    } finally {
+      await app.dispose();
+      target.remove();
+    }
+  });
+
   it('shows the selected layer title from config and follows runtime renaming, with a fallback for external selections', async () => {
     const app = createGISApp();
     app.use(createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() }));

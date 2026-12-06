@@ -115,3 +115,123 @@ describe('InteractionService and EventService', () => {
     await app.dispose();
   });
 });
+
+it('rolls back every attempted data consumer in reverse order and releases prepared resources', async () => {
+  const app = createGISApp();
+  await app.init({});
+  try {
+    const dataset = await app.data.load<number>({ type: 'inline', data: 1 });
+    if (!dataset.registerUpdateParticipant) throw new Error('Missing data change registration');
+    const failure = new Error('second consumer wrote partially');
+    const sequence: string[] = [];
+    const writes = { first: 1, second: 1 };
+    const observer = vi.fn();
+    dataset.subscribe(observer);
+    for (const key of ['first', 'second'] as const) {
+      dataset.registerUpdateParticipant((next) => {
+        sequence.push('prepare ' + key);
+        const previous = writes[key];
+        return {
+          apply() {
+            sequence.push('apply ' + key);
+            writes[key] = next;
+            if (key === 'second') throw failure;
+          },
+          rollback() {
+            sequence.push('rollback ' + key);
+            writes[key] = previous;
+          },
+          dispose() {
+            sequence.push('dispose ' + key);
+          },
+        };
+      });
+    }
+    expect(() => dataset.update(2)).toThrow(failure);
+    expect(sequence).toEqual([
+      'prepare first',
+      'prepare second',
+      'apply first',
+      'apply second',
+      'rollback second',
+      'rollback first',
+      'dispose second',
+      'dispose first',
+    ]);
+    expect(writes).toEqual({ first: 1, second: 1 });
+    expect(dataset.data).toBe(1);
+    expect(observer).not.toHaveBeenCalled();
+  } finally {
+    await app.dispose();
+  }
+});
+
+it('rejects reentrant data updates and reports observer failures after a commit', async () => {
+  const app = createGISApp();
+  await app.init({});
+  try {
+    const dataset = await app.data.load<number>({ type: 'inline', data: 1 });
+    if (!dataset.registerUpdateParticipant) throw new Error('Missing data change registration');
+    const reported = vi.fn();
+    const cleanup = vi.fn();
+    const observer = vi.fn();
+    const failure = new Error('observer failed');
+    app.events.on('app:error', reported);
+    dataset.registerUpdateParticipant(() => ({
+      apply() {
+        expect(() => dataset.update(3)).toThrow('processing an update');
+        expect(dataset.data).toBe(1);
+      },
+      rollback() {},
+      dispose: cleanup,
+    }));
+    dataset.subscribe(() => {
+      expect(() => dataset.update(4)).toThrow('processing an update');
+      throw failure;
+    });
+    dataset.subscribe(observer);
+    expect(() => dataset.update(2)).not.toThrow();
+    expect(dataset.data).toBe(2);
+    expect(observer).toHaveBeenCalledExactlyOnceWith(2);
+    expect(cleanup).toHaveBeenCalledOnce();
+    expect(reported).toHaveBeenCalledExactlyOnceWith({
+      error: expect.objectContaining({ stage: 'data-observer', cause: failure }),
+    });
+  } finally {
+    await app.dispose();
+  }
+});
+
+it('rolls back fallible consumer finalization before publishing new dataset contents', async () => {
+  const app = createGISApp();
+  await app.init({});
+  try {
+    const data = await app.data.load<number>({ type: 'inline', data: 1 });
+    const observe = vi.fn();
+    data.subscribe(observe);
+    const failure = new Error('finalization failed');
+    let engine = 1;
+    let derived = 1;
+    const afterCommit = vi.fn();
+    data.registerUpdateParticipant!((next) => ({
+      apply() {
+        engine = next;
+      },
+      commit() {
+        derived = next;
+        throw failure;
+      },
+      rollback() {
+        engine = 1;
+        derived = 1;
+      },
+      afterCommit,
+    }));
+    expect(() => data.update(2)).toThrow(failure);
+    expect([data.data, engine, derived]).toEqual([1, 1, 1]);
+    expect(afterCommit).not.toHaveBeenCalled();
+    expect(observe).not.toHaveBeenCalled();
+  } finally {
+    await app.dispose();
+  }
+});

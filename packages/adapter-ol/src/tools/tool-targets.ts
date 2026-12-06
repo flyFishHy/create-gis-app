@@ -132,12 +132,15 @@ export function toolTargets(
         if (group) {
           created.set(child.id, await app.layers.addChild(groupId, child));
         } else {
-          const parent = await app.layers.add({
-            id: groupId,
-            type: 'GROUP',
-            title: drawing ? '绘制结果' : '测量结果',
-            children: [child],
-          });
+          const parent = await app.layers.add(
+            {
+              id: groupId,
+              type: 'GROUP',
+              title: drawing ? '绘制结果' : '测量结果',
+              children: [child],
+            },
+            { transient: true }
+          );
           created.set(groupId, parent);
           const instance = app.layers.get(child.id);
           if (instance) {

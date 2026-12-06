@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, ref, useId } from 'vue';
 import type { LayerInstance, LayerLegendEntry, LayerStyle } from '@gis-kit/gis-core';
 import LegendAction from '../../components/LegendAction.vue';
-import LegendColor from '../../components/LegendColor.vue';
 import LegendEditor from '../../components/LegendEditor.vue';
 import {
   normalizeLegendDraft,
@@ -10,14 +9,16 @@ import {
 } from '../../components/legend-editor-types.js';
 import LegendSwatch from '../../components/LegendSwatch.vue';
 import GisSwitch from '../../components/GisSwitch.vue';
-import OpacitySlider from '../../components/OpacitySlider.vue';
 import LegendColorBand from './LegendColorBand.vue';
+import BaseStyleEditor from './BaseStyleEditor.vue';
+import { isValidLayerStyle, useLayerStyleDraft } from './use-layer-style-draft.js';
 import PanelEmpty from '../../components/PanelEmpty.vue';
 import SvgIcon from '../../components/SvgIcon.vue';
 import Tooltip from '../../components/Tooltip.vue';
 import { legendEditorLabels } from '../legend/editor-labels.js';
+import { editableLayerStyle } from '../legend/layer-symbol.js';
 import { useGISUI } from '../../use-gis-ui.js';
-import { legendBaselines, useLayerEditSession } from '../legend/use-layer-edit-session.js';
+import { useLayerEditSession } from '../legend/use-layer-edit-session.js';
 
 const { layer, initialDraft, initialVersion } = defineProps<{
   layer: LayerInstance;
@@ -34,42 +35,30 @@ const { alive, conflict, saving, error, reload, save } = useLayerEditSession(
   () => emit('close', true),
   initialVersion
 );
-type StyleDraft = { -readonly [Key in keyof LayerStyle]: LayerStyle[Key] };
-const geometry = ref(layer.getMetadata().styleGeometry);
-const original = ref<LayerStyle>({ ...layer.style });
-const draft = ref<StyleDraft>({ ...original.value, ...initialDraft?.style });
+const descriptor = ref(editableLayerStyle(layer));
+const {
+  original,
+  style: draft,
+  legends,
+  activeLegendId,
+  defaultLegendId,
+  styleDirty,
+  legendsDirty,
+  reload: reloadDraft,
+  restore: restoreDraft,
+} = useLayerStyleDraft(layer, initialDraft);
 const invalid = ref(false);
-const styleDirty = computed(() => JSON.stringify(draft.value) !== JSON.stringify(original.value));
 const thematicTypes =
   layer.getThematicLegendTypes?.() ??
   (layer.supportsThematicEditing?.() ? (['category', 'interval'] as const) : []);
 const thematic = thematicTypes.length > 0;
-const originalLegends = ref(layer.legends);
-const originalActiveLegendId = ref(layer.activeLegendId);
-const originalDefaultLegendId = ref(layer.defaultLegendId);
 const recoverableLegend = computed(() => {
-  if (originalActiveLegendId.value || originalDefaultLegendId.value) return undefined;
-  const baseline = legendBaselines.get(layer);
-  return baseline?.activeLegendId || baseline?.defaultLegendId ? baseline : undefined;
+  if (original.value.activeLegendId || original.value.defaultLegendId) return undefined;
+  const baseline = layer.getInitialAppearance();
+  return baseline.activeLegendId || baseline.defaultLegendId ? baseline : undefined;
 });
 const inheritedLegend = initialDraft?.legend;
 const inheritedId = layer.activeLegendId ?? layer.defaultLegendId;
-const inheritedRemoval = inheritedLegend === null && inheritedId !== null;
-const legends = ref(
-  inheritedRemoval
-    ? layer.legends.filter(({ id }) => id !== inheritedId)
-    : inheritedLegend && inheritedId !== null
-      ? layer.legends.map((legend) =>
-          legend.id === inheritedId ? { ...inheritedLegend, id: inheritedId } : legend
-        )
-      : layer.legends
-);
-const activeLegendId = ref(
-  inheritedRemoval && inheritedId === layer.activeLegendId ? null : layer.activeLegendId
-);
-const defaultLegendId = ref(
-  inheritedRemoval && inheritedId === layer.defaultLegendId ? null : layer.defaultLegendId
-);
 const defaultLegend = computed(() => legends.value.find(({ id }) => id === defaultLegendId.value));
 const schemes = computed(() => legends.value.filter(({ id }) => id !== defaultLegendId.value));
 const defaultName = ref<string | null>(null);
@@ -86,29 +75,18 @@ function editableRules(legend: LayerLegendEntry) {
   );
 }
 const labels = computed(() => legendEditorLabels(locale));
-const legendsDirty = computed(
-  () =>
-    activeLegendId.value !== originalActiveLegendId.value ||
-    defaultLegendId.value !== originalDefaultLegendId.value ||
-    JSON.stringify(legends.value) !== JSON.stringify(originalLegends.value)
-);
 const dirty = computed(
   () =>
     styleDirty.value || legendsDirty.value || defaultName.value !== null || rules.value?.rulesDirty
 );
-const line = computed(() => geometry.value === 'line');
-const point = computed(() => geometry.value === 'point');
-const sector = computed(() => geometry.value === 'sector');
-const symbol = computed(() =>
-  sector.value ? 'sector' : line.value ? 'line' : point.value ? 'circle' : 'fill'
-);
+const symbol = computed(() => descriptor.value.symbol);
+const line = computed(() => symbol.value === 'line');
+const point = computed(() => symbol.value === 'circle');
 const symbolStyle = computed<LayerStyle>(() => ({
   ...draft.value,
   fillColor: draft.value.fillColor ?? '#ffffff66',
   strokeColor: draft.value.strokeColor ?? '#3399cc',
 }));
-const patterns = ['solid', 'dashed', 'dotted'] as const;
-const caps = ['round', 'butt', 'square'] as const;
 
 onMounted(() => {
   if (typeof dialog.value?.showModal === 'function') {
@@ -119,10 +97,7 @@ onMounted(() => {
 });
 
 function restore() {
-  draft.value = { ...original.value };
-  legends.value = originalLegends.value;
-  activeLegendId.value = originalActiveLegendId.value;
-  defaultLegendId.value = originalDefaultLegendId.value;
+  restoreDraft();
   cancelDefault();
   editingId.value = undefined;
   invalid.value = false;
@@ -222,12 +197,11 @@ function deleteLegend(id: string) {
 }
 function refresh() {
   reload();
-  original.value = { ...layer.style };
-  originalLegends.value = layer.legends;
-  originalActiveLegendId.value = layer.activeLegendId;
-  originalDefaultLegendId.value = layer.defaultLegendId;
-  geometry.value = layer.getMetadata().styleGeometry;
-  restore();
+  reloadDraft();
+  descriptor.value = editableLayerStyle(layer);
+  cancelDefault();
+  editingId.value = undefined;
+  invalid.value = false;
 }
 function close() {
   if (!saving.value) {
@@ -238,26 +212,7 @@ function submit() {
   if (!dirty.value || !alive.value || conflict.value || saving.value) {
     return;
   }
-  const { fillColor, strokeColor, fillOpacity, strokeOpacity, pointRadius, strokeWidth } =
-    draft.value;
-  const colorProbe = document.createElement('span').style;
-  invalid.value =
-    styleDirty.value &&
-    ([fillColor, strokeColor].some((color) => {
-      if (color === undefined) {
-        return false;
-      }
-      colorProbe.color = '';
-      colorProbe.color = color;
-      return !colorProbe.color;
-    }) ||
-      [pointRadius, strokeWidth].some(
-        (size) => size !== undefined && (!Number.isFinite(size) || size <= 0)
-      ) ||
-      [fillOpacity, strokeOpacity].some(
-        (opacity) =>
-          opacity !== undefined && (!Number.isFinite(opacity) || opacity < 0 || opacity > 1)
-      ));
+  invalid.value = styleDirty.value && !isValidLayerStyle(draft.value);
   if (invalid.value) {
     tab.value = 'base';
     return;
@@ -267,7 +222,7 @@ function submit() {
   if (inheritedLegend && legendsDirty.value) {
     try {
       nextLegends = nextLegends.map((legend) =>
-        legend.id === inheritedId && !originalLegends.value.includes(legend)
+        legend.id === inheritedId && !original.value.legends.includes(legend)
           ? { ...normalizeLegendDraft(legend, layer.id), id: legend.id }
           : legend
       );
@@ -335,150 +290,13 @@ function submit() {
             {{ t('editor.conflict') }}
             <button type="button" @click="refresh">{{ t('editor.reload') }}</button>
           </p>
-          <div v-show="tab === 'base'" class="gis-ui-layer-base-style">
-            <section class="gis-ui-layer-style-preview" :aria-label="t('layer.stylePreview')">
-              <div class="gis-ui-layer-style-preview-heading">
-                <span>{{ t('layer.stylePreview') }}</span>
-                <span v-if="point || line || geometry === 'area'">
-                  {{
-                    t(
-                      point
-                        ? 'layer.stylePointGeometry'
-                        : line
-                          ? 'layer.styleLineGeometry'
-                          : 'layer.styleAreaGeometry'
-                    )
-                  }}
-                </span>
-              </div>
-              <div class="gis-ui-layer-style-preview-grid">
-                <LegendSwatch
-                  v-if="point || line || sector || geometry === 'area'"
-                  mode="preview"
-                  :symbol="symbol"
-                  :layer-style="symbolStyle"
-                  :label="t('layer.stylePreview')"
-                />
-                <span v-else>{{ t('layer.styleNoPreview') }}</span>
-              </div>
-            </section>
-
-            <fieldset v-if="!line" :disabled="saving || conflict" class="gis-ui-layer-style-fields">
-              <legend>
-                <span>{{ t('layer.styleFill') }}</span>
-              </legend>
-              <div class="gis-ui-layer-style-row">
-                <label :for="titleId + '-fill-color'">{{ t('layer.styleColor') }}</label>
-                <div class="gis-ui-layer-style-color">
-                  <LegendColor
-                    :model-value="draft.fillColor ?? '#ffffff66'"
-                    :label="t('editor.fillColor')"
-                    @update:model-value="draft.fillColor = $event"
-                  />
-                  <input
-                    :id="titleId + '-fill-color'"
-                    :value="draft.fillColor ?? '#ffffff66'"
-                    name="fillColor"
-                    :aria-label="t('editor.fillColor')"
-                    spellcheck="false"
-                    @input="draft.fillColor = ($event.target as HTMLInputElement).value"
-                  />
-                </div>
-              </div>
-              <OpacitySlider
-                class="gis-ui-layer-style-transparency"
-                show-label
-                name="fillOpacity"
-                :model-value="Math.round((draft.fillOpacity ?? 1) * 100)"
-                :label="t('layer.styleOpacity')"
-                @update:model-value="draft.fillOpacity = $event / 100"
-              />
-            </fieldset>
-
-            <fieldset :disabled="saving || conflict" class="gis-ui-layer-style-fields">
-              <legend>
-                <span>{{ t(line ? 'layer.styleLine' : 'layer.styleOutline') }}</span>
-              </legend>
-              <div class="gis-ui-layer-style-row">
-                <label :for="titleId + '-stroke-color'">{{ t('layer.styleColor') }}</label>
-                <div class="gis-ui-layer-style-color">
-                  <LegendColor
-                    :model-value="draft.strokeColor ?? '#3399cc'"
-                    :label="t(line ? 'layer.lineColor' : 'editor.strokeColor')"
-                    @update:model-value="draft.strokeColor = $event"
-                  />
-                  <input
-                    :id="titleId + '-stroke-color'"
-                    :value="draft.strokeColor ?? '#3399cc'"
-                    name="strokeColor"
-                    :aria-label="t(line ? 'layer.lineColor' : 'editor.strokeColor')"
-                    spellcheck="false"
-                    @input="draft.strokeColor = ($event.target as HTMLInputElement).value"
-                  />
-                </div>
-              </div>
-              <OpacitySlider
-                class="gis-ui-layer-style-transparency"
-                show-label
-                name="strokeOpacity"
-                :model-value="Math.round((draft.strokeOpacity ?? 1) * 100)"
-                :label="t('layer.styleOpacity')"
-                @update:model-value="draft.strokeOpacity = $event / 100"
-              />
-              <label class="gis-ui-layer-style-row">
-                <span>{{ t('layer.styleWidth') }}</span>
-                <span class="gis-ui-layer-style-number">
-                  <input
-                    v-model.number="draft.strokeWidth"
-                    name="strokeWidth"
-                    type="number"
-                    placeholder="1.25"
-                    step="any"
-                  />
-                  <span>px</span>
-                </span>
-              </label>
-              <div v-if="!point && !sector" class="gis-ui-layer-style-row">
-                <span>{{ t('editor.lineDash') }}</span>
-                <GisSwitch
-                  class="gis-ui-layer-style-options"
-                  :group-label="t('editor.lineDash')"
-                  :model-value="draft.lineDash ?? 'solid'"
-                  :options="patterns.map((value) => ({ value, label: t('editor.' + value) }))"
-                  @update:model-value="draft.lineDash = patterns.find((value) => value === $event)"
-                />
-              </div>
-              <div v-if="line" class="gis-ui-layer-style-row">
-                <span>{{ t('editor.lineCap') }}</span>
-                <GisSwitch
-                  class="gis-ui-layer-style-options"
-                  :group-label="t('editor.lineCap')"
-                  :model-value="draft.lineCap ?? 'round'"
-                  :options="caps.map((value) => ({ value, label: t('editor.' + value) }))"
-                  @update:model-value="draft.lineCap = caps.find((value) => value === $event)"
-                />
-              </div>
-            </fieldset>
-
-            <fieldset v-if="point" :disabled="saving || conflict" class="gis-ui-layer-style-fields">
-              <legend>
-                <span>{{ t('layer.stylePointGeometry') }}</span>
-              </legend>
-              <label class="gis-ui-layer-style-row">
-                <span>{{ t('layer.styleRadius') }}</span>
-                <span class="gis-ui-layer-style-number">
-                  <input
-                    v-model.number="draft.pointRadius"
-                    name="pointRadius"
-                    type="number"
-                    placeholder="5"
-                    step="any"
-                  />
-                  <span>px</span>
-                </span>
-              </label>
-            </fieldset>
-          </div>
+          <BaseStyleEditor
+            v-show="tab === 'base'"
+            :style="draft"
+            @change-style="draft = { ...draft, ...$event }"
+            :descriptor="descriptor"
+            :disabled="saving || conflict"
+          />
           <div v-show="tab === 'thematic'">
             <Tooltip
               v-if="recoverableLegend && activeLegendId === null && defaultLegendId === null"
@@ -628,7 +446,7 @@ function submit() {
                   :rules-layer-id="layer.id"
                   :menu-host="dialog"
                   :legend="editingLegend"
-                  :persisted-legend="originalLegends.find(({ id }) => id === editingId)"
+                  :persisted-legend="original.legends.find(({ id }) => id === editingId)"
                   :title="layer.title ?? layer.id"
                   :fields="layer.getFields()"
                   :thematic-types="thematicTypes"
@@ -853,31 +671,6 @@ function submit() {
   overscroll-behavior: contain;
   padding: 2px;
 }
-.gis-ui-layer-base-style {
-  --gis-ui-style-label-width: clamp(66px, 23%, 112px);
-  display: grid;
-  gap: 16px;
-}
-.gis-ui-layer-style-fields {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.gis-ui-layer-style-fields legend {
-  width: 100%;
-  margin-bottom: 9px;
-  padding: 0;
-  font-weight: 600;
-}
-.gis-ui-layer-style-fields legend span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.gis-ui-layer-style-fields legend span::after,
 .gis-ui-layer-default-legend-heading::after,
 .gis-ui-layer-legend-heading::after {
   flex: 1;
@@ -885,55 +678,6 @@ function submit() {
   height: 1px;
   background: var(--gis-ui-border);
   content: '';
-}
-.gis-ui-layer-style-row {
-  display: grid;
-  grid-template-columns: var(--gis-ui-style-label-width) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-height: 32px;
-}
-.gis-ui-layer-style-transparency.gis-ui-layer-opacity {
-  grid-template-columns: var(--gis-ui-style-label-width) minmax(30px, 1fr) auto;
-}
-.gis-ui-layer-style-color,
-.gis-ui-layer-style-number {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.gis-ui-layer-style-color :deep(.gis-ui-legend-color) {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-}
-.gis-ui-layer-style-row input {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 32px;
-  padding: 4px 9px;
-  border: 1px solid var(--gis-ui-border);
-  border-radius: 6px;
-  background: var(--gis-ui-surface);
-  color: var(--gis-ui-text);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
-.gis-ui-layer-style-color input {
-  flex: 1;
-}
-.gis-ui-layer-style-number input[type='number'] {
-  width: 88px;
-}
-.gis-ui-layer-style-number span {
-  color: var(--gis-ui-text-muted);
-}
-.gis-ui-layer-style-options {
-  width: fit-content;
-  max-width: 100%;
-  flex-wrap: wrap;
 }
 .gis-ui-layer-style-dialog :deep(.gis-ui-switch:not(.gis-ui-layer-style-tabs)) {
   @include glass.inset-surface;
@@ -990,38 +734,6 @@ function submit() {
 }
 .gis-ui-legend-style-form footer button[type='submit']:hover:not(:disabled) {
   background: var(--gis-ui-hover);
-}
-.gis-ui-layer-style-preview {
-  display: grid;
-  gap: 4px;
-  padding: 8px 12px;
-  border: 1px solid var(--gis-ui-border);
-  border-radius: 9px;
-  background: var(--gis-ui-background);
-}
-.gis-ui-layer-style-preview-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--gis-ui-text-muted);
-  font-size: var(--gis-ui-font-xs);
-}
-.gis-ui-layer-style-preview-grid {
-  --gis-ui-preview-grid-line: color-mix(in srgb, var(--gis-ui-text-muted) 8%, transparent);
-  display: grid;
-  place-items: center;
-  min-height: 106px;
-  background-image:
-    linear-gradient(to right, var(--gis-ui-preview-grid-line) 1px, transparent 1px),
-    linear-gradient(var(--gis-ui-preview-grid-line) 1px, transparent 1px);
-  background-position: center;
-  background-size: 36px 24px;
-  color: var(--gis-ui-text-muted);
-  text-align: center;
-}
-.gis-ui-layer-style-preview svg {
-  width: min(220px, 100%);
-  height: 116px;
 }
 .gis-ui-layer-legend-list {
   overflow-x: auto;

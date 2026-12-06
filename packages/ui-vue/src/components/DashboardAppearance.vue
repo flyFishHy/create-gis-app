@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } from 'vue';
 import type { CSSProperties } from 'vue';
-import type { BuiltinLayoutName, GisSwitchOption, ThemeTokens } from '../types.js';
+import type { BuiltinLayoutName, GisSwitchOption, ThemeTokens, VueUIOptions } from '../types.js';
 import { useGISUI } from '../use-gis-ui.js';
 import GisSwitch from './GisSwitch.vue';
 import SvgIcon from './SvgIcon.vue';
@@ -12,6 +12,8 @@ const props = defineProps<{
   layout?: string;
   changeLayout?: (layout: BuiltinLayoutName) => void;
   workspaceStorageKey?: string;
+  workspaceConfig?: VueUIOptions['workspaceConfig'];
+  prepareWorkspaceImport?: VueUIOptions['prepareWorkspaceImport'];
 }>();
 const { app, theme, locale } = useGISUI();
 const trigger = useTemplateRef<HTMLButtonElement>('trigger');
@@ -19,11 +21,8 @@ const popoverId = `gis-ui-appearance-${encodeURIComponent(app.id)}-${useId()}`;
 const titleId = `${popoverId}-title`;
 const position = shallowRef<CSSProperties>();
 const open = shallowRef(false);
-const { workspaceError, importInput, exportWorkspace, importWorkspace } = useWorkspaceTransfer(
-  app,
-  locale,
-  () => props.workspaceStorageKey
-);
+const { workspaceError, importing, importInput, exportWorkspace, importWorkspace } =
+  useWorkspaceTransfer(app, locale, props);
 const tokens = computed(() => theme.get().tokens);
 const systemTheme =
   typeof window === 'undefined' ? undefined : window.matchMedia?.('(prefers-color-scheme: dark)');
@@ -347,7 +346,7 @@ watch(
         <h3><SvgIcon name="save" :size="15" />{{ locale.t('workspace.title') }}</h3>
         <div class="gis-ui-appearance-card gis-ui-workspace-actions">
           <button type="button" @click="exportWorkspace">{{ locale.t('workspace.export') }}</button>
-          <button type="button" @click="importInput?.click()">
+          <button type="button" :disabled="importing" @click="importInput?.click()">
             {{ locale.t('workspace.import') }}
           </button>
           <input

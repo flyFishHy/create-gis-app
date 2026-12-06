@@ -4,10 +4,15 @@ Framework-independent GIS application runtime with an official Vue UI and map
 engine adapters kept in separate workspace packages.
 
 ```ts
+import { createGISApp } from '@gis-kit/gis-core'
+import { createOLAdapter } from '@gis-kit/adapter-ol'
+import { createOLExtensionsPlugin } from '@gis-kit/ol-extensions-plugins'
+import { createVueUI } from '@gis-kit/ui-vue'
+
 const app = createGISApp({ id: 'demo' })
 app.use(createOLAdapter())
+app.use(createOLExtensionsPlugin())
 app.use(createVueUI())
-app.search.registerProvider(searchProvider)
 await app.init(appConfig)
 await app.mount('#app')
 ```
@@ -21,10 +26,15 @@ see the [UI API](doc/vue-ui-api.md) for lifecycle and ownership rules.
 
 - `packages/core` — Runtime lifecycle, plugin and resource management,
   configuration validation, map/layer services, datasets, interactions, and events.
-- `packages/adapter-ol` — OpenLayers 10.11 adapter with XYZ and GeoJSON layer types.
-- `packages/ui-vue` — Vue 3 UI adapter with Docked and Overlay dashboard layouts.
+- `packages/adapter-ol` — OpenLayers 10.11 adapter with XYZ, WMS, WMTS, and GeoJSON layer types.
+- `packages/ui-vue` — Vue 3 UI adapter with Docked and Overlay dashboard layouts, layer style and legend editing, and searchable feature picks.
 - `packages/ol-vue` — optional OL result-list integration ([API](doc/ol-vue-api.md)).
-- `doc` — Runtime and Vue UI API design documents.
+- `packages/ol-extensions` — standalone OpenLayers Sector WebGL renderer and Worker.
+- `packages/ol-extensions-plugins` — official Runtime registration for extended OpenLayers layer types.
+- `packages/geojson-style-kit` — `@gis-kit/thematic` field statistics and legend generation.
+
+See the [Basic Vue Runtime example](examples/basic-vue) and the
+[standalone OpenLayers example](examples/sector-webgl).
 
 ## Development
 
@@ -36,7 +46,7 @@ component, and integration suite with `pnpm test`.
 - `pnpm lint:fix` applies ESLint's automatic fixes.
 - `pnpm format` formats source, tests, examples, templates, styles, HTML, and project JSON/YAML.
 - `pnpm format:check` verifies formatting without writing files.
-- `pnpm check` runs lint, formatting verification, type checks, tests, and builds.
+- `pnpm check` runs lint, the quality baseline, formatting verification, type checks, tests, and builds.
 
 Prettier uses single quotes, two-space indentation, no semicolons where JavaScript
 allows it, a print width of 100, ES5 trailing commas, and LF line endings. The

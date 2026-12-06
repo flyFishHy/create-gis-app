@@ -1,0 +1,115 @@
+{
+  "review": {
+    "status": "PASS",
+    "findings": []
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "exitCode": 0,
+      "observed": [
+        "相关 Vitest 26 文件，188 通过、3 可选性能跳过；pnpm typecheck、pnpm lint、pnpm lint:quality:check、git diff --check 退出 0",
+        "IAB http://127.0.0.1:4191/.workflow/runs/002-code-review-refactor/dist/cancel-preview.html 真实 15 秒 GeoJSON 接口，浏览器报告 request=aborted、ready=0、layers=0、status=disposed、elapsedMs=16"
+      ],
+      "method": "pnpm exec vitest run packages/core/test packages/adapter-ol/test packages/ol-extensions-plugins/test",
+      "id": "TC-01-01"
+    }
+  ],
+  "conclusion": "PASS",
+  "revisions": {
+    "designRevision": 1,
+    "requirementRevision": 1,
+    "planRevision": 1
+  },
+  "taskId": "T01-01",
+  "timestamp": "2026-12-05T21:47:41.9189728+08:00",
+  "attempt": 1,
+  "acceptance": [
+    {
+      "status": "PASS",
+      "evidence": ["results/T01-01/result.md", "results/T01-01/attempt-001.json"],
+      "id": "TA-01-01"
+    }
+  ],
+  "snapshot": {
+    "head": "6111079fed7d53ef8ca2419e2f99532279c5b504",
+    "files": [
+      {
+        "sha256": "ff35455ca92a21c5bc762474ac98434fc30045a9a34ecff457f46b02ed5b57fb",
+        "path": "packages/adapter-ol/src/layers/common/layer-data.ts"
+      },
+      {
+        "sha256": "40e3f76f95c801d8bb48dc7e85164e6e9a68f1820b0bf61f4003f61ab8176ce7",
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts"
+      },
+      {
+        "sha256": "1f5499d71aae9beffc8147e53afd8eb39bc2d047e7d5f4ecd691bc2f1b739fda",
+        "path": "packages/adapter-ol/src/layers/wmts/wmts-layer.ts"
+      },
+      {
+        "sha256": "c680f8f51251a5337df07e2c0ad0b6583302e0ee24f1898e08f118b4aead5a76",
+        "path": "packages/adapter-ol/src/ol-adapter.ts"
+      },
+      {
+        "sha256": "dd07aebaee6e5b1dfdb73b1187b369ed27fcbe658335e378b60c4183e0f09f14",
+        "path": "packages/core/src/data/data-service.ts"
+      },
+      {
+        "sha256": "6117de617b45550c47dcbf17d69bcc6ca5545dccca0b71c9c2629859806690ff",
+        "path": "packages/core/src/index.ts"
+      },
+      {
+        "sha256": "d3d94c2f8b95f7877b092ff1d1cd66ad22b3d22f29a79245d7e4b010b8fa0f42",
+        "path": "packages/core/src/layers/define-layer-type.ts"
+      },
+      {
+        "sha256": "6489ebe47095b6bf1ff4b42a5bd30c2fbb2a422aabe9bd3b1386dbca4a6a0657",
+        "path": "packages/core/src/layers/layer-creation.ts"
+      },
+      {
+        "sha256": "648a8e807c3dfe6ecc98db15f8deddace50113c2e7c6440c80f0472a61e53efa",
+        "path": "packages/core/src/layers/layer-instance.ts"
+      },
+      {
+        "sha256": "ffaa618c1cb79ffbe8323ded4923e81db027590ea5f82ed0b7494588fa3dc9cb",
+        "path": "packages/core/src/layers/layer-service.ts"
+      },
+      {
+        "sha256": "1d88ad3ecb052e40e130c39e67d267277fd5778d92993402b48c28c02e6464d2",
+        "path": "packages/core/src/runtime/cleanup-coordinator.ts"
+      },
+      {
+        "sha256": "c2ffa0b8e7804d984fd2af6fd164c1f71babd4bffca18f8999e2a0825c6651f3",
+        "path": "packages/core/src/runtime/gis-app.ts"
+      },
+      {
+        "sha256": "11a49654a2281e50b3d1f78b3af8a1581a2c2ee97f141101ff36cccfbc97b171",
+        "path": "packages/core/src/state/app-state.ts"
+      },
+      {
+        "sha256": "656abdf96ac7dbe11c0aa34f4bc2acd3636fbecb3f977e410760f944b949037c",
+        "path": "packages/core/src/types.ts"
+      },
+      {
+        "sha256": "042036a7eb65d30bed0fc7ec3ffa82756c7ba009871b6947c2ab6ecd6122c9b6",
+        "path": "packages/core/src/types/layer.ts"
+      },
+      {
+        "sha256": "33f217b0830027e9601969843eff90bd843e176232841bb501502fb1af088c7e",
+        "path": "packages/core/test/gis-app.test.ts"
+      },
+      {
+        "sha256": "4141984cf9e6f25f0cb0f7be1561aa0b2e990060af24f4b19218802a108b6902",
+        "path": "packages/core/test/ownership.test.ts"
+      },
+      {
+        "sha256": "c21699363fa3feb215fcedabdaca9c5fba86f4b54db089e9e4dca20e46a787f0",
+        "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts"
+      },
+      {
+        "sha256": "8986fa6c1560b880c9f7da143648a56ebaf7e01d99edd66e3ed81a0de62a80f8",
+        "path": "packages/ol-extensions-plugins/test/runtime.test.ts"
+      }
+    ]
+  }
+}

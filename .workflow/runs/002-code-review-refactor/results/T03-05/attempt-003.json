@@ -1,0 +1,368 @@
+{
+  "taskId": "T03-05",
+  "attempt": 3,
+  "timestamp": "2026-12-06T08:48:21.3646197+08:00",
+  "revisions": {
+    "requirementRevision": 1,
+    "designRevision": 1,
+    "planRevision": 1
+  },
+  "conclusion": "PASS",
+  "snapshot": {
+    "head": "6111079fed7d53ef8ca2419e2f99532279c5b504",
+    "files": [
+      {
+        "path": "doc/create-gis-app-runtime-api-design.md",
+        "sha256": "2c006be3adaf94f4e72b35299bf0bd1f145b65a5c6039888c7c0395f2a58f0e2"
+      },
+      {
+        "path": "doc/create-gis-app-vue-ui-api-design.md",
+        "sha256": "28ee6c61503dcdb298ac9908f47955de82701fa75853368922c3d2d8a2afc806"
+      },
+      {
+        "path": "doc/runtime-api.md",
+        "sha256": "563fccc2b44eae6a4d18ae6da82191b3aa23e800516556f38679a909634cb512"
+      },
+      {
+        "path": "doc/vue-ui-api.md",
+        "sha256": "a06a3fd09b40e1a8166bdccdcef43655487a4f57e7343728900fd68924215db8"
+      },
+      {
+        "path": "examples/basic-vue/README.md",
+        "sha256": "6eb1316ef048ad5a9412890cde42da06b21378217affb86b01c42189d0733063"
+      },
+      {
+        "path": "examples/basic-vue/src/main.ts",
+        "sha256": "d9771fe2a42fe16a2671831619360984049ff16bf67574c016108a2d0209eb1b"
+      },
+      {
+        "path": "packages/adapter-ol/src/interactions/selection-highlight.ts",
+        "sha256": "0454c0be8fdde62873be732c8de4ca5f2f65777ccfaae40adc6511ba9f9f3932"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/common/create-layer-handle.ts",
+        "sha256": "b1021616a014349216458e2d6debd07a363a3b5ac2abf32f8b7f6b3ed3d3f5d4"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/common/layer-data.ts",
+        "sha256": "ff35455ca92a21c5bc762474ac98434fc30045a9a34ecff457f46b02ed5b57fb"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts",
+        "sha256": "58f148905080252d53117701da75088cfd21650f104a411908532c84756e2d11"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-data-sync.ts",
+        "sha256": "89b6103888ed2b805a758258e504e2aae8b2466de1ea80e3e5a22ff6f0e9a5c2"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-properties.ts",
+        "sha256": "42f7132cc8345bd7ca1682946841545a2fd804862feb483058ef88596923efbc"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-styling.ts",
+        "sha256": "1a7263bd6957b50f75717a857897ef6747a558868252229b2c638997ceea46c7"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/wmts/wmts-layer.ts",
+        "sha256": "1f5499d71aae9beffc8147e53afd8eb39bc2d047e7d5f4ecd691bc2f1b739fda"
+      },
+      {
+        "path": "packages/adapter-ol/src/ol-adapter.ts",
+        "sha256": "c680f8f51251a5337df07e2c0ad0b6583302e0ee24f1898e08f118b4aead5a76"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-targets.ts",
+        "sha256": "12b0945f65ec2d5e39fb19c8cba4a09a0bc118c72436827cfee69b68de4acc3b"
+      },
+      {
+        "path": "packages/adapter-ol/test/map/cleanup.test.ts",
+        "sha256": "4d67a9d036fecdf88013b863b48d1068eb2f4dd44e016ce36b3698774eb17170"
+      },
+      {
+        "path": "packages/adapter-ol/test/thematic-editor.test.ts",
+        "sha256": "f3a14cbc011cba44bb5be3d1f7147723d1dcb0b2a54e70615a2ecee79da514f3"
+      },
+      {
+        "path": "packages/core/src/context/service-dependencies.ts",
+        "sha256": "03c6caaa6113636dcaf02afa5830ed5fadd58477c0612e2a07954c34f81b3b65"
+      },
+      {
+        "path": "packages/core/src/data/data-service.ts",
+        "sha256": "51abf8745cdb5abf464ea5bf7a4b3797e84d7b747d214c11b6d7566781d565b4"
+      },
+      {
+        "path": "packages/core/src/data/data-set.ts",
+        "sha256": "d61b3c9fee44f6e44e148517b9e6a76a3818f81dc4016e6fa3d1cb53133d21f0"
+      },
+      {
+        "path": "packages/core/src/index.ts",
+        "sha256": "68e191ca3b5651b6fe302a57e077455c52e13d6fd0d52ddddbbf1c94ea6aebce"
+      },
+      {
+        "path": "packages/core/src/layers/define-layer-type.ts",
+        "sha256": "d3d94c2f8b95f7877b092ff1d1cd66ad22b3d22f29a79245d7e4b010b8fa0f42"
+      },
+      {
+        "path": "packages/core/src/layers/layer-config-export.ts",
+        "sha256": "c046285555179baefa6fed2694eec981a12dc6408dede531ea823c25e68693d6"
+      },
+      {
+        "path": "packages/core/src/layers/layer-creation.ts",
+        "sha256": "6694333ef40f6518274850c5122b25944c6eb8410b169482fa4b4200dc07cead"
+      },
+      {
+        "path": "packages/core/src/layers/layer-engine-effects.ts",
+        "sha256": "26f691660cf6f1654ba3b547611a4a02ce900cbc08d4ea0e44785eaeb131ff20"
+      },
+      {
+        "path": "packages/core/src/layers/layer-instance.ts",
+        "sha256": "755dd8ec2c04fb34e94f96823d658819d6b6438af0d87be0d1c77bb916e66e8c"
+      },
+      {
+        "path": "packages/core/src/layers/layer-legend-state.ts",
+        "sha256": "678d5fd994ae04e94957bf491f90851ca080fb8e19aa7e4bfedbe17b65093979"
+      },
+      {
+        "path": "packages/core/src/layers/layer-service.ts",
+        "sha256": "de4dcfb21d7f446105d4ae119299404d6189c57e5e13fc9e1061e39069509226"
+      },
+      {
+        "path": "packages/core/src/layers/layer-update-plan.ts",
+        "sha256": "8c71ab41c9a7b9700d3d30003d431f294f533be715151114778444528fe7c220"
+      },
+      {
+        "path": "packages/core/src/runtime/app-assembly.ts",
+        "sha256": "350aa8a8cb61a95c0bf35656ad38ee70f059b47c8e38928256134d3fa6eaccfd"
+      },
+      {
+        "path": "packages/core/src/runtime/cleanup-coordinator.ts",
+        "sha256": "1d88ad3ecb052e40e130c39e67d267277fd5778d92993402b48c28c02e6464d2"
+      },
+      {
+        "path": "packages/core/src/runtime/gis-app.ts",
+        "sha256": "ba5929a7154af7ad08eecc7f3e2ec3e536109aa3722c3b2bafa495ea4c813a8c"
+      },
+      {
+        "path": "packages/core/src/state/app-state.ts",
+        "sha256": "3814aea37adcf996bcbe2a9737012699d5c5054dce5622564217f5ee615842c1"
+      },
+      {
+        "path": "packages/core/src/types.ts",
+        "sha256": "1b3f76618e4de879f9b737f9dfd0eeac64f28f02e7a45597b8b2201caafb10df"
+      },
+      {
+        "path": "packages/core/src/types/app.ts",
+        "sha256": "9b6bec6d9ffa0608ce13c029070e16937708a49ce21380629b4289f92d3f18b2"
+      },
+      {
+        "path": "packages/core/src/types/data.ts",
+        "sha256": "a0bde7f965cc461aca51c34a4fee4ef722d7bd06798ba514e3d59f92aa1ff010"
+      },
+      {
+        "path": "packages/core/src/types/events.ts",
+        "sha256": "c836981a033308a5cce9fda9f44ae792e6bb95d85be0b951080a8fd4a15785f0"
+      },
+      {
+        "path": "packages/core/src/types/layer-handle.ts",
+        "sha256": "b155432b5a4b7497de6e7f069f5217b49d35b57acede60d1dc4260b4732a55bf"
+      },
+      {
+        "path": "packages/core/src/types/layer.ts",
+        "sha256": "f3327759d891e7a5c04a561444a29a4535bd1380e0d04000df7c4f9285c21c89"
+      },
+      {
+        "path": "packages/core/test/data-interaction-events.test.ts",
+        "sha256": "166ac65857b3dfb190f8fecaa44a65379cd2b7c0983e6cd75eea0ddeb73ae4af"
+      },
+      {
+        "path": "packages/core/test/gis-app.test.ts",
+        "sha256": "33f217b0830027e9601969843eff90bd843e176232841bb501502fb1af088c7e"
+      },
+      {
+        "path": "packages/core/test/layer-move.test.ts",
+        "sha256": "4a73b2bdf0f6260fbe32d3a80a47440fe6a256a2a637cec5e080b11ad8262212"
+      },
+      {
+        "path": "packages/core/test/layer-opacity.test.ts",
+        "sha256": "0ef162a1cd8915865f6db0a28e869db7b2047ce5b6d2b6adb01128f4a22f2507"
+      },
+      {
+        "path": "packages/core/test/layer-service.test.ts",
+        "sha256": "b0917bf495c97d7545b79e5baeddbebcb31bb153a4fbeca2eb62a28a1310ab9f"
+      },
+      {
+        "path": "packages/core/test/layer-update-plan.test.ts",
+        "sha256": "904b3a248fa5977801b0ef693698c7af57bd77b67dc845dbeeff126601e13a73"
+      },
+      {
+        "path": "packages/core/test/layer-updates.test.ts",
+        "sha256": "cb9d1029f05ac46bb333169ebb3d8f6b839275db6f463928a40684739a4d4e6b"
+      },
+      {
+        "path": "packages/core/test/ownership.test.ts",
+        "sha256": "4141984cf9e6f25f0cb0f7be1561aa0b2e990060af24f4b19218802a108b6902"
+      },
+      {
+        "path": "packages/core/test/runtime-regressions.test.ts",
+        "sha256": "33b2cb316e7338225a6e3771c4cc022ff9b1c64c6a8c918980e7ff22f5be74c5"
+      },
+      {
+        "path": "packages/core/test/scene-export.test.ts",
+        "sha256": "b666ccf370439bc01551d64324397585c2e0fae6e4f48ad64aa470538e64f15c"
+      },
+      {
+        "path": "packages/geojson-style-kit/test/matching-cases.ts",
+        "sha256": "053e81ae734040f29fd1ef09d26fa98b0f783877d83c6b8b0d53594fd2ea72ed"
+      },
+      {
+        "path": "packages/geojson-style-kit/test/thematic.test.ts",
+        "sha256": "20484fa2c435907fc05888c5ce017a256b68e88163af419cd854a138bfabc60e"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/README.md",
+        "sha256": "b45ec4f787f6746b98adbbb16e2ea2ee928a18a2075f6084d08e5158b53f621d"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts",
+        "sha256": "a25438f4d98264a6bc9c796f142124a71f2f6e39378101fb2540bee57f046502"
+      },
+      {
+        "path": "packages/ol-extensions-plugins/test/runtime.test.ts",
+        "sha256": "c062490bc71b4d80061670ba3189af3f54e7a37608b187644e848032690b1037"
+      },
+      {
+        "path": "packages/ol-extensions/test/prepare.test.ts",
+        "sha256": "3d64acb06d720c9ec1b5964895fc4a4211eef694dc29494e12bb54ba88861971"
+      },
+      {
+        "path": "packages/ui-vue/src/adapter/vue-ui-adapter.ts",
+        "sha256": "01b8d6e7860845a77e3facbfffac72bd95921d0c467c521f2d791ccff93eb4f2"
+      },
+      {
+        "path": "packages/ui-vue/src/components/DashboardAppearance.vue",
+        "sha256": "22d884259832fa867a4051a7c7c399ba2ef3f19f632432a5f0801fe115e8025a"
+      },
+      {
+        "path": "packages/ui-vue/src/components/FeaturePicker.vue",
+        "sha256": "b0e8ebb3540f459552fa917dcb5f432a52eed4eebba911168e59bbd7e1662547"
+      },
+      {
+        "path": "packages/ui-vue/src/components/LegendEditor.vue",
+        "sha256": "2cf88895cecb1073dbc6c137eba4ca7980d8fa4e515b551c38d908e7399945e7"
+      },
+      {
+        "path": "packages/ui-vue/src/features/layer-manager/BaseStyleEditor.vue",
+        "sha256": "a4545246e7ffca2a05cfc773a437ab3f88128af9fb8c2e29757f0f58720645bc"
+      },
+      {
+        "path": "packages/ui-vue/src/features/layer-manager/LayerStyleEditorDialog.vue",
+        "sha256": "ad3945512b3f18d2bb6c22b398d78593ff02467dd6a2ae7f34bd984d868beb16"
+      },
+      {
+        "path": "packages/ui-vue/src/features/layer-manager/use-layer-style-draft.ts",
+        "sha256": "05045cdbc2c9e1d48fdfab2baa84afed0f9b981202a806184b423a284028f09a"
+      },
+      {
+        "path": "packages/ui-vue/src/features/legend/layer-symbol.ts",
+        "sha256": "27abc1483156db8b95fb46e4ec459799f69782b1680e0f3ec0451231faa6eb29"
+      },
+      {
+        "path": "packages/ui-vue/src/features/legend/LayerEditor.vue",
+        "sha256": "82ea4e63d13ab5859dcd2d4534eb0b755103aa191c8e3514a9eddf5841d5bcf6"
+      },
+      {
+        "path": "packages/ui-vue/src/features/legend/LegendPanel.vue",
+        "sha256": "fc84551d9ba15ca863696e6dcc68af63b998f748b59f029549f4d149efe48289"
+      },
+      {
+        "path": "packages/ui-vue/src/features/legend/use-layer-edit-session.ts",
+        "sha256": "3b03a08f928276edfb26241283001f25f5837a6750c5ab107792d82faceec7d5"
+      },
+      {
+        "path": "packages/ui-vue/src/GISUIRoot.vue",
+        "sha256": "fbc9eccd85e027a7d38fcdb85b9fd12e566d2de663f8a81b97a8089e9984dfb4"
+      },
+      {
+        "path": "packages/ui-vue/src/index.ts",
+        "sha256": "72bc947b3878c9323a777568ec4942a40a5cc1573375450b38c144e1940d4257"
+      },
+      {
+        "path": "packages/ui-vue/src/services/locale-service.ts",
+        "sha256": "8ba3bcc0e773cb8dd75acd0e31d0d8895247079d06b2935a486de6539fdd22a9"
+      },
+      {
+        "path": "packages/ui-vue/src/styles/components.scss",
+        "sha256": "22c9fa11371f1a84eaf977840f3cec58093bbc64521a5cfe4b07568714af8ac8"
+      },
+      {
+        "path": "packages/ui-vue/src/types.ts",
+        "sha256": "8f21a0a6e9662236cd35581473240725f8be6eb745efc71a0a93b7640ba09122"
+      },
+      {
+        "path": "packages/ui-vue/src/vue-ui.ts",
+        "sha256": "e97ac187dd06cc543a3894acd2f8ccc43c4f8a7003f093ad8e4117235fdcddd6"
+      },
+      {
+        "path": "packages/ui-vue/src/workspace-config.ts",
+        "sha256": "5c681ef3a913b3504a62871d6d9fd71f13c0d9f71165bb5d645ebe15745ce184"
+      },
+      {
+        "path": "packages/ui-vue/src/workspace/use-workspace-transfer.ts",
+        "sha256": "6c912f471bab485f1903c671460d2f80f8885c7f816c63f8728149b14224d262"
+      },
+      {
+        "path": "packages/ui-vue/src/workspace/workspace-persistence.ts",
+        "sha256": "50c562fe1a9c0d4b1c76165c0aa73a13763f41b3d88ae6c9184aff1b48fcacff"
+      },
+      {
+        "path": "packages/ui-vue/test/layer-style-editor.test.ts",
+        "sha256": "d7f48c8eb7d3018b67448c5d2c1907e76a386fd89bf2ff422e40933e31f9ee73"
+      },
+      {
+        "path": "packages/ui-vue/test/legend-editor.test.ts",
+        "sha256": "d63d0909c2c06ade2c1e1ac8e8f0a1890f5a8d4008bd01e80e8ac12536dffd76"
+      },
+      {
+        "path": "packages/ui-vue/test/legend-swatch.test.ts",
+        "sha256": "77853de9674f3d453d9307e526d6ebf47e3ecff83184e524c20c3ab0bc744f72"
+      },
+      {
+        "path": "packages/ui-vue/test/map-tools.test.ts",
+        "sha256": "54ec9fd95d30fa00769c11d16183b5396d7f4469e1a532d9244f45e5a8fe4814"
+      },
+      {
+        "path": "packages/ui-vue/test/workspace-config.test.ts",
+        "sha256": "02065e5129aa78cf28aa4a152e0d641e6c388090fdb8fb2bc1dd0163bb5196e4"
+      },
+      {
+        "path": "README.md",
+        "sha256": "31393bad71b328ad75dff039b92aac754a6b60ea129bcfbc795d9ce9b97244f9"
+      }
+    ]
+  },
+  "acceptance": [
+    {
+      "evidence": ["results/T03-05/result.md", "results/T03-05/attempt-003.json"],
+      "status": "PASS",
+      "id": "TA-03-05"
+    }
+  ],
+  "checks": [
+    {
+      "evidence": [
+        "git diff --check 和最终 pnpm check 退出 0，63 文件、359 通过、3 性能用例默认跳过，全部生产构建通过。",
+        "最终 IAB 旧档仍能读取，导入有效测试场景后实际显示并在再次刷新后保留，未知类型文件提示失败、现有场景保留。独立 Sector 示例选中 central-n3，Basic Vue 成功显示 DEN-067-3-2600 属性。",
+        "独立审查以六项源码和故障探针复审通过。首次与第二次验证失败及修复记录见 attempt-001.json、attempt-002.json 和 review-fixes.md。",
+        "隔离 Vitest fork 对 100,000 个要素确认只解析一次，写入约 1575.2 ms；进程最高 RSS 543048 KiB，更新前最高 RSS 158500 KiB，包含 Node、jsdom 与 OL。"
+      ],
+      "status": "PASS",
+      "method": "pnpm check、git diff --check、两个生产示例及独立 G6",
+      "id": "TC-03-05"
+    }
+  ],
+  "review": {
+    "status": "PASS",
+    "summary": "文档与两个生产示例一致。独立审查发现的六项问题已修复并复审。"
+  }
+}

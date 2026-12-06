@@ -14,13 +14,34 @@ import type {
   ResourceScope,
 } from '../types.js';
 
+function loadFailure(
+  id: string,
+  sourceType: string,
+  cause: unknown,
+  abortReason: unknown
+): GISRuntimeError {
+  if (cause instanceof GISRuntimeError && cause !== abortReason) {
+    return cause;
+  }
+  return new GISRuntimeError({
+    code: 'DATA_LOAD_FAILED',
+    message: `DataSet "${id}" failed to load.`,
+    stage: 'data-load',
+    detail: { dataSetId: id, sourceType },
+    cause,
+  });
+}
+
 export class DataServiceImpl implements DataService {
   private readonly dataSets = new Map<string, DataSetImpl<unknown>>();
   private readonly processors = new Map<string, DataProcessor>();
   private sequence = 0;
   private readonly tasks = new Set<Promise<unknown>>();
 
-  constructor(private readonly dependencies: ServiceDependencies) {}
+  constructor(
+    private readonly dependencies: ServiceDependencies,
+    private readonly transact: (operation: () => void) => void
+  ) {}
   private get context(): AppContext {
     return this.dependencies.context();
   }
@@ -64,7 +85,7 @@ export class DataServiceImpl implements DataService {
 
   abortPending(): void {
     for (const data of this.dataSets.values()) {
-      data.cancel?.();
+      data.cancel();
     }
   }
   async settle(): Promise<void> {
@@ -93,10 +114,8 @@ export class DataServiceImpl implements DataService {
     } else {
       options.signal?.addEventListener('abort', abortFromCaller, { once: true });
     }
-    const dataSet = new DataSetImpl<T>(
-      id,
-      () => controller.abort(),
-      (cause) =>
+    const dataSet = new DataSetImpl<T>(id, () => controller.abort(), {
+      report: (cause) =>
         this.context.events.emit('app:error', {
           error: new GISRuntimeError({
             code: 'DATA_LOAD_FAILED',
@@ -105,9 +124,10 @@ export class DataServiceImpl implements DataService {
             cause,
           }),
         }),
-      () => this.dependencies.state.refresh(),
-      () => this.assertRuntimeActive('update data')
-    );
+      changed: () => this.dependencies.state.refresh(),
+      assertWritable: () => this.assertRuntimeActive('update data'),
+      transact: this.transact,
+    });
     this.dataSets.set(id, dataSet as DataSetImpl<unknown>);
     this.dependencies.state.refresh();
 
@@ -152,16 +172,7 @@ export class DataServiceImpl implements DataService {
     } catch (cause) {
       const error = cause instanceof Error ? cause : new Error(String(cause));
       dataSet.setError(error);
-      if (cause instanceof GISRuntimeError) {
-        throw cause;
-      }
-      throw new GISRuntimeError({
-        code: 'DATA_LOAD_FAILED',
-        message: `DataSet "${id}" failed to load.`,
-        stage: 'data-load',
-        detail: { dataSetId: id, sourceType: source.type },
-        cause,
-      });
+      throw loadFailure(id, source.type, cause, controller.signal.reason);
     } finally {
       options.signal?.removeEventListener('abort', abortFromCaller);
     }
@@ -187,7 +198,11 @@ export class DataServiceImpl implements DataService {
 
   async clear(): Promise<void> {
     const errors: unknown[] = [];
-    for (const dataSet of [...this.dataSets.values()].reverse()) {
+    const dataSets = [...this.dataSets.values()].reverse();
+    for (const dataSet of dataSets) {
+      dataSet.assertIdle();
+    }
+    for (const dataSet of dataSets) {
       try {
         await dataSet.dispose();
       } catch (error) {

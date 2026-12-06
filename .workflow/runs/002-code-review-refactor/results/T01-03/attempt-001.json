@@ -1,0 +1,159 @@
+{
+  "revisions": {
+    "designRevision": 1,
+    "planRevision": 1,
+    "requirementRevision": 1
+  },
+  "timestamp": "2026-12-05T21:59:08.6633514+08:00",
+  "taskId": "T01-03",
+  "review": {
+    "status": "PASS",
+    "findings": []
+  },
+  "conclusion": "PASS",
+  "acceptance": [
+    {
+      "evidence": ["results/T01-03/result.md", "results/T01-03/attempt-001.json"],
+      "id": "TA-01-03",
+      "status": "PASS"
+    }
+  ],
+  "snapshot": {
+    "files": [
+      {
+        "sha256": "0454c0be8fdde62873be732c8de4ca5f2f65777ccfaae40adc6511ba9f9f3932",
+        "path": "packages/adapter-ol/src/interactions/selection-highlight.ts"
+      },
+      {
+        "sha256": "ff35455ca92a21c5bc762474ac98434fc30045a9a34ecff457f46b02ed5b57fb",
+        "path": "packages/adapter-ol/src/layers/common/layer-data.ts"
+      },
+      {
+        "sha256": "9f312280d57ded229891fab44896e7860b0dedd54de2f17332688b8f304b16c8",
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts"
+      },
+      {
+        "sha256": "9c3febba0ffa325a9847f4b746a32f3b79659ab1441da95974742931b11532ce",
+        "path": "packages/adapter-ol/src/layers/geojson/vector-data-sync.ts"
+      },
+      {
+        "sha256": "1f5499d71aae9beffc8147e53afd8eb39bc2d047e7d5f4ecd691bc2f1b739fda",
+        "path": "packages/adapter-ol/src/layers/wmts/wmts-layer.ts"
+      },
+      {
+        "sha256": "c680f8f51251a5337df07e2c0ad0b6583302e0ee24f1898e08f118b4aead5a76",
+        "path": "packages/adapter-ol/src/ol-adapter.ts"
+      },
+      {
+        "sha256": "79aa4b60c720c9e74c08b004d791d41e4f90e11acb971c65c9c22df5afb3bfe1",
+        "path": "packages/adapter-ol/test/map/cleanup.test.ts"
+      },
+      {
+        "sha256": "03c6caaa6113636dcaf02afa5830ed5fadd58477c0612e2a07954c34f81b3b65",
+        "path": "packages/core/src/context/service-dependencies.ts"
+      },
+      {
+        "sha256": "51abf8745cdb5abf464ea5bf7a4b3797e84d7b747d214c11b6d7566781d565b4",
+        "path": "packages/core/src/data/data-service.ts"
+      },
+      {
+        "sha256": "9a4eb287874d2796900bd539c6c3389bb6a366a470a3e45f721af60328249526",
+        "path": "packages/core/src/data/data-set.ts"
+      },
+      {
+        "sha256": "9f72d6929888a4519b2f48b5bf62fd21742b12c52471f6cafbea7a7eed120038",
+        "path": "packages/core/src/index.ts"
+      },
+      {
+        "sha256": "d3d94c2f8b95f7877b092ff1d1cd66ad22b3d22f29a79245d7e4b010b8fa0f42",
+        "path": "packages/core/src/layers/define-layer-type.ts"
+      },
+      {
+        "sha256": "7e3aab97df5e99db6ff5ee4a86126a263a6a5054e4961096c76ab3e936d28125",
+        "path": "packages/core/src/layers/layer-creation.ts"
+      },
+      {
+        "sha256": "26f691660cf6f1654ba3b547611a4a02ce900cbc08d4ea0e44785eaeb131ff20",
+        "path": "packages/core/src/layers/layer-engine-effects.ts"
+      },
+      {
+        "sha256": "eb637a0be7cdc1111b5352b8b9f9e1675604e04c378c840f504ef429a6909638",
+        "path": "packages/core/src/layers/layer-instance.ts"
+      },
+      {
+        "sha256": "77c2a2d873c7becc303c1b85939950fd998b94b5f37c418f58460729c3cc1c5a",
+        "path": "packages/core/src/layers/layer-service.ts"
+      },
+      {
+        "sha256": "4709bb665bf3c0ebc12aa64843b2ab5d3c2d61fa9c9cd3de9478a280bc5cc634",
+        "path": "packages/core/src/runtime/app-assembly.ts"
+      },
+      {
+        "sha256": "1d88ad3ecb052e40e130c39e67d267277fd5778d92993402b48c28c02e6464d2",
+        "path": "packages/core/src/runtime/cleanup-coordinator.ts"
+      },
+      {
+        "sha256": "c2ffa0b8e7804d984fd2af6fd164c1f71babd4bffca18f8999e2a0825c6651f3",
+        "path": "packages/core/src/runtime/gis-app.ts"
+      },
+      {
+        "sha256": "be6d2c74925211a687b3870a21f1185d733a9d72b89e77aa4d218027fe2720db",
+        "path": "packages/core/src/state/app-state.ts"
+      },
+      {
+        "sha256": "f753960b313788d9f1076cf23039215b6de7c30111372447d368972d864b4959",
+        "path": "packages/core/src/types.ts"
+      },
+      {
+        "sha256": "81f0bf54eb74de5d4f091972d274dceef43f3f7f1420d50da62a33012a7843f1",
+        "path": "packages/core/src/types/data.ts"
+      },
+      {
+        "sha256": "e0692606a9eb1b5202ce13737647cf691971c09a062ff526b2c75cceb6d95f6f",
+        "path": "packages/core/src/types/layer.ts"
+      },
+      {
+        "sha256": "7d5a4e7e80534b78be43a99c9c784e476dc3ed583893bb1f8ad7664630870360",
+        "path": "packages/core/test/data-interaction-events.test.ts"
+      },
+      {
+        "sha256": "33f217b0830027e9601969843eff90bd843e176232841bb501502fb1af088c7e",
+        "path": "packages/core/test/gis-app.test.ts"
+      },
+      {
+        "sha256": "1eb80805e4edb55b85438fa686067f2562163a1c7358acea80eaeeaf4d7ccbae",
+        "path": "packages/core/test/layer-service.test.ts"
+      },
+      {
+        "sha256": "4141984cf9e6f25f0cb0f7be1561aa0b2e990060af24f4b19218802a108b6902",
+        "path": "packages/core/test/ownership.test.ts"
+      },
+      {
+        "sha256": "4d6e24fc2bce7449ffb04a524cbfcad07468e45163172c787386578812bbdbc0",
+        "path": "packages/core/test/runtime-regressions.test.ts"
+      },
+      {
+        "sha256": "c21699363fa3feb215fcedabdaca9c5fba86f4b54db089e9e4dca20e46a787f0",
+        "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts"
+      },
+      {
+        "sha256": "8986fa6c1560b880c9f7da143648a56ebaf7e01d99edd66e3ed81a0de62a80f8",
+        "path": "packages/ol-extensions-plugins/test/runtime.test.ts"
+      }
+    ],
+    "head": "6111079fed7d53ef8ca2419e2f99532279c5b504"
+  },
+  "attempt": 1,
+  "checks": [
+    {
+      "id": "TC-01-03",
+      "exitCode": 0,
+      "method": "pnpm exec vitest run packages/core/test packages/adapter-ol/test；同条件 10 万级 GeoJSON 更新记录解析次数、耗时和设备可测的内存",
+      "status": "PASS",
+      "observed": [
+        "Core/Adapter 25 文件，159 通过、3 跳过；根 lint、现有质量基线与格式通过，测试/工作区 TypeScript 均运行到完成",
+        "IAB data-preview.html 使用实际 VectorSource。故障后 DataSet、要素、选择、时间过滤和版本恢复，重试 100,000 要素成功；单次场景 1,012ms ，堆采样 38.2 MB 至 217.5 MB（非精确峰值）；readFeatures 调用在回归测试中逐次断言为一次"
+      ]
+    }
+  ]
+}

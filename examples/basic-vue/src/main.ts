@@ -1,4 +1,5 @@
 import { createGISApp, parseGISAppConfig } from '@gis-kit/gis-core';
+import type { GISAppConfig } from '@gis-kit/gis-core';
 import { createOLAdapter } from '@gis-kit/adapter-ol';
 import { createVueUI, loadWorkspaceConfig } from '@gis-kit/ui-vue';
 import appConfig from './appConfig.json';
@@ -8,28 +9,53 @@ import 'ol/ol.css';
 import '@gis-kit/ui-vue/style.css';
 import './style.css';
 
-const workspaceStorageKey = 'gis-kit.basic-vue.workspace.v1';
+const sceneMode = new URLSearchParams(location.search).get('workspace') === 'runtime-scene';
+const workspaceStorageKey = sceneMode
+  ? 'gis-kit.basic-vue.scene.v1'
+  : 'gis-kit.basic-vue.workspace.v1';
 const defaults = parseGISAppConfig(appConfig);
 const saved = loadWorkspaceConfig(workspaceStorageKey, defaults);
-function createApp() {
+function createApp(persistence = true) {
   return createGISApp({ id: 'basic-vue-example', name: 'GIS Runtime Example' })
     .use(createOLAdapter({ zoomControl: false }))
     .use(createOLExtensionsPlugin())
-    .use(createVueUI({ workspaceStorageKey }));
+    .use(
+      createVueUI(
+        persistence
+          ? {
+              workspaceStorageKey,
+              workspaceConfig: { mode: sceneMode ? 'runtime-scene' : 'initial-config-only' },
+              prepareWorkspaceImport,
+            }
+          : {}
+      )
+    );
+}
+
+async function prepareWorkspaceImport(config: Readonly<GISAppConfig>): Promise<GISAppConfig> {
+  const migrated = migrateSectorWorkspace(config);
+  const candidate = createApp(false);
+  try {
+    await candidate.init(migrated);
+    return migrated;
+  } finally {
+    await candidate.dispose();
+  }
 }
 let app = createApp();
 try {
   await app.init(saved === defaults ? defaults : migrateSectorWorkspace(saved));
+  await app.mount('#app');
 } catch (error) {
-  if (saved === defaults) throw error;
   await app.dispose();
-  localStorage.removeItem(workspaceStorageKey);
-  console.warn('Saved workspace could not be restored. Loading the example configuration.', error);
+  if (saved === defaults) throw error;
+  const previous = loadWorkspaceConfig(workspaceStorageKey, defaults);
+  const fallback = JSON.stringify(previous) === JSON.stringify(saved) ? defaults : previous;
+  console.warn('Workspace could not be restored. Loading the previous configuration.', error);
   app = createApp();
-  await app.init(defaults);
+  await app.init(fallback === defaults ? defaults : migrateSectorWorkspace(fallback));
+  await app.mount('#app');
 }
-
-await app.mount('#app');
 
 if (import.meta.hot)
   import.meta.hot.dispose(() => {

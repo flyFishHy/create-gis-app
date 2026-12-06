@@ -5,10 +5,10 @@ import type { Unsubscribe } from './common.js';
 export interface GISAppEvents {
   'app:ready': { appId: string };
   'app:error': { error: GISRuntimeError };
-  'layer:added': { layerId: string };
-  'layer:removed': { layerId: string };
-  'layer:updated': { layerId: string };
-  'layer:visibility-changed': { layerId: string; visible: boolean };
+  'layer:added': { layerId: string; revision?: number };
+  'layer:removed': { layerId: string; revision?: number };
+  'layer:updated': { layerId: string; revision?: number };
+  'layer:visibility-changed': { layerId: string; visible: boolean; revision?: number };
   'tool:activated': { toolId: string };
   'tool:deactivated': { toolId: string };
   'feature:selected': { feature?: FeatureReference };

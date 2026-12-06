@@ -1,0 +1,38 @@
+{
+  "snapshot": {
+    "fingerprint": {
+      "algorithm": "sha256",
+      "files": [
+        {
+          "path": "doc/create-gis-app-code-review-refactor-2026-12-05.md",
+          "sha256": "ef087e7a14ef4ecf73e9212d225fce5f884cdfd575bb4b7e1fcce6bdaef974d9"
+        }
+      ]
+    },
+    "head": "6111079fed7d53ef8ca2419e2f99532279c5b504"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "id": "TC-00-03",
+      "exitCode": 0,
+      "method": "pnpm exec vitest run --config .workflow/runs/002-code-review-refactor/dist/vitest.baseline.config.ts baseline-probes --reporter=verbose",
+      "observed": "三个故障注入均观察到设计所述症状。源代码未改。"
+    }
+  ],
+  "timestamp": "2026-12-05T21:32:35.9417646+08:00",
+  "acceptance": [
+    {
+      "status": "PASS",
+      "id": "TA-00-03",
+      "evidence": ["baseline.md"]
+    }
+  ],
+  "conclusion": "PASS",
+  "attempt": 1,
+  "taskId": "T00-03",
+  "review": {
+    "status": "PASS",
+    "findings": []
+  }
+}

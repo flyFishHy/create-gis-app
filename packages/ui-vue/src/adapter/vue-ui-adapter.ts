@@ -1,16 +1,18 @@
 import { createApp, nextTick, type App as VueApp, type Component, type ShallowRef } from 'vue';
 import type { GISApp, ResourceScope, UIAdapter } from '@gis-kit/gis-core';
 import GISUIRoot from '../GISUIRoot.vue';
-import type { BuiltinLayoutName, GISUIContext } from '../types.js';
+import type { BuiltinLayoutName, GISUIContext, VueUIOptions } from '../types.js';
 import { mapViewportTargets } from '../workspace/map-viewport-targets.js';
 
-type VueUIRootProps = {
+export type VueUIRootProps = Pick<
+  VueUIOptions,
+  'workspaceStorageKey' | 'workspaceConfig' | 'prepareWorkspaceImport'
+> & {
   runtime: GISApp;
   ui: GISUIContext;
   activeLayout: Readonly<ShallowRef<string>>;
   customLayout?: Component;
   changeLayout?: (layout: BuiltinLayoutName) => void;
-  workspaceStorageKey?: string;
   appProps: Record<string, unknown>;
 };
 

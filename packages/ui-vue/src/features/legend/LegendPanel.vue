@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import type { LayerInstance } from '@gis-kit/gis-core';
 import { useAppState } from '../../use-app-state.js';
 import { useGISUI } from '../../use-gis-ui.js';
@@ -7,7 +7,6 @@ import Legend from '../../components/Legend.vue';
 import LegendAction from '../../components/LegendAction.vue';
 import PanelEmpty from '../../components/PanelEmpty.vue';
 import LayerEditor from './LayerEditor.vue';
-import { legendBaselines } from './use-layer-edit-session.js';
 import { useGISApp } from '../../use-gis-app.js';
 import { usePanelHeader } from '../../use-panel-header.js';
 import { layerSymbol } from './layer-symbol.js';
@@ -28,29 +27,6 @@ const layers = computed(() => {
     return [{ state, instance }];
   });
 });
-watch(
-  snapshot,
-  (rows) => {
-    // Until Core exposes creation-time styles, reset restores the first state seen by this panel.
-    for (const state of rows) {
-      const instance = app.layers.get(state.id);
-      if (
-        instance &&
-        state.visible &&
-        !legendBaselines.has(instance) &&
-        (state.legend || instance.supportsStyleEditing?.())
-      ) {
-        legendBaselines.set(instance, {
-          legends: state.legends,
-          activeLegendId: state.activeLegendId,
-          defaultLegendId: state.defaultLegendId,
-          style: state.style ?? undefined,
-        });
-      }
-    }
-  },
-  { immediate: true, flush: 'sync' }
-);
 const editInList = computed(() =>
   layers.value.some(({ instance }) => instance === editing.value?.layer)
 );
@@ -73,13 +49,17 @@ const types = computed(() =>
   )
 );
 async function reset(layer: LayerInstance) {
-  const initial = legendBaselines.get(layer);
-  if (!initial || app.layers.get(layer.id) !== layer) {
+  if (app.layers.get(layer.id) !== layer) {
     return;
   }
   try {
     error.value = '';
-    await layer.update({ expectedVersion: layer.version, ...initial });
+    const { style, ...legends } = layer.getInitialAppearance();
+    await layer.update({
+      ...legends,
+      ...(style || (layer.style && layer.supportsStyleEditing?.()) ? { style: style ?? {} } : {}),
+      expectedVersion: layer.version,
+    });
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause);
   }
@@ -118,7 +98,7 @@ function filter(layer: LayerInstance, id: string) {
         :filterable="instance.supportsLegendFilter()"
         :active-rule="instance.getLegendFilter()"
         @filter="filter(instance, $event)"
-        :symbols="{ [state.id]: layerSymbol(state.metadata.geometryType, instance.type) }"
+        :symbols="{ [state.id]: layerSymbol(instance, state.metadata) }"
         :type-labels="types"
         :no-data-text="ui.locale.t('editor.noData')"
         show-scheme-title

@@ -1,8 +1,18 @@
 import { GISRuntimeError } from '../errors.js';
-import type { DataSet } from '../types/data.js';
+import type { DataChangeParticipant, DataSet, PreparedDataChange } from '../types/data.js';
+import { applyEngineEffects } from '../layers/layer-engine-effects.js';
 import type { Unsubscribe } from '../types/common.js';
 
+interface DataSetOptions {
+  readonly report: (cause: unknown) => void;
+  readonly changed: () => void;
+  readonly assertWritable: () => void;
+  readonly transact: (operation: () => void) => void;
+}
+
 export class DataSetImpl<T> implements DataSet<T> {
+  private readonly participants = new Set<DataChangeParticipant<T>>();
+  private updating = false;
   private readonly listeners = new Set<(data: T) => void>();
   private readonly validators = new Set<(data: T) => void>();
   private currentStatus: DataSet<T>['status'] = 'loading';
@@ -11,10 +21,8 @@ export class DataSetImpl<T> implements DataSet<T> {
 
   constructor(
     readonly id: string,
-    readonly cancel?: () => void,
-    private readonly report?: (cause: unknown) => void,
-    private readonly changed?: () => void,
-    private readonly assertWritable?: () => void
+    readonly cancel: () => void,
+    private readonly options: DataSetOptions
   ) {}
 
   get status(): DataSet<T>['status'] {
@@ -32,7 +40,7 @@ export class DataSetImpl<T> implements DataSet<T> {
     this.currentData = data;
     this.currentError = undefined;
     this.currentStatus = 'ready';
-    this.changed?.();
+    this.options.changed();
   }
 
   setError(error: Error): void {
@@ -41,7 +49,7 @@ export class DataSetImpl<T> implements DataSet<T> {
     }
     this.currentError = error;
     this.currentStatus = 'error';
-    this.changed?.();
+    this.options.changed();
   }
 
   subscribe(listener: (data: T) => void): Unsubscribe {
@@ -52,18 +60,64 @@ export class DataSetImpl<T> implements DataSet<T> {
 
   update(data: T): void {
     this.assertActive();
-    this.assertWritable?.();
-    for (const validator of [...this.validators]) {
-      validator(data);
+    this.assertIdle();
+    this.options.assertWritable();
+    this.updating = true;
+    try {
+      this.options.transact(() => this.commitData(data));
+      for (const listener of [...this.listeners]) {
+        this.notify(() => listener(data));
+      }
+    } finally {
+      this.updating = false;
     }
-    this.setReady(data);
-    for (const listener of [...this.listeners]) {
-      try {
-        listener(data);
-      } catch (cause) {
-        this.report?.(cause);
+  }
+
+  private commitData(data: T): void {
+    const changes: PreparedDataChange[] = [];
+    try {
+      for (const validator of [...this.validators]) {
+        validator(data);
+      }
+      for (const prepare of [...this.participants]) {
+        changes.push(prepare(data));
+      }
+      this.options.assertWritable();
+      applyEngineEffects(
+        [
+          ...changes,
+          {
+            apply: () => changes.forEach((change) => change.commit?.()),
+            rollback() {},
+          },
+        ],
+        'data-update'
+      );
+      this.setReady(data);
+      for (const change of changes) {
+        this.notify(() => change.afterCommit?.());
+      }
+    } finally {
+      for (const change of changes.reverse()) {
+        this.notify(() => change.dispose?.());
       }
     }
+  }
+
+  private notify(callback: () => void): void {
+    try {
+      callback();
+    } catch (cause) {
+      this.options.report(cause);
+    }
+  }
+
+  registerUpdateParticipant(prepare: DataChangeParticipant<T>): Unsubscribe {
+    this.assertActive();
+    this.participants.add(prepare);
+    return () => {
+      this.participants.delete(prepare);
+    };
   }
 
   validate(validator: (data: T) => void): Unsubscribe {
@@ -76,12 +130,25 @@ export class DataSetImpl<T> implements DataSet<T> {
     if (this.currentStatus === 'disposed') {
       return;
     }
+    this.assertIdle();
     this.listeners.clear();
     this.validators.clear();
-    this.cancel?.();
+    this.participants.clear();
+    this.cancel();
     this.currentData = undefined;
     this.currentStatus = 'disposed';
-    this.changed?.();
+    this.options.changed();
+  }
+
+  assertIdle(): void {
+    if (this.updating) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        message: `DataSet "${this.id}" is processing an update.`,
+        stage: 'data-update',
+        detail: { dataSetId: this.id, reason: 'busy' },
+      });
+    }
   }
 
   private assertActive(): void {

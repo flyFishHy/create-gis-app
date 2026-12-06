@@ -1,5 +1,6 @@
 export { createVueUI } from './vue-ui.js';
 export { captureWorkspaceConfig, loadWorkspaceConfig } from './workspace-config.js';
+export type { WorkspaceConfigOptions } from './workspace-config.js';
 export type { BuiltinLayoutName, VueUIOptions } from './types.js';
 export { GISAppKey } from './injection.js';
 export { useGISApp } from './use-gis-app.js';

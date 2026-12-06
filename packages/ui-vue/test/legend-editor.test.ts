@@ -302,7 +302,14 @@ it('keeps rules on generation errors and only falls back when observations are u
       { id: 'existing', min: 0, max: 20, color: '#123456' },
     ]);
 
-    await wrapper.setProps({ getFieldObservations: () => undefined });
+    await wrapper.setProps({
+      fields: [{ name: 'value', type: 'number', valueTypes: ['number', 'boolean'] }],
+      getFieldObservations: undefined,
+    });
+    await generate();
+    expect(wrapper.get('[role="alert"]').text()).toContain('all valid values to be numeric');
+    expect(wrapper.findAll('input[name^="rangeMin-"]')).toHaveLength(1);
+    await wrapper.setProps({ fields: [{ name: 'value', type: 'number' }] });
     await generate();
     expect(getFieldValues).toHaveBeenCalledOnce();
     expect(wrapper.findAll('input[name^="rangeMin-"]')).toHaveLength(2);

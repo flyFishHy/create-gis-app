@@ -3,6 +3,7 @@ import type {
   AppContext,
   GISApp,
   LayerCapabilities,
+  LayerCreationContext,
   LayerConfig,
   LayerStyle,
   LayerTypeDefinition,
@@ -25,10 +26,11 @@ interface Registration {
 async function loadSectorData(
   layer: SectorWebGLLayer,
   data: SectorDataInput,
-  timeoutMs: number,
-  id: string
+  { timeoutMs, id, signal }: { timeoutMs: number; id: string; signal?: AbortSignal }
 ) {
+  signal?.throwIfAborted();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let abort: (() => void) | undefined;
   try {
     const timeout = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(
@@ -36,8 +38,16 @@ async function loadSectorData(
         timeoutMs
       );
     });
-    await Promise.race([layer.setData(data), timeout]);
+    const cancelled = new Promise<never>((_resolve, reject) => {
+      abort = () => reject(signal?.reason);
+      signal?.addEventListener('abort', abort, { once: true });
+    });
+    await Promise.race([layer.setData(data), timeout, cancelled]);
+    signal?.throwIfAborted();
   } finally {
+    if (abort) {
+      signal?.removeEventListener('abort', abort);
+    }
     clearTimeout(timer);
   }
 }
@@ -52,7 +62,21 @@ function createCapabilities(ctx: {
   const { layer, map, frequency, location, getStyle } = ctx;
   const frequencies = layer.getFrequencyValues();
   return {
-    styling: { getStyle, editable: true, thematic: ['category'] },
+    styling: {
+      getStyle,
+      editable: true,
+      thematic: ['category'],
+      getStyleDescriptor: () => ({
+        symbol: 'sector',
+        editableProperties: [
+          'fillColor',
+          'fillOpacity',
+          'strokeColor',
+          'strokeOpacity',
+          'strokeWidth',
+        ],
+      }),
+    },
     attributes: {
       getFields: () => [{ name: frequency, type: 'number' }],
       getFieldValues: (field) => (field === frequency ? frequencies : []),
@@ -133,7 +157,8 @@ function failCreation(id: string, dispose: () => void, cause: unknown): never {
 async function createSectorHandle(
   { app, resources, loadTimeoutMs }: Registration,
   context: AppContext,
-  config: LayerConfig
+  config: LayerConfig,
+  creation?: LayerCreationContext
 ) {
   const { fields, geometry, data, location, opacity } = readSectorConfig(config);
   const map = useOLMap(app);
@@ -149,8 +174,12 @@ async function createSectorHandle(
   const owner = ownLayer(layer);
   let unregister: (() => void) | undefined;
   try {
-    unregister = resources.add(owner.dispose);
-    await loadSectorData(layer, data, loadTimeoutMs, config.id);
+    unregister = (creation?.resources ?? resources).add(owner.dispose);
+    await loadSectorData(layer, data, {
+      timeoutMs: loadTimeoutMs,
+      id: config.id,
+      signal: creation?.signal,
+    });
     const { frequency } = fields;
     const { applyStyleAsync, getStyle } = createSectorStyleUpdate(
       layer,
@@ -173,7 +202,11 @@ async function createSectorHandle(
     handle.getMetadata = () => ({ ...getMetadata?.(), styleGeometry: 'sector' });
     return handle;
   } catch (cause) {
-    return failCreation(config.id, owner.dispose, cause);
+    return failCreation(
+      config.id,
+      owner.dispose,
+      creation?.signal?.aborted ? creation.signal.reason : cause
+    );
   } finally {
     unregister?.();
   }
@@ -187,6 +220,7 @@ export function createSectorDefinition(registration: Registration): LayerTypeDef
       toSectorLegend(config.legend, fields.frequency);
       return config;
     },
-    create: (context, config) => createSectorHandle(registration, context, config),
+    create: (context, config, creation) =>
+      createSectorHandle(registration, context, config, creation),
   };
 }

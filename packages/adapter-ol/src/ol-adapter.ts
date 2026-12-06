@@ -56,8 +56,10 @@ export function createOLAdapter(options: OLAdapterOptions = {}): GISPlugin {
         'wmts',
         defineLayerType({
           normalize: normalizeWMTSConfig,
-          async create(context, config) {
-            return adapter.layerCollection.trackLayer(await createWMTSLayer(context.data, config));
+          async create(context, config, creation) {
+            return adapter.layerCollection.trackLayer(
+              await createWMTSLayer(context.data, config, creation?.signal)
+            );
           },
         }),
         resources
@@ -66,9 +68,12 @@ export function createOLAdapter(options: OLAdapterOptions = {}): GISPlugin {
         'geojson',
         defineLayerType({
           normalize: normalizeGeoJSONConfig,
-          async create(context, config) {
-            const binding = await createGeoJSONLayer(context, config, () =>
-              adapter.getMap().getView().getProjection()
+          async create(context, config, creation) {
+            const binding = await createGeoJSONLayer(
+              context,
+              config,
+              () => adapter.getMap().getView().getProjection(),
+              creation?.signal
             );
             return adapter.layerCollection.trackLayer(binding);
           },

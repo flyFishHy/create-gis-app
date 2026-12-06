@@ -24,7 +24,10 @@ export function applyEngineEffects(effects: readonly LayerEngineEffect[], stage:
     if (cleanupErrors.length) {
       throw new GISRuntimeError({
         code: 'APP_INVALID_STATE',
-        message: 'Could not restore the previous layer state.',
+        message:
+          stage === 'data-update'
+            ? 'Could not restore the previous data consumers.'
+            : 'Could not restore the previous layer state.',
         stage,
         cause,
         cleanupErrors,

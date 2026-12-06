@@ -12,6 +12,15 @@ import {
   type LegendConfig,
   type LegendResult,
 } from '../src/index.js';
+import {
+  baseColor,
+  categoryCases,
+  categoryItems,
+  frequencyObservations,
+  intervalCases,
+  intervalItems,
+  missingColor,
+} from './matching-cases.js';
 
 function feature(properties: GeoJSONFeature['properties']): GeoJSONFeature {
   return Object.freeze({ type: 'Feature', properties, geometry: null });
@@ -25,6 +34,47 @@ function legend(result: LegendResult): LegendConfig {
   if (result.status !== 'generated') throw new Error(result.reason);
   return result.legend;
 }
+
+it('matches the shared strict category and closed-endpoint interval cases', () => {
+  const base = {
+    ...legend(
+      generateLegendFromValues([0, 1], { role: 'category', noData: { color: missingColor } })
+    ),
+    normalization: { parseNumericStrings: false, emptyStringAsNull: false, invalidValues: [] },
+  };
+  const examples = [
+    { scheme: { ...base, type: 'enum', items: categoryItems }, cases: categoryCases },
+    {
+      scheme: {
+        ...base,
+        type: 'range',
+        items: intervalItems,
+        classification: {
+          method: 'manual',
+          requestedClassCount: 2,
+          actualClassCount: 2,
+          breaks: [0, 2, 4],
+        },
+      },
+      cases: intervalCases,
+    },
+  ] as const;
+  for (const { scheme, cases } of examples) {
+    for (const sample of cases) {
+      const result = matchLegendValue(scheme, sample.value);
+      expect(result.status, sample.name).toBe(sample.status);
+      const color = 'item' in result ? result.item?.color : undefined;
+      expect(color ?? baseColor, sample.name).toBe(sample.color);
+    }
+  }
+});
+
+it('generates a typed category from the native frequency observations', () => {
+  const scheme = legend(generateLegendFromValues(frequencyObservations, { role: 'category' }));
+  expect(matchLegendValue(scheme, 3500)).toMatchObject({ status: 'matched', item: { count: 2 } });
+  expect(matchLegendValue(scheme, 1800)).toMatchObject({ status: 'matched', item: { count: 1 } });
+  expect(matchLegendValue(scheme, '3500')).toEqual({ status: 'unmatched' });
+});
 
 describe('observations and options', () => {
   it('returns a bounded JSON summary and distinguishes missing, valid and invalid values', () => {

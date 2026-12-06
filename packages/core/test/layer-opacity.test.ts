@@ -137,9 +137,10 @@ it('commits all leaf versions together and publishes one coherent snapshot', asy
       ['second', 0.4],
     ]);
     expect(states).toEqual([[2, 1]]);
+    const revision = app.context.state.snapshot().revision;
     expect(events.mock.calls).toEqual([
-      [{ type: 'update', id: 'first' }],
-      [{ type: 'update', id: 'second' }],
+      [{ type: 'update', id: 'first', revision }],
+      [{ type: 'update', id: 'second', revision }],
     ]);
     expect(app.layers.getOpacity('group')).toBe(0.4);
   } finally {

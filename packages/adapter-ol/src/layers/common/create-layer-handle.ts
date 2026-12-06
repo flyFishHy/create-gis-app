@@ -109,6 +109,7 @@ export interface AppliedOLStyle {
 export interface OLLayerHandleOptions {
   readonly dispose?: MapLayerHandle['dispose'];
   readonly capabilities?: Readonly<Partial<LayerCapabilities>>;
+  readonly getInlineSource?: NonNullable<MapLayerHandle['configExport']>['getInlineSource'];
   readonly prepareUpdate?: (patch: EngineLayerPatch) => PreparedLayerUpdate | undefined;
   /** Apply custom styling before common writes and supply its commit and rollback callbacks. */
   readonly applyStyleAsync?: (
@@ -183,6 +184,11 @@ export function createLayerHandle(
       }
     : undefined;
   return {
+    configExport: {
+      projectOptions: (previous, patch) =>
+        typeof patch.opacity === 'number' ? { ...previous, opacity: patch.opacity } : previous,
+      getInlineSource: options.getInlineSource,
+    },
     capabilities: {
       legend: { resolveLegend: (legend) => resolveSingleSymbolLegend(legend, defaultVectorStyle) },
       ...(!options.validateOptions &&

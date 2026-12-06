@@ -1,9 +1,11 @@
 import { normalizeLayerInput } from '../config/app-config.js';
 import { normalizeLayerLegend } from '../config/layer-config.js';
 import { GISRuntimeError } from '../errors.js';
+import { ResourceScopeImpl } from '../runtime/resource-scope.js';
 import type {
   AppContext,
   LayerConfig,
+  LayerCreationContext,
   LayerInstance,
   LayerTypeDefinition,
   MapAdapter,
@@ -21,18 +23,51 @@ interface LayerCreationPort {
   assertCanMutate(action: string): void;
   assertCanDispose(): void;
   layerNotFound(id: string): GISRuntimeError;
-  changed(): void;
-  publish(event: LayerEvent): void;
   emit(event: LayerEvent): void;
   layerChanged(instance: LayerInstanceImpl, event?: LayerEvent): void;
   batchMutation(operation: () => void): void;
 }
 
-interface LayerAddition {
-  reserved: Set<string>;
-  staged: LayerNode[];
-  attachments: (() => void)[];
-  cleanupErrors: unknown[];
+class LayerAddition {
+  readonly reserved = new Set<string>();
+  readonly staged: LayerNode[] = [];
+  readonly attachments: (() => void)[] = [];
+  readonly cleanupErrors: unknown[] = [];
+  readonly controller = new AbortController();
+  finish: () => void = () => {};
+  readonly settled = new Promise<void>((resolve) => {
+    this.finish = resolve;
+  });
+  published = false;
+
+  constructor(
+    readonly parent: LayerNode | undefined,
+    readonly transient = false
+  ) {}
+}
+
+function belongsTo(addition: LayerAddition, group: LayerNode): boolean {
+  for (let node = addition.parent; node; node = node.parent) {
+    if (node === group) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function describeCreationFailure(config: LayerConfig, cause: unknown, cleanupErrors: unknown[]) {
+  if (!cleanupErrors.length) {
+    return cause;
+  }
+  const error = cause instanceof GISRuntimeError ? cause : undefined;
+  return new GISRuntimeError({
+    code: error?.code ?? 'LAYER_CREATE_FAILED',
+    message: error?.message ?? `Layer "${config.id}" creation failed.`,
+    stage: error?.stage ?? 'layer-create',
+    detail: error?.detail,
+    cause,
+    cleanupErrors: [...(error?.cleanupErrors ?? []), ...cleanupErrors],
+  });
 }
 
 async function releaseLayer(
@@ -63,20 +98,52 @@ function adapterLayerConfig(config: LayerConfig): LayerConfig {
 }
 
 export class LayerCreation {
-  private readonly pending = new Set<string>();
+  private readonly pending = new Map<string, LayerAddition>();
 
   constructor(
     private readonly tree: LayerTree,
     private readonly port: LayerCreationPort
   ) {}
 
+  cancelPending(id: string): Promise<void> | undefined {
+    const addition = this.pending.get(id);
+    if (!addition || addition.published) {
+      return undefined;
+    }
+    addition.controller.abort(
+      new DOMException(`Layer "${id}" creation was cancelled.`, 'AbortError')
+    );
+    return addition.settled;
+  }
+
+  async abortPending(reason: unknown): Promise<void> {
+    const pending = [...new Set(this.pending.values())].filter((addition) => !addition.published);
+    for (const addition of pending) {
+      addition.controller.abort(reason);
+    }
+    await Promise.all(pending.map((addition) => addition.settled));
+  }
+
+  private abortChildren(group: LayerNode): void {
+    for (const addition of new Set(this.pending.values())) {
+      if (!addition.published && belongsTo(addition, group)) {
+        addition.controller.abort(this.port.layerNotFound(group.instance.id));
+      }
+    }
+  }
+
   async addTree(
     input: LayerConfig,
-    parent?: Extract<LayerNode, { kind: 'group' }>
+    parent?: Extract<LayerNode, { kind: 'group' }>,
+    transient?: boolean
   ): Promise<LayerInstance> {
     this.port.assertCanMutate('add a layer');
     const config = normalizeLayerInput(input);
-    return this.addPreparedTree(this.prepareConfig(config, `layers.${config.id}`), parent);
+    return this.addPreparedTree(
+      this.prepareConfig(config, `layers.${config.id}`),
+      parent,
+      transient
+    );
   }
 
   prepare(input: LayerConfig, path: string): LayerConfig {
@@ -135,63 +202,51 @@ export class LayerCreation {
 
   async addPreparedTree(
     config: LayerConfig,
-    parent?: Extract<LayerNode, { kind: 'group' }>
+    parent?: Extract<LayerNode, { kind: 'group' }>,
+    transient?: boolean
   ): Promise<LayerInstance> {
     this.port.assertCanMutate('add a layer');
-    const addition: LayerAddition = {
-      reserved: new Set(),
-      staged: [],
-      attachments: [],
-      cleanupErrors: [],
-    };
-    let published = false;
+    const addition = new LayerAddition(parent, transient);
+    const { signal } = addition.controller;
     try {
       this.reserve(config, addition);
       const root = await this.createLayer(config, addition);
+      signal.throwIfAborted();
       this.port.assertCanMutate('publish a layer');
       const initialParentVisibility = parent && this.parentVisibility(parent);
       if (initialParentVisibility !== undefined) {
         root.instance.inheritVisibility(initialParentVisibility);
       }
       for (const attach of addition.attachments) {
+        signal.throwIfAborted();
         attach();
       }
+      signal.throwIfAborted();
       this.port.assertCanMutate('publish a layer');
       if (parent) {
         this.reconcileParentVisibility(root, parent, initialParentVisibility);
       }
+      signal.throwIfAborted();
       // Publish the complete tree before any observer can read its children.
-      this.tree.publish(addition.staged, root, parent);
-      published = true;
-      this.port.changed();
-      const entries = addition.staged.splice(0);
-      for (const { instance } of entries) {
-        this.port.publish({ type: 'add', id: instance.id });
-      }
+      this.port.batchMutation(() => {
+        this.tree.publish(addition.staged, root, parent);
+        addition.published = true;
+        for (const { instance } of addition.staged) {
+          this.port.emit({ type: 'add', id: instance.id });
+        }
+      });
       return root.instance;
     } catch (cause) {
-      if (published) {
-        this.unpublishStaged(addition);
+      if (!addition.published) {
+        await this.releaseStaged(addition);
       }
-      await this.releaseStaged(addition);
-      if (addition.cleanupErrors.length) {
-        const error = cause instanceof GISRuntimeError ? cause : undefined;
-        throw new GISRuntimeError({
-          code: error?.code ?? 'LAYER_CREATE_FAILED',
-          message: error?.message ?? `Layer "${config.id}" creation failed.`,
-          stage: error?.stage ?? 'layer-create',
-          detail: error?.detail,
-          cause,
-          cleanupErrors: [...(error?.cleanupErrors ?? []), ...addition.cleanupErrors],
-        });
-      }
-      throw cause;
+      throw describeCreationFailure(config, cause, addition.cleanupErrors);
     } finally {
       addition.staged.length = 0;
       for (const id of addition.reserved) {
         this.pending.delete(id);
       }
-      addition.reserved.clear();
+      addition.finish();
     }
   }
 
@@ -220,17 +275,6 @@ export class LayerCreation {
         stage: 'layer-create',
         detail: { layerId: root.instance.id, parentId: parent.instance.id },
       });
-    }
-  }
-
-  private unpublishStaged(addition: LayerAddition): void {
-    for (const node of [...addition.staged].reverse()) {
-      this.tree.remove(node);
-    }
-    try {
-      this.port.changed();
-    } catch (error) {
-      addition.cleanupErrors.push(error);
     }
   }
 
@@ -283,7 +327,7 @@ export class LayerCreation {
         detail: { layerId: config.id },
       });
     }
-    this.pending.add(config.id);
+    this.pending.set(config.id, addition);
     addition.reserved.add(config.id);
     for (const child of config.children ?? []) {
       this.reserve(child, addition);
@@ -292,6 +336,7 @@ export class LayerCreation {
 
   private async createLayer(inputConfig: LayerConfig, addition: LayerAddition): Promise<LayerNode> {
     const config = inputConfig;
+    addition.controller.signal.throwIfAborted();
     if (config.type === 'GROUP') {
       return this.addGroup(config, addition);
     }
@@ -299,15 +344,16 @@ export class LayerCreation {
     const adapter = this.port.map.getAdapter();
     const adapterConfig = adapterLayerConfig(config);
     const active = adapterConfig.legend;
-    const handle = await definition.create(
-      this.port.context(),
-      Object.freeze({
-        ...adapterConfig,
-        ...(active ? { legend: normalizeLayerLegend(active, config.id) } : {}),
-      })
-    );
+    const resources = new ResourceScopeImpl();
+    const creation = { resources, signal: addition.controller.signal };
+    const factoryConfig = Object.freeze({
+      ...adapterConfig,
+      ...(active ? { legend: normalizeLayerLegend(active, config.id) } : {}),
+    });
+    const handle = await this.runFactory(definition, factoryConfig, addition, creation);
     let attachAttempted = false;
     try {
+      creation.signal.throwIfAborted();
       this.port.assertCanMutate('finish adding a layer');
       if (config.visible === false) {
         handle.setVisible(false);
@@ -317,22 +363,14 @@ export class LayerCreation {
       }
       const instance: LayerInstanceImpl = new LayerInstanceImpl({
         config,
+        transient: addition.transient,
         handle,
         onDispose: async () => {
           let errors: unknown[];
           try {
-            errors = await releaseLayer(adapter, handle, attachAttempted);
+            errors = await this.releaseOwnedLayer(adapter, handle, resources, attachAttempted);
           } finally {
-            if (this.tree.remove(node)) {
-              const selected = this.port.context().interactions.getSelection();
-              if (
-                selected?.layerId === config.id &&
-                (!selected.source || selected.source === 'layer')
-              ) {
-                this.port.context().interactions.clearSelection();
-              }
-              this.port.emit({ type: 'remove', id: config.id });
-            }
+            this.removePublished(node);
           }
           if (errors.length) {
             throw new GISRuntimeError({
@@ -356,9 +394,57 @@ export class LayerCreation {
       });
       return node;
     } catch (cause) {
-      addition.cleanupErrors.push(...(await releaseLayer(adapter, handle, attachAttempted)));
+      addition.cleanupErrors.push(
+        ...(await this.releaseOwnedLayer(adapter, handle, resources, attachAttempted))
+      );
       throw cause;
     }
+  }
+
+  private async runFactory(
+    definition: LayerTypeDefinition,
+    config: LayerConfig,
+    addition: LayerAddition,
+    creation: LayerCreationContext
+  ): Promise<MapLayerHandle> {
+    const { signal, resources } = creation;
+    const close = () => {
+      // Collect the result when the factory actually unwinds, even if it ignored cancellation.
+      void resources.dispose().catch(() => {});
+    };
+    signal.addEventListener('abort', close, { once: true });
+    try {
+      signal.throwIfAborted();
+      return await definition.create(this.port.context(), config, creation);
+    } catch (cause) {
+      try {
+        await resources.dispose();
+      } catch (error) {
+        this.collectCleanupError(addition, error);
+      }
+      throw cause;
+    } finally {
+      signal.removeEventListener('abort', close);
+    }
+  }
+
+  private async releaseOwnedLayer(
+    adapter: MapAdapter,
+    handle: MapLayerHandle,
+    resources: ResourceScopeImpl,
+    attachAttempted: boolean
+  ): Promise<unknown[]> {
+    const errors = await releaseLayer(adapter, handle, attachAttempted);
+    try {
+      await resources.dispose();
+    } catch (error) {
+      if (error instanceof GISRuntimeError && error.cleanupErrors) {
+        errors.push(...error.cleanupErrors);
+      } else {
+        errors.push(error);
+      }
+    }
+    return errors;
   }
 
   private async addGroup(config: LayerConfig, addition: LayerAddition): Promise<LayerNode> {
@@ -378,7 +464,9 @@ export class LayerCreation {
 
     const group: LayerInstanceImpl = new LayerInstanceImpl({
       config,
+      transient: addition.transient,
       onDispose: async () => {
+        this.abortChildren(node);
         const errors: unknown[] = [];
         try {
           for (const { instance } of [...children].reverse()) {
@@ -389,9 +477,7 @@ export class LayerCreation {
             }
           }
         } finally {
-          if (this.tree.remove(node)) {
-            this.port.emit({ type: 'remove', id: config.id });
-          }
+          this.removePublished(node);
         }
         if (errors.length) {
           throw new GISRuntimeError({
@@ -419,6 +505,14 @@ export class LayerCreation {
       group.setZIndex(config.zIndex);
     }
     return node;
+  }
+
+  private removePublished(node: LayerNode): void {
+    this.port.batchMutation(() => {
+      if (this.tree.remove(node)) {
+        this.port.emit({ type: 'remove', id: node.instance.id });
+      }
+    });
   }
 
   private assertMutable(node: LayerNode): void {

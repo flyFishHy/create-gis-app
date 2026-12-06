@@ -1,0 +1,1 @@
+{"seq":1,"timestamp":null,"runId":"<run-id>","event":"RUN_CREATED","phase":"requirement","taskId":null,"attempt":null,"checkpointSeq":0,"evidence":[],"summary":"模板，不是真实事件","snapshot":{"branch":null,"head":null,"existingChanges":[],"fingerprint":null,"scope":"<真实范围与限制>"}}

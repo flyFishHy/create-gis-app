@@ -1,5 +1,5 @@
 import { ResourceScopeImpl } from '@gis-kit/gis-core';
-import type { AppContext, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
+import type { AppContext, DataSet, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
 import type { GeoJSONLayerConfig } from '../ol-layer-config.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import VectorLayer from 'ol/layer/Vector.js';
@@ -16,7 +16,8 @@ import { createVectorStyling } from './vector-styling.js';
 export async function createGeoJSONLayer(
   context: AppContext,
   config: GeoJSONLayerConfig,
-  getProjection: () => Projection
+  getProjection: () => Projection,
+  signal?: AbortSignal
 ): Promise<LayerBinding> {
   const source = config.source;
   const datasetId = `layer:${config.id}`;
@@ -27,8 +28,10 @@ export async function createGeoJSONLayer(
       resources,
       source.type === 'inline'
         ? { id: datasetId, type: 'inline', data: source.data }
-        : { id: datasetId, type: 'url', url: source.url }
+        : { id: datasetId, type: 'url', url: source.url },
+      signal
     );
+    signal?.throwIfAborted();
     const projection = getProjection();
     const format = new GeoJSON({ featureProjection: projection });
     const features = format.readFeatures(dataSet.data as Record<string, unknown>);
@@ -45,16 +48,29 @@ export async function createGeoJSONLayer(
       vector.setTimePredicate,
       resources
     );
-    bindVectorData(context, config.id, dataSet, vectorSource, format, properties, resources);
+    bindVectorData({
+      context,
+      layerId: config.id,
+      dataSet,
+      vectorSource,
+      format,
+      time: properties,
+      resources,
+    });
     resources.add(
       registerVectorSearch(context, config, vectorSource, projection, vector.matchesFeature)
     );
     const base = createLayerHandle(vectorLayer, config, {
       dispose: () => resources.dispose(),
       prepareUpdate: vector.prepareUpdate,
+      getInlineSource: () => readInlineSource(dataSet),
       capabilities: {
         opacity: createLayerOpacityCapability(vectorLayer),
-        styling: { ...vector.styling, thematic: true },
+        styling: {
+          ...vector.styling,
+          thematic: true,
+          getStyleDescriptor: properties.getStyleDescriptor,
+        },
         legend: vector.legend,
         feature: vector.feature,
         attributes: {
@@ -95,4 +111,10 @@ export async function createGeoJSONLayer(
     }
     throw error;
   }
+}
+
+function readInlineSource(dataSet: DataSet<JsonValue>): JsonValue | undefined {
+  return dataSet.status === 'ready' && dataSet.data !== undefined
+    ? { type: 'inline', data: dataSet.data }
+    : undefined;
 }

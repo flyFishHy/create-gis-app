@@ -4,7 +4,7 @@ import type { LayerConfig, MapLayerHandle } from '../src/types.js';
 import { createFakeLayerDefinition, createFakeMapPlugin, FakeMapAdapter } from './fake-map.js';
 
 describe('LayerService', () => {
-  it('rolls back the whole branch if its first snapshot cannot be read', async () => {
+  it('publishes the whole committed branch after retrying its first snapshot', async () => {
     const adapter = new FakeMapAdapter();
     const failure = new Error('metadata read failed');
     const getMetadata = vi
@@ -29,17 +29,22 @@ describe('LayerService', () => {
       children: [{ id: 'leaf', type: 'test' }],
     };
     await app.init({});
-    const events = vi.fn();
+    const events = vi.fn(() => app.context.state.snapshot().layers.map(({ id }) => id));
+    const diagnostic = vi.fn();
     app.layers.subscribe(events);
+    app.events.on('app:error', diagnostic);
     try {
-      await expect(app.layers.add(config)).rejects.toBe(failure);
-      expect(app.layers.getTree()).toEqual([]);
-      expect(app.context.state.snapshot().layers).toEqual([]);
-      expect(adapter.handles).toEqual([]);
-      expect(dispose).toHaveBeenCalledOnce();
-      expect(events).not.toHaveBeenCalled();
       await app.layers.add(config);
       expect(app.layers.getChildren('group').map(({ id }) => id)).toEqual(['leaf']);
+      expect(adapter.handles).toHaveLength(1);
+      expect(dispose).not.toHaveBeenCalled();
+      expect(diagnostic).toHaveBeenCalledExactlyOnceWith({
+        error: expect.objectContaining({ cause: failure, stage: 'layer-projection' }),
+      });
+      expect(events.mock.results.map(({ value }) => value)).toEqual([
+        ['leaf', 'group'],
+        ['leaf', 'group'],
+      ]);
     } finally {
       await app.dispose();
     }
@@ -201,6 +206,43 @@ describe('LayerService', () => {
       expect(attach).toHaveBeenCalledOnce();
       expect(disposed.mock.calls).toEqual([['existing'], ['pending']]);
       expect(app.layers.getChildren('group').map(({ id }) => id)).toEqual(['existing']);
+    } finally {
+      release();
+      await app.dispose();
+    }
+  });
+
+  it('releases the pending layer ID before clear resolves with a non-cooperative factory', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const dispose = vi.fn();
+    const app = createGISApp().use(
+      createFakeMapPlugin(undefined, {
+        test: {
+          async create() {
+            await gate;
+            return { setVisible() {}, setZIndex() {}, dispose };
+          },
+        },
+      })
+    );
+    await app.init({});
+    try {
+      const addition = app.layers.add({ id: 'reuse', type: 'test' });
+      const rejected = expect(addition).rejects.toMatchObject({ name: 'AbortError' });
+      const finished = vi.fn();
+      const clearing = app.layers.clear().then(finished);
+      await Promise.resolve();
+      expect(finished).not.toHaveBeenCalled();
+      release();
+      await clearing;
+      await rejected;
+      expect(dispose).toHaveBeenCalledOnce();
+      await expect(app.layers.add({ id: 'reuse', type: 'test' })).resolves.toMatchObject({
+        id: 'reuse',
+      });
     } finally {
       release();
       await app.dispose();

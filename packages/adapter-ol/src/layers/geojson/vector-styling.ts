@@ -150,9 +150,11 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
   let featureFilter: ((feature: Feature) => boolean) | undefined;
 
   const matchesTime = (feature: Feature) => !featureFilter || featureFilter(feature);
+  const matchesLegendFilter = (rule: ReturnType<typeof render.ruleFor>) =>
+    legendFilter === undefined || (rule?.id === legendFilter && rule !== render.legend?.noData);
   const matchesFeature = (feature: Feature) =>
     matchesTime(feature) &&
-    (legendFilter === undefined || render.ruleFor(feature)?.id === legendFilter);
+    (legendFilter === undefined || matchesLegendFilter(render.ruleFor(feature)));
   const applyVectorStyle = () => {
     if (legendFilter !== undefined && !render.rules.some(({ id }) => id === legendFilter)) {
       legendFilter = undefined;
@@ -163,7 +165,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
           return undefined;
         }
         const rule = render.ruleFor(feature);
-        if (legendFilter !== undefined && rule?.id !== legendFilter) {
+        if (!matchesLegendFilter(rule)) {
           return undefined;
         }
         return render.styleFor(feature, rule?.color);

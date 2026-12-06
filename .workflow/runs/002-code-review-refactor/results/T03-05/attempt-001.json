@@ -1,0 +1,25 @@
+{
+  "taskId": "T03-05",
+  "attempt": 1,
+  "timestamp": "2026-12-06T08:44:20.2094140+08:00",
+  "revisions": {
+    "planRevision": 1,
+    "requirementRevision": 1,
+    "designRevision": 1
+  },
+  "conclusion": "FAIL",
+  "checks": [
+    {
+      "id": "TC-03-05",
+      "status": "FAIL",
+      "evidence": [
+        "首次全仓 pnpm check 退出 0，354 通过、3 跳过；G6 发现导入、并列顺序、URL 凭据和事件版本等可复现问题。"
+      ]
+    }
+  ],
+  "review": {
+    "evidence": ["results/T03-05/review-fixes.md"],
+    "status": "FAIL",
+    "summary": "需收敛 F01–F06"
+  }
+}

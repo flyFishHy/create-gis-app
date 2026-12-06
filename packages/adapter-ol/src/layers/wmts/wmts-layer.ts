@@ -9,19 +9,26 @@ import { createTileLayerBinding } from '../common/tile-layer.js';
 
 export async function createWMTSLayer(
   data: DataService,
-  config: WMTSLayerConfig
+  config: WMTSLayerConfig,
+  signal?: AbortSignal
 ): Promise<LayerBinding> {
   const { url, layer, matrixSet } = config.source;
 
   const resources = new ResourceScopeImpl();
   let xml: string | undefined;
   try {
-    const capabilities = await loadOwnedDataSet<string>(data, resources, {
-      id: `wmts-capabilities:${config.id}`,
-      type: 'url',
-      format: 'text',
-      url,
-    });
+    const capabilities = await loadOwnedDataSet<string>(
+      data,
+      resources,
+      {
+        id: `wmts-capabilities:${config.id}`,
+        type: 'url',
+        format: 'text',
+        url,
+      },
+      signal
+    );
+    signal?.throwIfAborted();
     xml = capabilities.data;
   } finally {
     await resources.dispose();

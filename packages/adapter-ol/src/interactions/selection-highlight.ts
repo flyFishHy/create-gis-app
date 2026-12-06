@@ -10,6 +10,7 @@ import Fill from 'ol/style/Fill.js';
 import CircleStyle from 'ol/style/Circle.js';
 import type { FeatureReference, GISApp, Unsubscribe } from '@gis-kit/gis-core';
 import { findVectorFeature } from './feature-reference.js';
+import { isReplacingVectorData } from '../layers/geojson/vector-data-sync.js';
 import { watchToolColor } from '../tools/measurement-display.js';
 import { olTools } from '../tools/tool-definitions.js';
 
@@ -92,6 +93,9 @@ export class OLSelectionHighlight {
     );
     this.marker.setStyle(isToolResult ? this.toolStyle : undefined);
     const syncGeometry = () => {
+      if (isReplacingVectorData(source)) {
+        return;
+      }
       if (!source.hasFeature(feature) || !this.app.layers.canSelectFeature(reference)) {
         this.app.interactions.clearSelection();
         return;

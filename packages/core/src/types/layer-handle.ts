@@ -2,6 +2,8 @@ import type {
   FieldObservation,
   LayerField,
   LayerStyle,
+  LayerConfig,
+  LayerStyleDescriptor,
   LayerTimeDimension,
   LayerTimeFilter,
   LayerUpdate,
@@ -70,6 +72,17 @@ export interface MapLayerHandle
   dispose(): void | Promise<void>;
   getMetadata?(): Readonly<Record<string, unknown>>;
   readonly capabilities?: Readonly<Partial<LayerCapabilities>>;
+  readonly configExport?: LayerConfigExport;
+}
+
+export interface LayerConfigExport {
+  /** Pure projection of the options a successful engine update will commit. */
+  projectOptions?(
+    previous: LayerConfig['options'],
+    patch: NonNullable<LayerUpdate['options']>
+  ): LayerConfig['options'];
+  /** Read the adapter's current data in a source form that can recreate the layer. */
+  getInlineSource?(): LayerConfig['source'];
 }
 
 export type EngineLayerPatch = Omit<
@@ -97,6 +110,7 @@ export interface LayerCapabilities {
   readonly styling: Required<StylingMethods> & {
     /** The handle accepts complete base styles through its update hook. */
     readonly editable?: true;
+    getStyleDescriptor?(): LayerStyleDescriptor | undefined;
     /** True supports both rule types, or list the supported subset. */
     readonly thematic?: true | readonly ('category' | 'interval')[];
   };

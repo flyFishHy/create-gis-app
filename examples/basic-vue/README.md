@@ -15,6 +15,11 @@ choose **Edit selected result** from the toolbar to drag its vertices.
 
 The Settings popover saves appearance and configured layer edits in this
 browser. It can export the current configuration as JSON and import it again.
+Open the example with `?workspace=runtime-scene` to use a separate saved
+workspace that includes current business layers, view, grouping and order.
+The example preflights imported files using a temporary Runtime with the same
+plugins, then reloads with the staged configuration. The prior save remains
+available until the imported configuration mounts.
 
 The default `src/appConfig.json` loads **小区扇区** from a local sample of 1,464
 records at 120 simulated sites around the existing Denver survey station.

@@ -3,6 +3,12 @@ import { normalizeConfig, normalizeFilter } from '../src/sector/config.js';
 import { prepareSectors, recolorSectors } from '../src/sector/data/prepare.js';
 import { sectorGeometryStride } from '../src/sector/geometry.js';
 import { locateSector } from '../src/sector/picking.js';
+import {
+  frequencyInputs,
+  frequencyObservations,
+  intervalCases,
+} from '../../geojson-style-kit/test/matching-cases.js';
+import { readFrequency } from '../src/sector/data/values.js';
 
 const fields = { id: 'id', azimuth: 'heading', frequency: 'freq' };
 const cell = (id: string, freq: unknown, heading: unknown, metric?: unknown) => ({
@@ -13,6 +19,49 @@ const cell = (id: string, freq: unknown, heading: unknown, metric?: unknown) => 
 const collection = (...features: unknown[]) => ({ type: 'FeatureCollection', features });
 
 describe('prepareSectors', () => {
+  it('uses the frequency observations for layout and recolor without creating invalid frequency instances', () => {
+    const config = normalizeConfig({ fields });
+    const input = collection(
+      ...frequencyInputs.map((value, index) => cell(String(index), value, 0))
+    );
+    const snapshot = prepareSectors(input, config);
+    expect(snapshot.records.map(({ properties }) => readFrequency(properties.freq))).toEqual(
+      frequencyObservations
+    );
+    expect(snapshot.stats).toMatchObject({ valid: 3, skipped: 4, merged: 1, instances: 2 });
+    expect([...snapshot.frequency]).toEqual([1800, 3500]);
+    const recolored = recolorSectors(
+      snapshot.records,
+      { recordOffsets: snapshot.recordOffsets, recordRows: snapshot.recordRows, chunkCounts: [2] },
+      normalizeConfig({
+        fields,
+        style: {
+          fillColor: '#0000ff',
+          legend: {
+            type: 'category',
+            field: 'freq',
+            items: [{ value: 3500, color: '#ff0000' }],
+            noData: { color: '#00ff00' },
+          },
+        },
+      })
+    );
+    expect([...recolored.colors[0]]).toEqual([0, 0, 255, 255, 255, 0, 0, 255]);
+    expect(recolored.representativeRow).toEqual(snapshot.representativeRow);
+  });
+
+  it('keeps the native range upper endpoint open', () => {
+    const endpoint = intervalCases.find(({ name }) => name === 'final endpoint')!.value;
+    const config = normalizeConfig({
+      fields,
+      style: {
+        fillColor: '#0000ff',
+        legend: { type: 'range', field: 'metric', items: [{ min: 2, max: 4, color: '#ff0000' }] },
+      },
+    });
+    const snapshot = prepareSectors(collection(cell('edge', 3500, 0, endpoint)), config);
+    expect([...snapshot.chunks[0].colors]).toEqual([0, 0, 255, 255]);
+  });
   it('uses identical quantization for angles offset by full turns near half steps', () => {
     const config = normalizeConfig({ fields });
     for (const [a, b] of [

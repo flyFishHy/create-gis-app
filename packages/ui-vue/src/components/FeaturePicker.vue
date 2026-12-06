@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import type { FeaturePickCandidate, FeaturePickState } from '@gis-kit/gis-core';
 import { useAppState } from '../use-app-state.js';
 import { useGISApp } from '../use-gis-app.js';
@@ -12,6 +12,10 @@ const ui = useGISUI();
 const id = useId();
 const pick = shallowRef<FeaturePickState>();
 const layers = useAppState((snapshot) => snapshot.layers);
+const layerTitles = computed(() => new Map(layers.value.map((layer) => [layer.id, layer.title])));
+const pageSize = 15;
+const query = ref('');
+const page = ref(0);
 const overlay = ref<HTMLElement>();
 const surface = ref<HTMLElement>();
 const nativeTarget = shallowRef<HTMLElement>();
@@ -22,6 +26,8 @@ let removeNativePopup: (() => void) | undefined;
 
 onMounted(() => {
   unregister = app.interactions.registerFeaturePicker((value) => {
+    query.value = '';
+    page.value = 0;
     pick.value = value;
   });
 });
@@ -50,8 +56,8 @@ watch(
 );
 
 watch(
-  pick,
-  (value) => {
+  [pick, query, page],
+  ([value], [previousPick]) => {
     const host = overlay.value,
       panel = surface.value;
     if (!value || !host || !panel) {
@@ -77,7 +83,7 @@ watch(
       };
       tailSide.value = top >= pixelY ? 'top' : top + height <= pixelY ? 'bottom' : undefined;
     }
-    if (value.status === 'choices') {
+    if (value.status === 'choices' && value !== previousPick) {
       panel
         .querySelector<HTMLButtonElement>('.gis-ui-feature-picker-choice')
         ?.focus({ preventScroll: true });
@@ -97,6 +103,78 @@ function title(candidate: FeaturePickCandidate, index: number): string {
   return label === undefined
     ? `${ui.locale.t('featurePicker.untitled')} ${index + 1}`
     : String(label);
+}
+
+interface Choice {
+  candidate: FeaturePickCandidate;
+  key: string;
+  title: string;
+  layerTitle: string;
+  searchText: string;
+}
+
+const choices = computed(() => {
+  const groups = new Map<string, Choice[]>();
+  const identities = new Map<string, number>();
+  if (pick.value?.status !== 'choices') {
+    return [];
+  }
+  for (const [index, candidate] of pick.value.candidates.entries()) {
+    const { layerId, featureKey, id: featureId } = candidate;
+    const layerTitle = layerTitles.value.get(layerId) || layerId;
+    const label = title(candidate, index);
+    const identity = JSON.stringify([
+      candidate.source,
+      layerId,
+      featureKey !== undefined ? ['key', featureKey] : [typeof featureId, featureId ?? index],
+    ]);
+    const occurrence = identities.get(identity) ?? 0;
+    identities.set(identity, occurrence + 1);
+    const choice = {
+      candidate,
+      key: identity + ':' + occurrence,
+      title: label,
+      layerTitle,
+      searchText: [label, featureId, layerTitle, layerId].join(' ').toLocaleLowerCase(),
+    };
+    const group = groups.get(layerId);
+    if (group) {
+      group.push(choice);
+    } else {
+      groups.set(layerId, [choice]);
+    }
+  }
+  return Array.from(groups.values()).flat();
+});
+const hasSearch = computed(() => choices.value.length > pageSize);
+const matches = computed(() => {
+  const term = query.value.trim().toLocaleLowerCase();
+  return term ? choices.value.filter((choice) => choice.searchText.includes(term)) : choices.value;
+});
+const pageCount = computed(() => Math.max(1, Math.ceil(matches.value.length / pageSize)));
+const pageChoices = computed(() =>
+  matches.value.slice(page.value * pageSize, (page.value + 1) * pageSize)
+);
+function startsGroup(choice: Choice, index: number) {
+  return (
+    hasSearch.value && pageChoices.value[index - 1]?.candidate.layerId !== choice.candidate.layerId
+  );
+}
+watch(query, () => {
+  page.value = 0;
+});
+watch(
+  [query, page],
+  () => {
+    const viewport = surface.value?.querySelector<HTMLElement>('.gis-ui-scroll-viewport');
+    if (viewport) {
+      viewport.scrollTop = 0;
+    }
+  },
+  { flush: 'post' }
+);
+function changePage(offset: number) {
+  page.value = Math.max(0, Math.min(page.value + offset, pageCount.value - 1));
 }
 
 function focusMap() {
@@ -159,18 +237,46 @@ function choose(candidate: FeaturePickCandidate) {
         <p v-if="pick.status === 'choices' && pick.incomplete" role="status">
           {{ ui.locale.t('featurePicker.failed') }}
         </p>
-        <ScrollArea v-if="pick.status === 'choices'" class="gis-ui-feature-picker-list">
-          <ul>
-            <li v-for="(candidate, index) in pick.candidates" :key="index">
-              <button type="button" class="gis-ui-feature-picker-choice" @click="choose(candidate)">
-                <span>{{ title(candidate, index) }}</span>
-                <small>{{
-                  layers.find((layer) => layer.id === candidate.layerId)?.title || candidate.layerId
-                }}</small>
-              </button>
-            </li>
-          </ul>
-        </ScrollArea>
+        <template v-if="pick.status === 'choices'">
+          <div v-if="hasSearch" class="gis-ui-feature-picker-search">
+            <input
+              v-model="query"
+              type="search"
+              :placeholder="ui.locale.t('featurePicker.search')"
+              :aria-label="ui.locale.t('featurePicker.search')"
+            />
+            <small role="status"
+              >{{ ui.locale.t('featurePicker.results') }} {{ matches.length }}</small
+            >
+          </div>
+          <ScrollArea v-if="matches.length" class="gis-ui-feature-picker-list">
+            <ul>
+              <li v-for="(choice, index) in pageChoices" :key="choice.key">
+                <strong v-if="startsGroup(choice, index)" class="gis-ui-feature-picker-group">
+                  {{ choice.layerTitle }}
+                </strong>
+                <button
+                  type="button"
+                  class="gis-ui-feature-picker-choice"
+                  @click="choose(choice.candidate)"
+                >
+                  <span>{{ choice.title }}</span>
+                  <small v-if="!hasSearch">{{ choice.layerTitle }}</small>
+                </button>
+              </li>
+            </ul>
+          </ScrollArea>
+          <p v-else>{{ ui.locale.t('featurePicker.empty') }}</p>
+          <footer v-if="pageCount > 1" class="gis-ui-feature-picker-pages">
+            <button type="button" :aria-disabled="page === 0" @click="changePage(-1)">
+              {{ ui.locale.t('featurePicker.previous') }}
+            </button>
+            <span aria-live="polite">{{ page + 1 }} / {{ pageCount }}</span>
+            <button type="button" :aria-disabled="page + 1 === pageCount" @click="changePage(1)">
+              {{ ui.locale.t('featurePicker.next') }}
+            </button>
+          </footer>
+        </template>
       </section>
     </Teleport>
   </div>

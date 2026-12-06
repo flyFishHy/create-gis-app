@@ -1,0 +1,155 @@
+{
+  "taskId": "T-001",
+  "attempt": 1,
+  "timestamp": "2026-01-01T09:08:00+00:00",
+  "requirementRevision": 1,
+  "designRevision": 2,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "example",
+    "head": "0000000000000000000000000000000000000000",
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "b23cb2a7c49c7e1f529b3ce5d352a75956cd2580eef0516f3230f4b244ad4cf3",
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "3b5c8b1e7d5026e6f47743a042c9ab4bb5d8079db5f5f24722af50d46c06dc9c"
+        },
+        {
+          "path": "src/grid.ts",
+          "sha256": "11757d5a00842c692366dae4c47adda448d4b0eeb45db2219bcb18b665eacddb"
+        },
+        {
+          "path": "tests/grid.test.ts",
+          "sha256": "1d86b031416e1323b89b772194330074cb8a88307c85664bf48a94b6896a2f58"
+        }
+      ]
+    },
+    "files": [
+      "package.json",
+      "src/grid.ts",
+      "tests/grid.test.ts"
+    ]
+  },
+  "checks": [
+    {
+      "id": "TC-001",
+      "status": "PASS",
+      "required": true,
+      "method": "检查任务起点、Git Diff 及未跟踪文件",
+      "cwd": ".",
+      "startedAt": "2026-01-01T09:07:00+00:00",
+      "finishedAt": "2026-01-01T09:08:00+00:00",
+      "exitCode": null,
+      "scope": "T-001",
+      "summary": "模拟：符合预期",
+      "evidence": [
+        "results/T-001/result.md"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-002",
+      "status": "PASS",
+      "required": true,
+      "method": "pnpm lint",
+      "cwd": ".",
+      "startedAt": "2026-01-01T09:07:00+00:00",
+      "finishedAt": "2026-01-01T09:08:00+00:00",
+      "exitCode": 0,
+      "scope": "T-001",
+      "summary": "模拟：符合预期",
+      "evidence": [
+        "results/T-001/result.md"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-003",
+      "status": "PASS",
+      "required": true,
+      "method": "pnpm typecheck",
+      "cwd": ".",
+      "startedAt": "2026-01-01T09:07:00+00:00",
+      "finishedAt": "2026-01-01T09:08:00+00:00",
+      "exitCode": 0,
+      "scope": "T-001",
+      "summary": "模拟：符合预期",
+      "evidence": [
+        "results/T-001/result.md"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-004",
+      "status": "FAIL",
+      "required": true,
+      "method": "pnpm test",
+      "cwd": ".",
+      "startedAt": "2026-01-01T09:07:00+00:00",
+      "finishedAt": "2026-01-01T09:08:00+00:00",
+      "exitCode": 1,
+      "scope": "T-001",
+      "summary": "模拟：负坐标断言失败",
+      "evidence": [
+        "results/T-001/result.md"
+      ],
+      "reason": "模拟断言不符",
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-005",
+      "status": "NOT_RUN",
+      "required": true,
+      "method": "任务代码自审",
+      "cwd": ".",
+      "startedAt": null,
+      "finishedAt": null,
+      "exitCode": null,
+      "scope": "T-001",
+      "summary": "模拟：失败后尚未审查",
+      "evidence": [
+        "results/T-001/result.md"
+      ],
+      "reason": "等待修复",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-001",
+      "status": "FAIL",
+      "checkIds": [
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005"
+      ],
+      "expected": "已知坐标、空输入和非法尺寸符合 AC-001；不新增依赖",
+      "actual": "模拟：负坐标被归到零网格",
+      "evidence": [
+        "results/T-001/result.md"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "NOT_RUN",
+    "findings": []
+  },
+  "conclusion": "FAIL",
+  "environment": {
+    "description": "模拟环境，工具版本和实际系统未测，不能作为真实复用证据"
+  },
+  "retry": null
+}

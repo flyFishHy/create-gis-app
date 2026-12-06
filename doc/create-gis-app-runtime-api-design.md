@@ -777,8 +777,8 @@ Vue 图例编辑绑定打开时的 LayerInstance，通过实例的 `update` 提�
 快照，包含子层、样式及内联数据。图层工厂负责解释各自的数据源字段。
 
 排序中途失败时 Core 保留最近一次已提交的列表顺序。引擎恢复后可重新提交完整顺序，
-同步引擎集合和叶子 zIndex。DataSet 是权威数据，OL 矢量同步失败会发出
-`app:error`，后续成功的数据更新可从完整数据重建矢量源。
+同步引擎集合和叶子 zIndex。DataSet 是权威数据。OL 写入失败时，同步数据参与者
+按逆序恢复已尝试的引擎写入，调用方收到原始错误及可能的回滚清理错误。
 
 ``` ts
 export interface LayerConfig {
@@ -975,6 +975,8 @@ OpenLayers 每个地图实例监听一次 `singleclick`，收集本地候选以�
 仍用 `FeatureReference` 保存最终选中项。图层变化、后续点击、工具切换或组件卸载
 会中断旧查询。视图变化中断进行中的查询。支持坐标浮层的 Adapter 可以在平移时
 保留已完成的候选，缩放、旋转或切换投影时关闭候选。
+Vue 按图层首次出现的顺序分组，组内保留候选顺序，每页最多 15 条。候选较多时，
+搜索覆盖所有候选的标题、ID 和图层名称，提交时沿用原候选的 ID 类型。
 
 `MapService.addPopupOverlay` 通过可选的 Adapter 能力挂载坐标浮层并返回清理函数。
 OpenLayers 使用原生 `Overlay` 跟踪位置，靠近边缘时调整弹框位置，地图范围外时隐藏。
@@ -1720,7 +1722,7 @@ Teleport 内容随 Vue 组件卸载清理，不新增 Core 服务或地图引擎
 - Runtime 数据加载、图层添加和工具激活在 initializing、ready、mounted、unmounted 状态可用。
 - 图层创建期间预留 ID，setOrder 同步 list 顺序；组的 childIds 仅返回仍存在的子图层。图层实例和快照的 `ownVisible` 表示自身开关，`visible` 和显隐事件表示祖先组共同约束后的有效显隐。组显隐保留子层偏好，空组也可保持开启。向隐藏组新增子层时保留配置开关，按父组有效显隐初始化。
 - 领域事件的观察者异常转为 app:error，不回滚已提交状态；app:error 观察者自身异常隔离。
-- DataSet.subscribe 通知 update；OL GeoJSON 重新解析并刷新 Source，删除时移除订阅。失败的图层私有数据集回滚，可同 ID 重试。
+- DataSet.subscribe 在更新成功后通知。OL GeoJSON 在同步参与者的 prepare 中解析一次，写入失败恢复旧 Source 内容。图层删除时释放订阅与自有数据集。
 - OL Adapter 将点击拾取转成 FeatureReference；激活工具时暂停拾取，隐藏/移除已选图层会清空选择。排序保留工具临时图层。
 - createOLAdapter() 内部注册绘制、测量、删除及清空能力，不再公开 createOLTools；tools:false 可关闭工具安装。
 - useOLTools(app) 提供 list/subscribe/cancel/undo/clear；结果包含工具 ID、几何、投影、数值和单位。cancel 保留结果，clear 清空全部结果。结果由插件持有，不随 Vue UI 卸载消失。
@@ -1731,8 +1733,9 @@ Teleport 内容随 Vue 组件卸载清理，不新增 Core 服务或地图引擎
 ### 所有权、更新与结果管理
 
 - GROUP 子成员按实例身份判断；删除子图层后同 ID 新建实例不会被旧组显隐或删除。
-- DataSet.validate 注册纯同步校验器；update 先执行全部校验再提交。校验抛错时保留旧 data/status，不通知观察者。GeoJSON Adapter 注册解析校验器；普通订阅者异常汇报 app:error，继续通知其余订阅者。
-- dispose 首先禁止新建任务，取消数据请求并等待数据/图层创建任务完成清理；之后按逆依赖清理插件，再清理业务图层、地图与根作用域。自定义异步 LayerType/Processor 必须自行保证任务能结束；Runtime 不会强制终止任意 Promise。
+- DataSet.validate 注册纯同步校验器。关键引擎消费者通过 registerUpdateParticipant 参与准备、应用与回滚。普通订阅者异常汇报 app:error，并继续通知其余订阅者。
+- dispose 收到请求时立即禁止新写入并通知数据加载、图层创建和异步更新取消。旧工厂可以保留二参签名。Runtime 在第三参提供创建信号和独立 ResourceScope；等待旧工厂实际退出后清理迟到 Handle，再按逆序释放插件、业务图层、地图和根作用域。
+- 引擎和领域状态提交后再投影。投影失败报告诊断并重试一次；持续失败保留最后有效快照，并省略与失败投影对应的事件。
 - 图层卸载分别尝试 adapter.removeLayer 与 handle.dispose，汇总错误；实例 dispose 的并发调用共享同一个清理 Promise。
 - OLToolsController 新增 get/remove/select/selected/updateGeometry/exportResults/importResults。结果 ID 与 Feature ID 一致；选中结果高亮，删除只作用于指定 ID。几何修改先校验并重新计算，导入批次先校验全部记录再提交，拒绝重复 ID 和不同于地图的投影。公开结果为拷贝。
 - Draw 不再自行提交 Source：插件校验后统一写入 Source 和结果集合，再通知 UI。测量值按 m、m²、° 保存；拒绝空几何、非有限坐标、零长度线、零面积面及重复角点。
@@ -1828,6 +1831,13 @@ LayerInstance.getFieldValues(field) 通过可选 handle 能力按需读取当前
 LayerInstance.getFieldObservations(field) 通过可选 attributes 能力读取已加载源的完整字段观测，
 每个 Feature 一项并保留重复值。缺字段和显式空值分别用 undefined 和 null 表达，
 非标量和非有限值用冻结的无效标记表示。观测快照独立于渲染过滤，生成后不进入 AppState。
+专题严格匹配共享用例覆盖标量类型、缺失、无效、未匹配及区间端点。GeoJSON 的
+渲染、选择和本地搜索使用同一普通规则过滤判定。Sector 官方插件继续支持归一化
+后的频点类别，原生区间右端保持开放。
+
+场景导出读取当前已提交的图层树和视角，与 AppState 投影分开。图层创建时记录
+其有效样式和图例，供后续重置。已提交的实时配置导出使用声明源，或按显式选项
+读取适配器支持的数据快照。运行时临时工具分组不会进入场景。
 详情见 [Runtime 图例编辑集成设计](./thematic-runtime-integration-design.md)。
 上述契约取代历史 options.style 与“分类渲染未实现”的描述。
 

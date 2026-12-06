@@ -1,5 +1,10 @@
 import type { MapAdapter, MapConfig, MapService } from './map.js';
-import type { LayerConfig, LayerService, LayerTypeDefinition } from './layer.js';
+import type {
+  ExportLayerConfigOptions,
+  LayerConfig,
+  LayerService,
+  LayerTypeDefinition,
+} from './layer.js';
 import type { DataProcessor, DataService, DataSourceConfig } from './data.js';
 import type { UIAdapter, UIConfig } from './ui.js';
 import type { GISRuntimeError } from '../errors.js';
@@ -64,6 +69,7 @@ export interface GISApp {
   unmount(): Promise<void>;
   dispose(): Promise<void>;
   getPlugin(name: string): PluginInstance | undefined;
+  exportScene(options?: ExportLayerConfigOptions): Readonly<GISAppConfig>;
 }
 
 export interface AppContext {

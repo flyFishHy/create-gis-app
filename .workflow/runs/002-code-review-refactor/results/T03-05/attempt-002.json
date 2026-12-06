@@ -1,0 +1,25 @@
+{
+  "taskId": "T03-05",
+  "attempt": 2,
+  "timestamp": "2026-12-06T08:44:20.2094140+08:00",
+  "revisions": {
+    "planRevision": 1,
+    "requirementRevision": 1,
+    "designRevision": 1
+  },
+  "conclusion": "FAIL",
+  "checks": [
+    {
+      "id": "TC-03-05",
+      "status": "FAIL",
+      "evidence": [
+        "全仓 358 通过、1 失败、3 跳过。候选 ready 变更后在挂载前退出时，自动保存仍可覆盖旧档。已修复，定向 8 通过。"
+      ]
+    }
+  ],
+  "review": {
+    "evidence": ["results/T03-05/review-fixes.md"],
+    "status": "FAIL",
+    "summary": "需要最终全仓验证"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "snapshot": {
+    "fingerprint": {
+      "algorithm": "sha256",
+      "files": [
+        {
+          "path": "doc/create-gis-app-code-review-refactor-2026-12-05.md",
+          "sha256": "ef087e7a14ef4ecf73e9212d225fce5f884cdfd575bb4b7e1fcce6bdaef974d9"
+        }
+      ]
+    },
+    "head": "6111079fed7d53ef8ca2419e2f99532279c5b504"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "id": "TC-00-02",
+      "exitCode": 0,
+      "method": "pnpm check",
+      "observed": "pnpm check 退出 0，331 项通过、3 项默认跳过；单跑可选性能测试 4 项通过。"
+    }
+  ],
+  "timestamp": "2026-12-05T21:32:35.9417646+08:00",
+  "acceptance": [
+    {
+      "status": "PASS",
+      "id": "TA-00-02",
+      "evidence": ["baseline.md"]
+    }
+  ],
+  "conclusion": "PASS",
+  "attempt": 1,
+  "taskId": "T00-02",
+  "review": {
+    "status": "PASS",
+    "findings": []
+  }
+}

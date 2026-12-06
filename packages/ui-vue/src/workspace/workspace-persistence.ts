@@ -1,15 +1,22 @@
 import { GISRuntimeError, type GISApp, type ResourceScope } from '@gis-kit/gis-core';
 import {
+  browserWorkspaceOptions,
   captureWorkspaceConfig,
+  commitWorkspaceImport,
+  isLoadedWorkspaceImport,
   rememberWorkspaceLayers,
   workspacePreferences,
 } from '../workspace-config.js';
+import type { VueUIOptions } from '../types.js';
 
 const SAVE_DELAY_MS = 250;
 
 export function registerWorkspacePersistence(
   runtime: GISApp,
-  key: string | undefined,
+  {
+    workspaceStorageKey: key,
+    workspaceConfig,
+  }: Pick<VueUIOptions, 'workspaceStorageKey' | 'workspaceConfig'>,
   resources: ResourceScope
 ): void {
   resources.add(runtime.events.once('app:ready', () => rememberWorkspaceLayers(runtime)));
@@ -17,6 +24,8 @@ export function registerWorkspacePersistence(
     return;
   }
   const storageKey = key;
+  const options = browserWorkspaceOptions(workspaceConfig);
+  let awaitingImportMount = isLoadedWorkspaceImport(storageKey, runtime.config);
   let last = runtime.context.state.snapshot();
   let lastPreferences: string | undefined;
   let baseline: string | undefined;
@@ -51,6 +60,17 @@ export function registerWorkspacePersistence(
   const unsubscribe = runtime.context.state.subscribe((next) => {
     const previous = last;
     last = next;
+    if (awaitingImportMount) {
+      if (next.status !== 'mounted') {
+        return;
+      }
+      awaitingImportMount = false;
+      try {
+        commitWorkspaceImport(storageKey, runtime.config);
+      } catch (cause) {
+        report(cause);
+      }
+    }
     if (next.status !== 'ready' && next.status !== 'mounted' && next.status !== 'unmounted') {
       return;
     }
@@ -62,9 +82,9 @@ export function registerWorkspacePersistence(
     lastPreferences = preferences;
     try {
       if (baseline === undefined) {
-        baseline = JSON.stringify(captureWorkspaceConfig(runtime));
+        baseline = JSON.stringify(captureWorkspaceConfig(runtime, options));
       } else if (changed) {
-        const serialized = JSON.stringify(captureWorkspaceConfig(runtime));
+        const serialized = JSON.stringify(captureWorkspaceConfig(runtime, options));
         if (serialized !== pending) {
           clearTimeout(timer);
           pending = serialized === baseline ? undefined : serialized;
@@ -74,6 +94,8 @@ export function registerWorkspacePersistence(
         }
       }
     } catch (cause) {
+      clearTimeout(timer);
+      pending = undefined;
       report(cause);
     }
     if (next.status === 'unmounted' && previous.status !== 'unmounted') {

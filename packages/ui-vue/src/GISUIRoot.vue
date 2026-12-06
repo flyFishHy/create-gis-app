@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue';
-import type { Component, ShallowRef } from 'vue';
-import type { GISApp } from '@gis-kit/gis-core';
-import type { GISUIContext } from './types.js';
+import type { VueUIRootProps } from './adapter/vue-ui-adapter.js';
 import { regionWidth } from './panels/panel-size.js';
 import { GISAppKey } from './injection.js';
 import { GISUIContextKey, DockedPanelMotionKey } from './ui-context.js';
@@ -13,20 +11,11 @@ import PanelRegion from './components/PanelRegion.vue';
 import DashboardAppearance from './components/DashboardAppearance.vue';
 import PanelHost from './components/PanelHost.vue';
 import DashboardLayout from './layouts/DashboardLayout.vue';
-import type { BuiltinLayoutName } from './types.js';
 import { routePanels } from './layouts/layout-regions.js';
 import { useWorkspaceTheme } from './workspace/use-workspace-theme.js';
 import { useWorkspaceShortcuts } from './workspace/use-workspace-shortcuts.js';
 
-const props = defineProps<{
-  runtime: GISApp;
-  ui: GISUIContext;
-  activeLayout: Readonly<ShallowRef<string>>;
-  customLayout?: Component;
-  changeLayout?: (layout: BuiltinLayoutName) => void;
-  workspaceStorageKey?: string;
-  appProps: Record<string, unknown>;
-}>();
+const props = defineProps<VueUIRootProps>();
 
 provide(GISAppKey, props.runtime);
 provide(GISUIContextKey, props.ui);
@@ -90,6 +79,8 @@ const handleKeydown = useWorkspaceShortcuts(props.runtime);
           :layout="layout"
           :change-layout="changeLayout"
           :workspace-storage-key="workspaceStorageKey"
+          :workspace-config="workspaceConfig"
+          :prepare-workspace-import="prepareWorkspaceImport"
         />
       </div>
     </template>

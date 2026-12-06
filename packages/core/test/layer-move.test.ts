@@ -48,7 +48,12 @@ it('moves siblings in back-to-front order and keeps group descendants contiguous
     app.layers.move('empty', { targetId: 'right', position: 'before' });
     expect(app.layers.getTree().map(({ id }) => id)).toEqual(['empty', 'right', 'left']);
     expect(app.layers.getTree()[2]?.children.map(({ id }) => id)).toEqual(['second', 'first']);
-    expect(events.mock.calls).toEqual(Array.from({ length: 3 }, () => [{ type: 'order' }]));
+    const finalRevision = app.context.state.snapshot().revision;
+    expect(events.mock.calls).toEqual(
+      Array.from({ length: 3 }, (_, index) => [
+        { type: 'order', revision: finalRevision - 2 + index },
+      ])
+    );
   } finally {
     await app.dispose();
   }

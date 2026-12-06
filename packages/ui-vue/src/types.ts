@@ -1,5 +1,6 @@
 import type { Component } from 'vue';
-import type { UIConfig, SearchService } from '@gis-kit/gis-core';
+import type { GISAppConfig, UIConfig, SearchService } from '@gis-kit/gis-core';
+import type { WorkspaceConfigOptions } from './workspace-config.js';
 import type {
   FeatureReference,
   LegendDefinition,
@@ -177,6 +178,9 @@ export interface GISUIContext {
 
 export interface VueUIOptions {
   workspaceStorageKey?: string;
+  workspaceConfig?: WorkspaceConfigOptions;
+  /** Optional host migration and preflight before the imported workspace is saved. */
+  prepareWorkspaceImport?: (config: Readonly<GISAppConfig>) => GISAppConfig | Promise<GISAppConfig>;
   config?: UIConfig;
   layouts?: Readonly<Record<string, Component>>;
   panelDefinitions?: readonly VuePanelDefinition[];

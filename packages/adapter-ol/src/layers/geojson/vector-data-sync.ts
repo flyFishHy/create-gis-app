@@ -6,42 +6,87 @@ import type {
   LayerTimeFilter,
   ResourceScope,
 } from '@gis-kit/gis-core';
+import type Feature from 'ol/Feature.js';
 import type GeoJSON from 'ol/format/GeoJSON.js';
 import type VectorSource from 'ol/source/Vector.js';
+import { runCleanups } from '../../lifecycle/run-cleanups.js';
 
-export function bindVectorData(
-  context: Pick<AppContext, 'layers' | 'interactions'>,
-  layerId: string,
-  dataSet: DataSet<JsonValue>,
-  vectorSource: VectorSource,
-  format: GeoJSON,
+// Native source events run synchronously even while Runtime is staging a data change.
+const replacing = new WeakSet<VectorSource>();
+
+export function isReplacingVectorData(source: VectorSource): boolean {
+  return replacing.has(source);
+}
+
+interface VectorDataBinding {
+  context: Pick<AppContext, 'layers' | 'interactions'>;
+  layerId: string;
+  dataSet: DataSet<JsonValue>;
+  vectorSource: VectorSource;
+  format: GeoJSON;
   time: {
     getTimeDimensions(): readonly LayerTimeDimension[];
     getTimeFilter(): LayerTimeFilter | undefined;
-  },
-  resources: ResourceScope
-): void {
-  const unvalidate = dataSet.validate((data) => {
-    format.readFeatures(data as Record<string, unknown>);
-  });
-  resources.add(unvalidate);
-  const unsubscribe = dataSet.subscribe((data) => {
-    const next = format.readFeatures(data as Record<string, unknown>);
-    vectorSource.clear();
-    vectorSource.addFeatures(next);
-    const selected = context.interactions.getSelection();
-    if (selected?.layerId === layerId && (!selected.source || selected.source === 'layer')) {
-      context.interactions.clearSelection();
-    }
-    // Re-apply the optional filter and publish a layer revision after the
-    // source changes so time dimensions and data-derived extents update UI.
-    const previousFilter = time.getTimeFilter();
-    const nextFilter =
-      previousFilter &&
-      time.getTimeDimensions().some((dimension) => dimension.field === previousFilter.field)
-        ? previousFilter
-        : undefined;
-    context.layers.get(layerId)?.setTimeFilter(nextFilter);
-  });
-  resources.add(unsubscribe);
+    setTimeFilter(filter: LayerTimeFilter | undefined): void;
+  };
+  resources: ResourceScope;
+}
+
+function replaceFeatures(source: VectorSource, features: Feature[]): void {
+  source.clear();
+  source.addFeatures(features);
+}
+
+function clearObsoleteSelection(context: VectorDataBinding['context'], layerId: string): void {
+  const selected = context.interactions.getSelection();
+  if (selected?.layerId === layerId && (!selected.source || selected.source === 'layer')) {
+    context.interactions.clearSelection();
+  }
+}
+
+export function bindVectorData(binding: VectorDataBinding): void {
+  const { context, layerId, dataSet, vectorSource, format, time, resources } = binding;
+  if (!dataSet.registerUpdateParticipant) {
+    throw new Error('GeoJSON requires transactional dataset updates.');
+  }
+  resources.add(
+    dataSet.registerUpdateParticipant((data) => {
+      const next = format.readFeatures(data as Record<string, unknown>);
+      const previous = vectorSource.getFeatures();
+      const previousFilter = time.getTimeFilter();
+      const change = context.layers.get(layerId)?.beginDataChange?.();
+      return {
+        apply() {
+          replacing.add(vectorSource);
+          replaceFeatures(vectorSource, next);
+          if (
+            previousFilter &&
+            !time.getTimeDimensions().some(({ field }) => field === previousFilter.field)
+          ) {
+            time.setTimeFilter(undefined);
+          }
+        },
+        rollback() {
+          const errors = runCleanups([
+            () => replaceFeatures(vectorSource, previous),
+            () => time.setTimeFilter(previousFilter),
+          ]);
+          if (errors.length) {
+            throw new AggregateError(
+              errors,
+              'Could not restore the previous GeoJSON features and filter.'
+            );
+          }
+        },
+        afterCommit() {
+          change?.commit();
+          clearObsoleteSelection(context, layerId);
+        },
+        dispose() {
+          replacing.delete(vectorSource);
+          change?.dispose();
+        },
+      };
+    })
+  );
 }

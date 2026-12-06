@@ -1,0 +1,38 @@
+{
+  "snapshot": {
+    "fingerprint": {
+      "algorithm": "sha256",
+      "files": [
+        {
+          "path": "doc/create-gis-app-code-review-refactor-2026-12-05.md",
+          "sha256": "ef087e7a14ef4ecf73e9212d225fce5f884cdfd575bb4b7e1fcce6bdaef974d9"
+        }
+      ]
+    },
+    "head": "6111079fed7d53ef8ca2419e2f99532279c5b504"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "id": "TC-00-01",
+      "exitCode": 0,
+      "method": "git status --short、git rev-parse HEAD、现有 run 的 progress.md",
+      "observed": "实际 HEAD 与设计一致。已有 run 已完成。起始唯一未跟踪文件为审查稿。"
+    }
+  ],
+  "timestamp": "2026-12-05T21:32:35.9417646+08:00",
+  "acceptance": [
+    {
+      "status": "PASS",
+      "id": "TA-00-01",
+      "evidence": ["baseline.md"]
+    }
+  ],
+  "conclusion": "PASS",
+  "attempt": 1,
+  "taskId": "T00-01",
+  "review": {
+    "status": "PASS",
+    "findings": []
+  }
+}

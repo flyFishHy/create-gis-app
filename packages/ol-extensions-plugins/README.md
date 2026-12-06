@@ -33,7 +33,11 @@ TypeScript 可使用导出的 `SectorLayerConfig` 和 `SectorSourceConfig`。配
 | `style` | `fillColor`、`fillOpacity`、`strokeColor`、`strokeOpacity`、`strokeWidth`。更新时省略某个属性会恢复其默认值。 |
 | `legend` | `useLayerStyle` 单符号，或指定频点字段的 `category`，分类值必须是有限正数。多方案在生效时校验。 |
 
-地图 View 采用 EPSG:3857，浏览器需支持 WebGL2。URL 数据由 Worker 加载。默认初次加载超时为 120 秒，到期会销毁未完成的图层。图层就绪后由 Runtime 负责其挂载和移除。应用关闭仍遵循 Runtime 操作队列。
+UI 通过样式能力读取 Sector 符号及可编辑的五个字段。
+场景按引用导出时保留 Sector 声明源、字段映射和几何配置。Sector Worker
+没有提供实时数据内联快照。
+
+地图 View 采用 EPSG:3857，浏览器需支持 WebGL2。URL 数据由 Worker 加载。默认初次加载超时为 120 秒，到期会销毁未完成的图层。图层就绪后由 Runtime 负责其挂载和移除。应用关闭或取消待创建图层时，Runtime 立即通知插件终止正在加载的 Worker，再按操作队列释放资源。
 
 自动图例使用已接受业务记录的频点观测。数值字符串统一为数字，同频点重复记录和未绘制记录均计入统计。按需从图层实例读取 `getFieldObservations(field)`，使用 `getFieldValues(field)` 获取去重排序的候选。未匹配分类值使用基础样式。
 

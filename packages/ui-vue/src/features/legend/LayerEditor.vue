@@ -19,6 +19,14 @@ const { alive, conflict, base, saving, error, editorKey, reload, submit } = useL
   () => emit('close')
 );
 const labels = computed(() => legendEditorLabels(ui.locale));
+const symbol = () => layerSymbol(props.layer);
+const editableUniformStyle = computed(() => {
+  const descriptor = props.layer.getStyleDescriptor?.();
+  const color = symbol() === 'line' ? 'strokeColor' : 'fillColor';
+  return descriptor && !descriptor.editableProperties.includes(color)
+    ? undefined
+    : base.value.style;
+});
 const { editing, open, close } = useLayerStyleDialog(useGISApp());
 const initialDraft = shallowRef<LegendEditorDraft>();
 
@@ -51,14 +59,14 @@ function closeSettings(saved: boolean) {
       <LegendEditor
         :key="editorKey"
         :legend="base.legend"
-        :layer-style="base.style"
-        :symbol-style="base.style ? undefined : layer.style"
+        :layer-style="editableUniformStyle"
+        :symbol-style="editableUniformStyle ? undefined : layer.style"
         :title="layer.title || layer.id"
         quick
         :default-legend="!!base.legend && base.legend.id === layer.defaultLegendId"
         :style-settings="layer.supportsStyleEditing?.()"
         :get-field-values="(field) => layer.getFieldValues(field)"
-        :symbol="layerSymbol(layer.getMetadata().geometryType, layer.type)"
+        :symbol="symbol()"
         :labels="labels"
         :saving="saving"
         :blocked="conflict || !!editing"

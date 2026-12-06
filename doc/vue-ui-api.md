@@ -298,8 +298,12 @@ See [the time picker design and public API](timepicker.md).
 
 Set `createVueUI({ workspaceStorageKey })` and pass
 `loadWorkspaceConfig(workspaceStorageKey, defaults)` to `app.init()` to enable
-browser-local saving. Settings adds JSON export and import. Import validates the
-configuration and reloads the workspace. `captureWorkspaceConfig(app)` captures
+browser-local saving. Settings adds JSON export and import. Import checks the
+file and required layer types before staging it for the next load. The browser
+keeps the previous saved workspace until the candidate has mounted. A host
+can supply `prepareWorkspaceImport(config)` to migrate older data and validate
+the prepared configuration while the current workspace is available.
+`captureWorkspaceConfig(app)` captures
 theme, language, layout and the current title, own visibility, opacity, order,
 legend and style of surviving configured layers. A child keeps its own visibility
 setting even under a hidden group. With `createVueUI`, replacing a layer at runtime
@@ -308,6 +312,19 @@ layers, time selection and panel visibility are outside the saved configuration.
 Auto-save waits 250 ms after the latest recoverable change and writes pending
 changes on Runtime unmount or disposal. Explicit export captures immediately.
 The restored configuration becomes the baseline for the new session.
+
+Set `workspaceConfig: { mode: 'runtime-scene' }` in `createVueUI()` to use Core
+scene export for both the Settings export and auto-save. Direct API callers can
+pass the same options to `captureWorkspaceConfig(app, options)`. Scene mode
+includes current business layers, tree order, committed options and the current
+view at capture time. Layer or preference changes trigger auto-save. A map
+movement by itself does not. The browser uses the document base for portable
+resource URLs and the declared source references by default. Optional
+`dataPolicy: 'inline-live'` requests supported live sources. Failed capture or
+quota errors preserve the saved configuration.
+
+The legend card's Reset action restores the layer instance's creation
+appearance. Cancel in the editor restores the state at the start of the edit.
 
 Toolbar includes zoom plus known drawing/measurement/delete/clear buttons. It uses
 InteractionService.hasTool/canActivateTool, not OL imports or OL state slices.

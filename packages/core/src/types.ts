@@ -1,5 +1,8 @@
 export type {
   LayerConfig,
+  LayerAppearance,
+  ExportLayerConfigOptions,
+  LayerAddOptions,
   FieldObservation,
   LayerField,
   LayerInstance,
@@ -8,14 +11,19 @@ export type {
   LayerLegendEntry,
   LayerService,
   LayerStyle,
+  LayerStyleDescriptor,
+  LayerStyleSymbol,
   LayerTimeDimension,
   LayerTimeFilter,
   LayerTreeItem,
   LayerTypeDefinition,
+  LayerCreationContext,
+  LayerDataChange,
   LayerUpdate,
 } from './types/layer.js';
 export type {
   EngineLayerPatch,
+  LayerConfigExport,
   LayerCapabilities,
   LayerOpacityCapability,
   MapLayerHandle,
@@ -68,6 +76,8 @@ export type {
 export type {
   DataSourceConfig,
   DataLoadOptions,
+  DataChangeParticipant,
+  PreparedDataChange,
   DataSet,
   DataService,
   DataProcessor,

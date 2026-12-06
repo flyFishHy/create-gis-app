@@ -155,6 +155,7 @@ it.each(['service', 'instance'] as const)(
     try {
       const layer = app.layers.get('one')!;
       const timeline: unknown[] = [];
+      const initialRevision = app.context.state.snapshot().revision;
       const snapshotVersion = () => app.context.state.snapshot().layers[0]?.version;
       app.context.state.subscribe((snapshot) =>
         timeline.push(['state', snapshot.layers[0]?.version])
@@ -179,20 +180,55 @@ it.each(['service', 'instance'] as const)(
       await target.update({ title: 'Visible', visible: true });
       expect(timeline).toEqual([
         ['state', 1],
-        ['app visibility', { layerId: 'one', visible: false }, 1],
-        ['service', { type: 'visibility', id: 'one', visible: false }, 1],
+        ['app visibility', { layerId: 'one', visible: false, revision: initialRevision + 1 }, 1],
+        [
+          'service',
+          { type: 'visibility', id: 'one', visible: false, revision: initialRevision + 1 },
+          1,
+        ],
         ['state', 2],
-        ['app update', { layerId: 'one' }, 2],
-        ['service', { type: 'update', id: 'one' }, 2],
+        ['app update', { layerId: 'one', revision: initialRevision + 2 }, 2],
+        ['service', { type: 'update', id: 'one', revision: initialRevision + 2 }, 2],
         ['state', 3],
-        ['app visibility', { layerId: 'one', visible: true }, 3],
-        ['service', { type: 'visibility', id: 'one', visible: true }, 3],
+        ['app visibility', { layerId: 'one', visible: true, revision: initialRevision + 3 }, 3],
+        [
+          'service',
+          { type: 'visibility', id: 'one', visible: true, revision: initialRevision + 3 },
+          3,
+        ],
       ]);
     } finally {
       await app.dispose();
     }
   }
 );
+
+it('tags each layer event with its projected revision when state observers write again', async () => {
+  const app = createGISApp().use(
+    createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() })
+  );
+  await app.init({ layers: [{ id: 'one', type: 'test' }] });
+  try {
+    const layer = app.layers.get('one')!;
+    const snapshots: { revision: number; visible: boolean }[] = [];
+    const events: { revision?: number; visible: boolean }[] = [];
+    app.context.state.subscribe((snapshot) => {
+      const visible = snapshot.layers[0]!.visible;
+      snapshots.push({ revision: snapshot.revision, visible });
+      if (!visible) {
+        layer.setVisibility(true);
+      }
+    });
+    app.events.on('layer:visibility-changed', ({ revision, visible }) => {
+      events.push({ revision, visible });
+    });
+    layer.setVisibility(false);
+    expect(events).toEqual(snapshots);
+    expect(events.map(({ visible }) => visible)).toEqual([false, true]);
+  } finally {
+    await app.dispose();
+  }
+});
 
 it('publishes group visibility events only after the whole cascade is reflected in state', async () => {
   const app = createGISApp().use(
