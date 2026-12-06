@@ -1,0 +1,5 @@
+[
+  { "stage": "typecheck", "exitCode": 0 },
+  { "stage": "test", "exitCode": 0 },
+  { "stage": "build", "exitCode": 1 }
+]

@@ -432,7 +432,8 @@ disposed
    允许修正挂载目标后重试。
 3. `unmount()`：GISApp 委托 UI Adapter 卸载 UI 并解除地图容器 target；不销毁
    Runtime、地图或图层，成功后进入 `unmounted`，允许再次 `mount()`。
-4. `dispose()`：GISApp 先确保 UI 已卸载，再按依赖的逆序释放图层、地图、插件
+4. `dispose()`：GISApp 保存唯一的关闭 Promise，随后在请求 shutdown 前同步发出
+   `app:before-dispose`。处理者可以读取已提交状态。随后确保 UI 已卸载，再按依赖的逆序释放图层、地图、插件
    资源和 Core 资源，最后进入 `disposed`。该操作幂等；清理过程尽量完成全部
    释放，汇总清理错误后报告，不以单个清理失败中断后续释放。
 

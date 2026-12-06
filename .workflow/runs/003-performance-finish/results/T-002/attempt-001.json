@@ -1,0 +1,63 @@
+{
+  "taskId": "T-002",
+  "attempt": 1,
+  "timestamp": "2026-12-06T10:22:57.547Z",
+  "requirementRevision": 1,
+  "designRevision": 2,
+  "planRevision": 2,
+  "snapshot": {
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "branch": "main",
+    "files": [],
+    "fingerprint": null,
+    "scope": "修改前源代码，工作树详见 baseline-status.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-002",
+      "status": "PASS",
+      "required": true,
+      "method": "复核原始命令输出、浏览器样本及报告",
+      "cwd": ".",
+      "exitCode": null,
+      "scope": "B01/B02/B03 性能基线",
+      "summary": "三项修改前基线按实际生产夹具采样。",
+      "evidence": [
+        "dist/before-workspace.json",
+        "dist/before-thematic.json",
+        "dist/before-snapshot.json",
+        "dist/experiment-view.json"
+      ],
+      "reason": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-002",
+      "status": "PASS",
+      "checkIds": ["TC-002"],
+      "expected": "生产 Vite 性能夹具加真实浏览器，保存 workspace/thematic/snapshot 原始样本",
+      "actual": "三项修改前基线按实际生产夹具采样。",
+      "evidence": [
+        "dist/before-workspace.json",
+        "dist/before-thematic.json",
+        "dist/before-snapshot.json",
+        "dist/experiment-view.json"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "conclusion": "PASS",
+  "environment": {
+    "reference": "integration.md"
+  },
+  "retry": null
+}

@@ -1,0 +1,393 @@
+{
+  "runId": "004-spatial-analysis",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "id": "SA-00",
+      "title": "基线、需求和计划",
+      "objective": "基线、需求和计划",
+      "dependsOn": [],
+      "acIds": ["AC-08"],
+      "designIds": ["D-001"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-010",
+          "description": "按设计 §14 完成 基线、需求和计划",
+          "acIds": ["AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-010",
+          "kind": "review",
+          "required": true,
+          "method": "基线 pnpm check 和独立设计审查",
+          "cwd": ".",
+          "expected": "基线、需求和计划验收证据",
+          "acceptanceIds": ["TA-010"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-01",
+      "title": "子包、类型和 oracle",
+      "objective": "子包、类型和 oracle",
+      "dependsOn": ["SA-00"],
+      "acIds": ["AC-01", "AC-08"],
+      "designIds": ["D-002"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-011",
+          "description": "按设计 §14 完成 子包、类型和 oracle",
+          "acIds": ["AC-01", "AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-011",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm exec vitest run packages/spatial-analysis/test + 子包 typecheck",
+          "cwd": ".",
+          "expected": "子包、类型和 oracle验收证据",
+          "acceptanceIds": ["TA-011"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-02",
+      "title": "网格与输入校验",
+      "objective": "网格与输入校验",
+      "dependsOn": ["SA-01"],
+      "acIds": ["AC-01", "AC-02"],
+      "designIds": ["D-003"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-012",
+          "description": "按设计 §14 完成 网格与输入校验",
+          "acIds": ["AC-01", "AC-02"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-012",
+          "kind": "verification",
+          "required": true,
+          "method": "网格与输入定向 Vitest + typecheck",
+          "cwd": ".",
+          "expected": "网格与输入校验验收证据",
+          "acceptanceIds": ["TA-012"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-03",
+      "title": "多指标累加与内存保护",
+      "objective": "多指标累加与内存保护",
+      "dependsOn": ["SA-02"],
+      "acIds": ["AC-02", "AC-03"],
+      "designIds": ["D-004"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-013",
+          "description": "按设计 §14 完成 多指标累加与内存保护",
+          "acIds": ["AC-02", "AC-03"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-013",
+          "kind": "verification",
+          "required": true,
+          "method": "累加和指标定向 Vitest + typecheck",
+          "cwd": ".",
+          "expected": "多指标累加与内存保护验收证据",
+          "acceptanceIds": ["TA-013"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-04",
+      "title": "列式输出、查询与 CSR",
+      "objective": "列式输出、查询与 CSR",
+      "dependsOn": ["SA-03"],
+      "acIds": ["AC-03", "AC-05"],
+      "designIds": ["D-005"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-014",
+          "description": "按设计 §14 完成 列式输出、查询与 CSR",
+          "acIds": ["AC-03", "AC-05"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-014",
+          "kind": "verification",
+          "required": true,
+          "method": "核心 Vitest + typecheck",
+          "cwd": ".",
+          "expected": "列式输出、查询与 CSR验收证据",
+          "acceptanceIds": ["TA-014"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-05",
+      "title": "Node 性能基线",
+      "objective": "Node 性能基线",
+      "dependsOn": ["SA-04"],
+      "acIds": ["AC-07"],
+      "designIds": ["D-006"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-015",
+          "description": "按设计 §14 完成 Node 性能基线",
+          "acIds": ["AC-07"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-015",
+          "kind": "verification",
+          "required": true,
+          "method": "Node benchmark",
+          "cwd": ".",
+          "expected": "Node 性能基线验收证据",
+          "acceptanceIds": ["TA-015"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-06",
+      "title": "Worker 协议与客户端",
+      "objective": "Worker 协议与客户端",
+      "dependsOn": ["SA-04"],
+      "acIds": ["AC-04", "AC-08"],
+      "designIds": ["D-007"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-016",
+          "description": "按设计 §14 完成 Worker 协议与客户端",
+          "acIds": ["AC-04", "AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-016",
+          "kind": "verification",
+          "required": true,
+          "method": "Worker Vitest + dist build",
+          "cwd": ".",
+          "expected": "Worker 协议与客户端验收证据",
+          "acceptanceIds": ["TA-016"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-07",
+      "title": "生产示例与跨包验证",
+      "objective": "生产示例与跨包验证",
+      "dependsOn": ["SA-04", "SA-06"],
+      "acIds": ["AC-04", "AC-06"],
+      "designIds": ["D-008"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-017",
+          "description": "按设计 §14 完成 生产示例与跨包验证",
+          "acIds": ["AC-04", "AC-06"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-017",
+          "kind": "verification",
+          "required": true,
+          "method": "Chrome 生产构建验证",
+          "cwd": ".",
+          "expected": "生产示例与跨包验证验收证据",
+          "acceptanceIds": ["TA-017"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-08",
+      "title": "完整性能矩阵",
+      "objective": "完整性能矩阵",
+      "dependsOn": ["SA-05", "SA-07"],
+      "acIds": ["AC-04", "AC-07"],
+      "designIds": ["D-009"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-018",
+          "description": "按设计 §14 完成 完整性能矩阵",
+          "acIds": ["AC-04", "AC-07"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-018",
+          "kind": "verification",
+          "required": true,
+          "method": "Node/Chrome 对比 benchmark",
+          "cwd": ".",
+          "expected": "完整性能矩阵验收证据",
+          "acceptanceIds": ["TA-018"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-09",
+      "title": "文档与集成验证",
+      "objective": "文档与集成验证",
+      "dependsOn": ["SA-08"],
+      "acIds": ["AC-08"],
+      "designIds": ["D-010"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-019",
+          "description": "按设计 §14 完成 文档与集成验证",
+          "acIds": ["AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-019",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check 及独立阶段",
+          "cwd": ".",
+          "expected": "文档与集成验证验收证据",
+          "acceptanceIds": ["TA-019"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "SA-10",
+      "title": "独立最终审查",
+      "objective": "独立最终审查",
+      "dependsOn": ["SA-09"],
+      "acIds": ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08"],
+      "designIds": ["D-011"],
+      "allowedPaths": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
+      "acceptance": [
+        {
+          "id": "TA-020",
+          "description": "按设计 §14 完成 独立最终审查",
+          "acIds": ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-020",
+          "kind": "verification",
+          "required": true,
+          "method": "独立最终审查",
+          "cwd": ".",
+          "expected": "独立最终审查验收证据",
+          "acceptanceIds": ["TA-020"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "taskId": "SA-01",
+  "attempt": 2,
+  "timestamp": "2026-12-06T05:27:25.913Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-01/files-2.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-011",
+      "kind": "verification",
+      "required": true,
+      "method": "重用本轮 typecheck、2 项 Vitest、ESLint、quality；子包目录 Node ESM exports 自引用",
+      "cwd": ".",
+      "expected": "子包、类型和 oracle验收证据",
+      "acceptanceIds": ["TA-011"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "通过 Node ESM dist、自引用与类型边界，手算 oracle 的三个分组和空输入通过。",
+      "evidence": ["results/SA-01/attempt-002.log"],
+      "reason": null,
+      "waiver": null,
+      "startedAt": "2026-12-06T05:25:32.868Z",
+      "finishedAt": "2026-12-06T05:27:25.913Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-011",
+      "status": "PASS",
+      "checkIds": ["TC-011"],
+      "expected": "按设计 §14 完成 子包、类型和 oracle",
+      "actual": "通过 Node ESM dist、自引用与类型边界，手算 oracle 的三个分组和空输入通过。",
+      "evidence": ["results/SA-01/attempt-002.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": {
+    "failureKey": "root-self-reference",
+    "hypothesis": "Package self-reference is scoped to workspace package",
+    "change": "Run Node ESM import in package scope."
+  },
+  "conclusion": "PASS"
+}

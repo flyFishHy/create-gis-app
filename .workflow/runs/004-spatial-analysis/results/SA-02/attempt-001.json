@@ -1,0 +1,60 @@
+{
+  "taskId": "SA-02",
+  "attempt": 1,
+  "timestamp": "2026-12-06T05:30:18.617Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-02/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-012",
+      "kind": "verification",
+      "required": true,
+      "method": "Prettier、TSC build/ES2022-only、Vitest、ESLint、git diff --check",
+      "cwd": ".",
+      "expected": "网格与输入校验验收证据",
+      "acceptanceIds": ["TA-012"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "14 项通过；浮点相邻值、负坐标、已知投影点、精度与输入边界已验证。",
+      "evidence": ["results/SA-02/attempt-001.log"],
+      "reason": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:30:18.617Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-012",
+      "status": "PASS",
+      "checkIds": ["TC-012"],
+      "expected": "按设计 §14 完成 网格与输入校验",
+      "actual": "14 项通过；浮点相邻值、负坐标、已知投影点、精度与输入边界已验证。",
+      "evidence": ["results/SA-02/attempt-001.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "PASS"
+}

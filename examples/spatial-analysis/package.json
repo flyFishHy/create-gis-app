@@ -1,0 +1,16 @@
+{
+  "name": "@gis-kit/example-spatial-analysis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "preview": "node test/browser-runner.mjs --serve",
+    "benchmark": "node test/browser-runner.mjs --benchmark",
+    "verify": "node test/browser-runner.mjs"
+  },
+  "dependencies": {
+    "@gis-kit/spatial-analysis": "workspace:*",
+    "@gis-kit/thematic": "workspace:*"
+  }
+}

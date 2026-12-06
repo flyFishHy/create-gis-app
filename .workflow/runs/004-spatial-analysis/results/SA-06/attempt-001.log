@@ -1,0 +1,60 @@
+tsconfig.test.json 39ms
+vitest.config.ts 95ms
+packages/spatial-analysis/package.json 39ms
+packages/spatial-analysis/src/errors.ts 96ms (unchanged)
+packages/spatial-analysis/src/grid/accumulator.ts 144ms (unchanged)
+packages/spatial-analysis/src/grid/aggregate.ts 10ms (unchanged)
+packages/spatial-analysis/src/grid/finalize.ts 50ms (unchanged)
+packages/spatial-analysis/src/grid/grid-spec.ts 53ms (unchanged)
+packages/spatial-analysis/src/grid/input-reader.ts 35ms (unchanged)
+packages/spatial-analysis/src/grid/metric-plan.ts 23ms (unchanged)
+packages/spatial-analysis/src/grid/result-reader.ts 23ms (unchanged)
+packages/spatial-analysis/src/grid/scan.ts 9ms (unchanged)
+packages/spatial-analysis/src/index.ts 5ms (unchanged)
+packages/spatial-analysis/src/types.ts 39ms (unchanged)
+packages/spatial-analysis/src/worker/client.ts 34ms
+packages/spatial-analysis/src/worker/grid.worker.ts 21ms
+packages/spatial-analysis/src/worker/index.ts 2ms (unchanged)
+packages/spatial-analysis/src/worker/protocol.ts 21ms
+packages/spatial-analysis/src/worker/transfer.ts 11ms
+packages/spatial-analysis/src/worker/types.ts 5ms
+packages/spatial-analysis/test/aggregate.test.ts 56ms (unchanged)
+packages/spatial-analysis/test/benchmark-result.mjs 56ms (unchanged)
+packages/spatial-analysis/test/entry.test.ts 9ms (unchanged)
+packages/spatial-analysis/test/fixture.mjs 24ms (unchanged)
+packages/spatial-analysis/test/grid-input.test.ts 32ms (unchanged)
+packages/spatial-analysis/test/metrics-scan.test.ts 27ms (unchanged)
+packages/spatial-analysis/test/oracle.ts 27ms (unchanged)
+packages/spatial-analysis/test/performance.mjs 17ms (unchanged)
+packages/spatial-analysis/test/worker-client.test.ts 38ms
+packages/spatial-analysis/tsconfig.core.json 3ms (unchanged)
+packages/spatial-analysis/tsconfig.json 2ms
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+ ❯ packages/spatial-analysis/test/worker-client.test.ts (10 tests | 1 failed) 53ms
+   × deduplicates complete input buffers and rejects slices, SharedArrayBuffer and detached buffers 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/spatial-analysis/test/worker-client.test.ts > deduplicates complete input buffers and rejects slices, SharedArrayBuffer and detached buffers
+SpatialAnalysisError: Grid Worker returned an invalid response
+ ❯ receive packages/spatial-analysis/src/worker/client.ts:142:12
+    140| function receive(data: unknown, id: number, started: number, postMessa…
+    141|   if (!isResponse(data, id))
+    142|     return new SpatialAnalysisError('WORKER_FAILED', 'Grid Worker retu…
+       |            ^
+    143|   if (data.type === 'error')
+    144|     return new SpatialAnalysisError(data.error.code, data.error.messag…
+ ❯ MockWorker.worker.onmessage packages/spatial-analysis/src/worker/client.ts:114:16
+ ❯ MockWorker.resolve packages/spatial-analysis/test/worker-client.test.ts:24:10
+ ❯ packages/spatial-analysis/test/worker-client.test.ts:195:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 33 passed (34)
+   Start at  13:37:27
+   Duration  1.76s (tests 35%, transform 33%, import 30%, worker 3%)
+

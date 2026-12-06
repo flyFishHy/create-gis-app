@@ -1,0 +1,12 @@
+$ pnpm -r --workspace-concurrency=1 --if-present typecheck && tsc --noEmit -p tsconfig.test.json
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false && tsc -p tsconfig.core.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+$ tsc --noEmit -p tsconfig.json
+$ tsc --noEmit -p tsconfig.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.json
+$ vue-tsc --noEmit -p tsconfig.json

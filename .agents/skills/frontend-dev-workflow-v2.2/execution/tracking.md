@@ -94,7 +94,7 @@ V2.2 增加每项 check 的 `reuse`（null 或 {path, checkId, rationale}）。�
 1. 新 run/任务开始：写真实基准/起点事件，state 保存 baselineEventSeq/startEventSeq、状态、下一动作及已分配 attempt。记录权限、范围与用户已有改动；禁止覆盖。普通步骤不写日志；中断、必要批准或失败须保存当前真实状态。
 2. 每轮检查完成：写不可覆盖 attempt、result 或阶段产物；失败追加 VERIFICATION_FAILED/GATE_FAILED 并更新预算/下一步；成功准备门禁证据（条件编号组引用，例外单列）。只有保存证据后才可准备通过提交。
 3. 门禁：核对条件、依赖、revision、批准、实际代码。准备下一 checkpointSeq 的完整 CHECKPOINT_COMMITTED 事件（含证据和快照引用），先追加并核对事件，再安全替换 state.json（写临时文件、解析、替换）；更新 gate/task checkpointSeq，G4 汇总仅在所有任务有效完成时 pass，G7 完成时设置 completed。事件先写不代表提交可信，须与 state 一致。
-4. 由 state + tasks 更新 progress.md，复读必要字段和末尾事件确认一致；记录失败先停止相关任务，按 recovery 修复。成功才简短汇报并继续。G4.08/G7.05 的记录条件须在 state、提交事件、progress 全部可核对后才真正成立；预写提交事件只是待确认记录，不单独授权后续任务。进度只在阶段/任务检查点、失败、暂停、恢复更新，不每个细动作重写。
+4. 由 state + tasks 更新 progress.md，复读必要字段和末尾事件确认一致；记录失败先停止相关任务，按 recovery 修复。成功后按 autonomous.md 的汇报规则继续。G4.08/G7.05 的记录条件须在 state、提交事件、progress 全部可核对后才真正成立；预写提交事件只是待确认记录，不单独授权后续任务。进度只在阶段/任务检查点、失败、暂停、恢复更新，不每个细动作重写。
 
 文件协议不是事务。事件已写但 state 未替换时，先核对实际代码/证据和门禁，才补 state 或追加 RECOVERY 说明未生效事件；不得复用已占用的 checkpointSeq（后续取日志/state 最大号+1，允许有未生效间隔）。若 state 已替换但事件缺失，核对后追加 RECOVERY 及对应提交说明；不能证实即 stale。若 progress 缺失仅重建，不重做代码。任何不一致不得自动跳过门禁。
 

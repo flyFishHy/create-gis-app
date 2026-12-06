@@ -1,0 +1,72 @@
+{
+  "taskId": "SA-08",
+  "attempt": 1,
+  "timestamp": "2026-12-06T05:51:24.698Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-08/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-018",
+      "kind": "verification",
+      "required": true,
+      "method": "node examples/spatial-analysis/test/browser-runner.mjs --screenshot '.workflow/runs/004-spatial-analysis/production-final.png' > '.workflow/runs/004-spatial-analysis/browser-preview-final.jsonl' && node examples/spatial-analysis/test/browser-runner.mjs --benchmark > '.workflow/runs/004-spatial-analysis/browser-benchmark.jsonl'",
+      "cwd": ".",
+      "expected": "完整性能矩阵验收证据",
+      "acceptanceIds": ["TA-018"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "生产链路复验通过；浏览器前 26 组通过，第 27 组 50 万 unique inline 存在计数差异，保留原始记录并补充故障诊断。",
+      "evidence": [
+        "results/SA-08/attempt-001.log",
+        "browser-benchmark.jsonl",
+        "browser-preview-final.jsonl",
+        "node-baseline.jsonl",
+        "uniform-500k-baseline.cpuprofile"
+      ],
+      "reason": "生产链路复验通过；浏览器前 26 组通过，第 27 组 50 万 unique inline 存在计数差异，保留原始记录并补充故障诊断。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:51:24.698Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-018",
+      "status": "FAIL",
+      "checkIds": ["TC-018"],
+      "expected": "按设计 §14 完成 完整性能矩阵",
+      "actual": "生产链路复验通过；浏览器前 26 组通过，第 27 组 50 万 unique inline 存在计数差异，保留原始记录并补充故障诊断。",
+      "evidence": [
+        "results/SA-08/attempt-001.log",
+        "browser-benchmark.jsonl",
+        "browser-preview-final.jsonl",
+        "node-baseline.jsonl",
+        "uniform-500k-baseline.cpuprofile"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "FAIL"
+}

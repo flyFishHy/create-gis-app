@@ -4,6 +4,8 @@ import type { Unsubscribe } from './common.js';
 
 export interface GISAppEvents {
   'app:ready': { appId: string };
+  /** Synchronous read-only notification before requesting shutdown. */
+  'app:before-dispose': { appId: string };
   'app:error': { error: GISRuntimeError };
   'layer:added': { layerId: string; revision?: number };
   'layer:removed': { layerId: string; revision?: number };

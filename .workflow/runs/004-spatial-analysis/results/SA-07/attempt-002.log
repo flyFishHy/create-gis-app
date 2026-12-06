@@ -1,0 +1,27 @@
+examples/spatial-analysis/index.html 69ms
+examples/spatial-analysis/package.json 21ms (unchanged)
+examples/spatial-analysis/src/browser-cases.mjs 140ms
+examples/spatial-analysis/src/main.mjs 34ms
+examples/spatial-analysis/src/run.mjs 13ms (unchanged)
+examples/spatial-analysis/src/style.css 65ms
+examples/spatial-analysis/src/theme.mjs 5ms (unchanged)
+examples/spatial-analysis/test/browser-runner.mjs 79ms
+examples/spatial-analysis/test/package-types.ts 63ms
+examples/spatial-analysis/tsconfig.json 2ms
+examples/spatial-analysis/vite.config.ts 5ms (unchanged)
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 32 modules transformed.
+rendering chunks...
+computing gzip size...
+examples/spatial-analysis/dist/index.html                         2.16 kB │ gzip:  0.91 kB
+examples/spatial-analysis/dist/assets/grid.worker-CWZ3HnhH.js    12.23 kB
+examples/spatial-analysis/dist/assets/index-BpM4_PPg.css          0.95 kB │ gzip:  0.51 kB
+examples/spatial-analysis/dist/assets/index-C26iFmgE.js           3.83 kB │ gzip:  1.85 kB
+examples/spatial-analysis/dist/assets/browser-cases-D1uCOysG.js   7.58 kB │ gzip:  3.34 kB
+examples/spatial-analysis/dist/assets/theme-DBTrGfbe.js          28.58 kB │ gzip: 10.67 kB
+
+✓ built in 344ms
+{"browser":{"protocolVersion":"1.3","product":"Chrome/158.0.8127.37","revision":"@b8c2be851f62f6a394ec57955d7f31335d7cb6d4","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","jsVersion":"15.8.62.31"},"viewport":[1280,900],"mode":"production dist, isolated headless foreground tab, no DevTools UI","os":"win32","release":"10.0.19045","cpu":"Intel(R) Xeon(R) CPU E3-1231 v3 @ 3.40GHz","cores":8,"totalRamMiB":8133.93359375,"node":"v24.21.0","seed":42,"grid":{"crs":"EPSG:3857","cellSize":100,"origin":[0,0]},"commit":"0a685c27b73e545c5d476aa7ab695c740eeeb823","url":"http://127.0.0.1:57536/preview/index.html","idle":{"longTaskCount":0,"maxLongTaskMs":0,"totalLongTaskMs":0,"rafGapP95Ms":8.5}}
+{"cancellation":{"request":{"url":"/preview/held.geojson?size=500000","destination":"empty"},"code":"ABORTED","cancelMs":0.5,"recovered":{"inputCount":10000,"acceptedCount":10000,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":10000},"started":2,"terminated":2,"unhandled":[]},"ui":{"status":"聚合完成","stats":{"inputCount":10000,"acceptedCount":10000,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":9950},"renderedCells":20},"workerChunks":["/preview/assets/grid.worker-CWZ3HnhH.js"],"exceptions":[]}
+{"inline":{"timings":{"totalMs":124,"postMessageMs":19.100000008940697,"computeMs":58.900000005960464},"sourceBytes":null,"inputCount":10000,"acceptedCount":10000,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":9950,"pointCountTotal":10000,"members":10000,"resultBytes":1234004,"checksum":"cee0020e"},"url":{"timings":{"totalMs":193.5,"postMessageMs":0,"computeMs":97.80000001192093,"fetchAndParseMs":81.29999999701977},"sourceBytes":null,"inputCount":10000,"acceptedCount":10000,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":9950,"pointCountTotal":10000,"members":10000,"resultBytes":1234004,"checksum":"cee0020e"},"packed-clone":{"timings":{"totalMs":100.29999999701977,"postMessageMs":1.3999999910593033,"computeMs":76.5},"sourceBytes":80000,"inputCount":10000,"acceptedCount":10000,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":9950,"pointCountTotal":10000,"members":10000,"resultBytes":1234004,"checksum":"cee0020e"},"packed-transfer":{"timings":{"totalMs":80.5,"postMessageMs":0.29999999701976776,"computeMs":60.30000001192093},"sourceBytes":0,"inputCount":10000,"acceptedCount":10000,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":9950,"pointCountTotal":10000,"members":10000,"resultBytes":1234004,"checksum":"cee0020e"},"./missing.geojson":"FETCH_FAILED","./bad.geojson":"PARSE_FAILED","./network.geojson":"FETCH_FAILED"}

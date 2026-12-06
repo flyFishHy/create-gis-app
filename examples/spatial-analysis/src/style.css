@@ -1,0 +1,73 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #eaf1ef;
+  background: #132623;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 65rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  margin: 0 0 1.3rem;
+}
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #49655d;
+  border-radius: 0.75rem;
+  background: #203833;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+.checkbox {
+  flex-direction: row;
+  align-items: center;
+}
+select,
+input,
+button {
+  border: 1px solid #648277;
+  border-radius: 0.35rem;
+  background: #162b27;
+  color: inherit;
+  padding: 0.5rem;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button[type='submit'] {
+  background: #b2eed8;
+  color: #102620;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.6rem;
+}
+pre {
+  overflow: auto;
+  padding: 1.25rem;
+  background: #10201d;
+  border-radius: 0.5rem;
+}
+pre:empty {
+  display: none;
+}

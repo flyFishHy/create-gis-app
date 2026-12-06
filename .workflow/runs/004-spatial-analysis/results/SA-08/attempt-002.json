@@ -1,0 +1,76 @@
+{
+  "taskId": "SA-08",
+  "attempt": 2,
+  "timestamp": "2026-12-06T05:59:59.971Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-08/files-2.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-018",
+      "kind": "verification",
+      "required": true,
+      "method": "Chrome 27 组完整复测 + §12.4 独立预算判定",
+      "cwd": ".",
+      "expected": "完整性能矩阵验收证据",
+      "acceptanceIds": ["TA-018"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "全部 27 组计数和校验值通过，唯一格计数异常未复现；50 万 URL 延时及主线程峰值超预算。针对 URL 路径清除测量前未用的大 fixture 和本地服务的重复编码。",
+      "evidence": [
+        "results/SA-08/attempt-002.log",
+        "browser-benchmark-final.jsonl",
+        "browser-unique-repro.jsonl",
+        "browser-verified.jsonl",
+        "node-final.jsonl"
+      ],
+      "reason": "全部 27 组计数和校验值通过，唯一格计数异常未复现；50 万 URL 延时及主线程峰值超预算。针对 URL 路径清除测量前未用的大 fixture 和本地服务的重复编码。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:59:59.971Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-018",
+      "status": "FAIL",
+      "checkIds": ["TC-018"],
+      "expected": "按设计 §14 完成 完整性能矩阵",
+      "actual": "全部 27 组计数和校验值通过，唯一格计数异常未复现；50 万 URL 延时及主线程峰值超预算。针对 URL 路径清除测量前未用的大 fixture 和本地服务的重复编码。",
+      "evidence": [
+        "results/SA-08/attempt-002.log",
+        "browser-benchmark-final.jsonl",
+        "browser-unique-repro.jsonl",
+        "browser-verified.jsonl",
+        "node-final.jsonl"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": {
+    "failureKey": "unique-inline-count-difference",
+    "hypothesis": "First full matrix encountered a transient count difference",
+    "change": "Isolated high-cardinality reproduction and whole-matrix rerun with enriched diagnostics."
+  },
+  "conclusion": "FAIL"
+}

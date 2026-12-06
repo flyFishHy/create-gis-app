@@ -365,6 +365,7 @@ class GISAppImpl implements GISApp {
       }
       this.events.close();
     });
+    this.events.emit('app:before-dispose', { appId: this.id });
     this.#state.requestShutdown();
     this.layers.abortPending();
     this.data.abortPending();

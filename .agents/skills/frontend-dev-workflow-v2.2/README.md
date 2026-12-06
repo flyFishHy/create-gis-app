@@ -8,15 +8,15 @@
 
 ## 快速接入（Codex 优先）
 
-1. 解压后，将完整 `frontend-dev-workflow/` 目录放到业务项目的 `.agents/skills/` 下（不要只复制 SKILL.md）。
-2. 将 `adapters/codex/AGENTS.md` 的内容合并到业务项目根目录已有 AGENTS.md，不能覆盖原有规则。也可以不合并，显式调用 Skill。
+1. 将完整的 v2.2 目录放到业务项目的 `.agents/skills/frontend-dev-workflow-v2.2/` 下。
+2. 将 `adapters/codex/AGENTS.md` 合并到业务项目根目录已有 AGENTS.md，保留原有规则，并确认入口指向实际安装位置。也可以直接指定 v2.2 的 SKILL.md，或在宿主加载后调用 `$frontend-dev-workflow-v2-2`。
 3. 从 `templates/project-profile.md` 创建 `.workflow/project-profile.md`，由 Agent 只读调研并填写真实项目约束、命令、浏览器环境；必要时让用户确认。默认配置直接读 Skill 内 `workflow.config.json`；项目仅在需要时复制为 `.workflow/config.json` 并按规则覆盖。
 4. 按 `tooling/eslint/README.md` 将规则合并到现有 ESLint 配置；不自动安装依赖、不覆盖项目原有配置。不接入时不得假称机器门禁已通过。
 
 ```text
 my-project/
 ├── AGENTS.md
-├── .agents/skills/frontend-dev-workflow/
+├── .agents/skills/frontend-dev-workflow-v2.2/
 │   ├── SKILL.md
 │   ├── core/
 │   └── ...
@@ -34,7 +34,7 @@ my-project/
 ### 新需求
 
 ```text
-使用 frontend-dev-workflow 完成以下需求：<需求内容>。
+使用 frontend-dev-workflow-v2-2 完成以下需求：<需求内容>。
 采用默认自主模式。先评估需求合理性，设计并审查，拆解任务并校验覆盖。
 按门禁执行；需要人工批准的事项集中提出，其他阶段自动继续。
 每个任务完成后验证、记录并汇报进度，直到整个需求交付。
@@ -44,13 +44,13 @@ my-project/
 
 ```text
 批准本次需求的当前设计、任务计划和明确列出的变更范围。
-按 frontend-dev-workflow 自主执行到最终验收，不需要逐个任务询问我。
+按 frontend-dev-workflow-v2-2 自主执行到最终验收，不需要逐个任务询问我。
 ```
 
 ### 恢复需求
 
 ```text
-使用 frontend-dev-workflow 恢复 .workflow/runs/<run-id>。
+使用 frontend-dev-workflow-v2-2 恢复 .workflow/runs/<run-id>。
 核对状态、Git 和最后验证证据；只重验受影响部分，自动继续未完成任务。
 ```
 

@@ -1,0 +1,52 @@
+[WARN] Could not lock the dependency install at D:\Code\Project\create-gis-app-v2\create-gis-app: 拒绝访问。 (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\87289\\AppData\
+      \Local\\pnpm-store-operation-locks\\all-stores.lock": 拒绝访问。 (os
+      error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ tsc -b tsconfig.json --pretty false && tsc -p tsconfig.core.json
+[WARN] Could not lock the dependency install at D:\Code\Project\create-gis-app-v2\create-gis-app: 拒绝访问。 (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Scope: all 11 workspace projects
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\87289\\AppData\
+      \Local\\pnpm-store-operation-locks\\all-stores.lock": 拒绝访问。 (os
+      error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:25:37
+   Duration  381ms (transform 47%, import 44%, worker 5%, tests 4%)
+
+[WARN] Could not lock the dependency install at D:\Code\Project\create-gis-app-v2\create-gis-app: 拒绝访问。 (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Scope: all 11 workspace projects
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\87289\\AppData\
+      \Local\\pnpm-store-operation-locks\\all-stores.lock": 拒绝访问。 (os
+      error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+[WARN] Could not lock the dependency install at D:\Code\Project\create-gis-app-v2\create-gis-app: 拒绝访问。 (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Scope: all 11 workspace projects
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\87289\\AppData\
+      \Local\\pnpm-store-operation-locks\\all-stores.lock": 拒绝访问。 (os
+      error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node scripts/check-quality.mjs
+Quality lint found 265 errors and 59 warnings.
+SpatialAnalysisError

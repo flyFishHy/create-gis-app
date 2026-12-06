@@ -1,0 +1,60 @@
+{
+  "taskId": "SA-01",
+  "attempt": 1,
+  "timestamp": "2026-12-06T05:27:19.065Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-01/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-011",
+      "kind": "verification",
+      "required": true,
+      "method": "子包 typecheck、Vitest、ESLint、quality baseline、根目录 Node 自引用",
+      "cwd": ".",
+      "expected": "子包、类型和 oracle验收证据",
+      "acceptanceIds": ["TA-011"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "Vitest 2 项、局部 Lint 与类型通过；根目录 ESM 自引用无 workspace 依赖，需从子包验证包名自引用。",
+      "evidence": ["results/SA-01/attempt-001.log"],
+      "reason": "Vitest 2 项、局部 Lint 与类型通过；根目录 ESM 自引用无 workspace 依赖，需从子包验证包名自引用。",
+      "waiver": null,
+      "startedAt": "2026-12-06T05:25:32.868Z",
+      "finishedAt": "2026-12-06T05:27:19.065Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-011",
+      "status": "FAIL",
+      "checkIds": ["TC-011"],
+      "expected": "按设计 §14 完成 子包、类型和 oracle",
+      "actual": "Vitest 2 项、局部 Lint 与类型通过；根目录 ESM 自引用无 workspace 依赖，需从子包验证包名自引用。",
+      "evidence": ["results/SA-01/attempt-001.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "FAIL"
+}

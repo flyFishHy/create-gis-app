@@ -1,0 +1,286 @@
+{
+  "designRevision": 2,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "范围与环境核对",
+      "objective": "范围与环境核对",
+      "dependsOn": [],
+      "acIds": ["AC-001"],
+      "designIds": ["D-001"],
+      "allowedPaths": [".workflow/runs/003-performance-finish/"],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-001",
+          "acIds": ["AC-001"],
+          "description": "git status/HEAD、读取报告和相关源码，执行 pnpm check"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-001",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-001"],
+          "required": true,
+          "method": "git status/HEAD、读取报告和相关源码，执行 pnpm check",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-002",
+      "title": "B01/B02/B03 性能基线",
+      "objective": "B01/B02/B03 性能基线",
+      "dependsOn": ["T-001"],
+      "acIds": ["AC-002"],
+      "designIds": ["D-002"],
+      "allowedPaths": ["examples/basic-vue/performance/", ".workflow/runs/003-performance-finish/"],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-002",
+          "acIds": ["AC-002"],
+          "description": "生产 Vite 性能夹具加真实浏览器，保存 workspace/thematic/snapshot 原始样本"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-002",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-002"],
+          "required": true,
+          "method": "生产 Vite 性能夹具加真实浏览器，保存 workspace/thematic/snapshot 原始样本",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-003",
+      "title": "Workspace 回归与关闭设计",
+      "objective": "Workspace 回归与关闭设计",
+      "dependsOn": ["T-002"],
+      "acIds": ["AC-003"],
+      "designIds": ["D-003"],
+      "allowedPaths": ["packages/ui-vue/test/", "packages/core/test/"],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-003",
+          "acIds": ["AC-003"],
+          "description": "定向 Vitest W01–W11，候选挂载、busy、关闭、重入与配额"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-003",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-003"],
+          "required": true,
+          "method": "定向 Vitest W01–W11，候选挂载、busy、关闭、重入与配额",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-004",
+      "title": "Workspace 完整防抖",
+      "objective": "Workspace 完整防抖",
+      "dependsOn": ["T-003"],
+      "acIds": ["AC-004"],
+      "designIds": ["D-004"],
+      "allowedPaths": [
+        "packages/ui-vue/src/workspace/workspace-persistence.ts",
+        "packages/ui-vue/test/",
+        "packages/core/src/runtime/gis-app.ts",
+        "packages/core/src/types/events.ts",
+        "packages/core/test/",
+        "doc/runtime-api.md",
+        "packages/core/src/types/layer.ts",
+        "doc/create-gis-app-runtime-api-design.md",
+        "doc/create-gis-app-vue-ui-api-design.md"
+      ],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-004",
+          "acIds": ["AC-004"],
+          "description": "定向测试和同环境 B01 前后对比，两种模式和最终存档"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-004",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-004"],
+          "required": true,
+          "method": "定向测试和同环境 B01 前后对比，两种模式和最终存档",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-005",
+      "title": "Thematic Worker A/B",
+      "objective": "Thematic Worker A/B",
+      "dependsOn": ["T-002"],
+      "acIds": ["AC-005"],
+      "designIds": ["D-005"],
+      "allowedPaths": [
+        "examples/basic-vue/performance/",
+        "packages/ui-vue/src/components/thematic-legend-rules.ts"
+      ],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-005",
+          "acIds": ["AC-005"],
+          "description": "生产实际 Worker 及同步对照；语义、冷/热、响应和分段时延"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-005",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-005"],
+          "required": true,
+          "method": "生产实际 Worker 及同步对照；语义、冷/热、响应和分段时延",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-006",
+      "title": "Thematic 采用决策",
+      "objective": "Thematic 采用决策",
+      "dependsOn": ["T-005"],
+      "acIds": ["AC-006"],
+      "designIds": ["D-006"],
+      "allowedPaths": [
+        "packages/ui-vue/src/components/",
+        "packages/ui-vue/test/",
+        "examples/basic-vue/performance/"
+      ],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-006",
+          "acIds": ["AC-006"],
+          "description": "按实测决定默认是否接入，相关回归及生产验证"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-006",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-006"],
+          "required": true,
+          "method": "按实测决定默认是否接入，相关回归及生产验证",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-007",
+      "title": "Snapshot 矩阵和归因",
+      "objective": "Snapshot 矩阵和归因",
+      "dependsOn": ["T-002"],
+      "acIds": ["AC-007"],
+      "designIds": ["D-007"],
+      "allowedPaths": ["examples/basic-vue/performance/", "packages/core/test/"],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-007",
+          "acIds": ["AC-007"],
+          "description": "S01–S07 真实投影/OL，定向 Core 回归并报告决策"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-007",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-007"],
+          "required": true,
+          "method": "S01–S07 真实投影/OL，定向 Core 回归并报告决策",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-008",
+      "title": "集成与生产验证",
+      "objective": "集成与生产验证",
+      "dependsOn": ["T-004", "T-006", "T-007"],
+      "acIds": ["AC-008"],
+      "designIds": ["D-008"],
+      "allowedPaths": [".workflow/runs/003-performance-finish/"],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-008",
+          "acIds": ["AC-008"],
+          "description": "pnpm check、实际生产交互、有效证据复用"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-008",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-008"],
+          "required": true,
+          "method": "pnpm check、实际生产交互、有效证据复用",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    },
+    {
+      "id": "T-009",
+      "title": "独立复审与交付",
+      "objective": "独立复审与交付",
+      "dependsOn": ["T-008"],
+      "acIds": ["AC-009"],
+      "designIds": ["D-009"],
+      "allowedPaths": [".workflow/runs/003-performance-finish/"],
+      "outOfScope": ["任务书 §1.2 和 Phase 2"],
+      "acceptance": [
+        {
+          "id": "TA-009",
+          "acIds": ["AC-009"],
+          "description": "独立审查完整 diff、收敛并逐 AC 核对"
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-009",
+          "cwd": ".",
+          "kind": "verification",
+          "acceptanceIds": ["TA-009"],
+          "required": true,
+          "method": "独立审查完整 diff、收敛并逐 AC 核对",
+          "expected": "实测结果与可复核证据"
+        }
+      ],
+      "standards": ["C06", "C08", "C11"]
+    }
+  ],
+  "requirementRevision": 1,
+  "runId": "003-performance-finish",
+  "planRevision": 2
+}

@@ -1,8 +1,8 @@
 ---
-name: frontend-dev-workflow
+name: frontend-dev-workflow-v2-2
 description: 前端新增功能、修复缺陷、UI、重构、性能优化、迁移和恢复任务时使用；先判定风险与规模，按 Fast/Standard/Full 执行最小充分设计、审查、编码、Preview、验证、记录和自主交付。仅分析、设计或审查时不自动编码。
 ---
-# frontend-dev-workflow
+# frontend-dev-workflow-v2-2
 
 ## 1. 启动（MUST）
 
@@ -55,7 +55,7 @@ Full 在阶段切换时更新续跑摘要；大段输出或长历史累积时，
 
 ## 4. 执行主循环
 
-默认自主：需求合理性→最小充分设计及审查→计划覆盖与授权→实现/测试→Diff Preview→增量验证→Runtime Preview（适用）→Code Review→证据与检查点→简短进度→下一任务→集成验证、最终审查与交付。Fast 合并判定、同一 Diff 可复用；Standard/Full 按七阶段执行。每个任务通过才解锁依赖；失败留证、分析新根因、有限修复，受影响证据重验。重大变更回退并重新批准。普通成功不等待「继续」。用户仅分析/设计到指定边界结束。
+默认自主：需求合理性→最小充分设计及审查→计划覆盖与授权→实现/测试→Diff Preview→增量验证→Runtime Preview（适用）→Code Review→证据与检查点→下一任务→集成验证、最终审查与交付。Fast 合并判定、同一 Diff 可复用；Standard/Full 按七阶段执行，按 `execution/autonomous.md` 汇报。每个任务通过才解锁依赖；失败留证、分析新根因、有限修复，受影响证据重验。重大变更回退并重新批准。普通成功不等待「继续」。用户仅分析/设计到指定边界结束。
 
 ## 5. 记录及恢复（MUST）
 

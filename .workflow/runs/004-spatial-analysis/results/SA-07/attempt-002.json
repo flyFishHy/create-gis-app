@@ -1,0 +1,72 @@
+{
+  "taskId": "SA-07",
+  "attempt": 2,
+  "timestamp": "2026-12-06T05:43:52.505Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-07/files-2.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-017",
+      "kind": "verification",
+      "required": true,
+      "method": "node examples/spatial-analysis/test/browser-runner.mjs --screenshot '.workflow/runs/004-spatial-analysis/production-preview.png' > '.workflow/runs/004-spatial-analysis/browser-preview.jsonl'",
+      "cwd": ".",
+      "expected": "生产示例与跨包验证验收证据",
+      "acceptanceIds": ["TA-017"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "Chrome 158 加载生产 Worker chunk。inline、URL、packed clone/transfer 校验值一致；真实 URL 故障、取消、恢复、专题与 20 行 UI 预览通过。",
+      "evidence": [
+        "results/SA-07/attempt-002.log",
+        "browser-preview.jsonl",
+        "production-preview.png"
+      ],
+      "reason": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:43:52.505Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-017",
+      "status": "PASS",
+      "checkIds": ["TC-017"],
+      "expected": "按设计 §14 完成 生产示例与跨包验证",
+      "actual": "Chrome 158 加载生产 Worker chunk。inline、URL、packed clone/transfer 校验值一致；真实 URL 故障、取消、恢复、专题与 20 行 UI 预览通过。",
+      "evidence": [
+        "results/SA-07/attempt-002.log",
+        "browser-preview.jsonl",
+        "production-preview.png"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": {
+    "failureKey": "chrome-target-crash-sandbox",
+    "hypothesis": "Renderer was blocked inside the Windows sandbox",
+    "change": "Launch isolated Chrome with local loopback via auto-approved invocation."
+  },
+  "conclusion": "PASS"
+}

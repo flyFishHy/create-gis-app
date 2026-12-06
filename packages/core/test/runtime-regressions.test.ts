@@ -2,6 +2,35 @@ import { expect, it, vi } from 'vitest';
 import { createGISApp } from '../src/index.js';
 import { createFakeLayerDefinition, createFakeMapPlugin, FakeMapAdapter } from './fake-map.js';
 
+it('notifies before shutdown once, with committed state and a reentrant disposal promise', async () => {
+  const app = createGISApp({ id: 'pre-dispose' }).use(
+    createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() })
+  );
+  await app.init({ layers: [{ type: 'test', id: 'layer' }] });
+  const errors = vi.fn();
+  const failure = new Error('Listener failed');
+  const called = vi.fn();
+  let reentrant: Promise<void> | undefined;
+  const states: unknown[] = [];
+  app.events.on('app:error', errors);
+  app.events.on('app:before-dispose', () => {
+    reentrant = app.dispose();
+    states.push(app.status, app.exportScene().layers?.[0].id);
+    throw failure;
+  });
+  app.events.on('app:before-dispose', called);
+  const disposing = app.dispose();
+  expect(reentrant).toBe(disposing);
+  expect(app.dispose()).toBe(disposing);
+  expect(states).toEqual(['ready', 'layer']);
+  expect(called).toHaveBeenCalledExactlyOnceWith({ appId: 'pre-dispose' });
+  expect(errors).toHaveBeenCalledExactlyOnceWith({
+    error: expect.objectContaining({ cause: failure, stage: 'event-listener' }),
+  });
+  await disposing;
+  expect(app.status).toBe('disposed');
+});
+
 it('rejects ordering a disposing layer before touching the engine', async () => {
   const adapter = new FakeMapAdapter();
   let release!: () => void;

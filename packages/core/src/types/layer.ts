@@ -125,6 +125,8 @@ export interface LayerInstance {
   readonly type: string;
   readonly title?: string;
   readonly status: 'created' | 'loading' | 'ready' | 'error' | 'disposed';
+  /** Whether this layer and its descendants are excluded from scene export. */
+  readonly transient?: boolean;
   readonly visible: boolean;
   /** This layer's visibility setting before applying ancestor group gates. */
   readonly ownVisible: boolean;

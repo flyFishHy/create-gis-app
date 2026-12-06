@@ -1,0 +1,60 @@
+{
+  "taskId": "SA-06",
+  "attempt": 2,
+  "timestamp": "2026-12-06T05:39:20.333Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-06/files-2.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-016",
+      "kind": "verification",
+      "required": true,
+      "method": "构建、Vitest、测试类型和实际仓库质量配置",
+      "cwd": ".",
+      "expected": "Worker 协议与客户端验收证据",
+      "acceptanceIds": ["TA-016"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "空 Packed 结果已修复；新增源码仍有现行质量规则报错，集中修复剩余标识与参数重赋值。",
+      "evidence": ["results/SA-06/attempt-002.log"],
+      "reason": "空 Packed 结果已修复；新增源码仍有现行质量规则报错，集中修复剩余标识与参数重赋值。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:39:20.333Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-016",
+      "status": "FAIL",
+      "checkIds": ["TC-016"],
+      "expected": "按设计 §14 完成 Worker 协议与客户端",
+      "actual": "空 Packed 结果已修复；新增源码仍有现行质量规则报错，集中修复剩余标识与参数重赋值。",
+      "evidence": ["results/SA-06/attempt-002.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "FAIL"
+}

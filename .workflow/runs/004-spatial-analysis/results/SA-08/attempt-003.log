@@ -1,0 +1,10 @@
+Node 26/26，Chrome 27/27；预算、前后结果与真实 Worker 取消通过。
+10000 uniform: 17.1 ms median, 27.6 ms p95, C=9950, RSS=76.6 MiB
+10000 clustered: 11.5 ms median, 17.2 ms p95, C=3057, RSS=66.6 MiB
+10000 unique: 15.5 ms median, 25.2 ms p95, C=10000, RSS=75.6 MiB
+100000 uniform: 215.0 ms median, 219.4 ms p95, C=95116, RSS=199.7 MiB
+100000 clustered: 56.7 ms median, 73.3 ms p95, C=3200, RSS=100.7 MiB
+100000 unique: 136.4 ms median, 214.6 ms p95, C=100000, RSS=234.3 MiB
+500000 uniform: 1,159.8 ms median, 1,425.0 ms p95, C=393552, RSS=457.0 MiB
+500000 clustered: 272.6 ms median, 290.0 ms p95, C=3200, RSS=146.3 MiB
+500000 unique: 858.1 ms median, 1,187.2 ms p95, C=500000, RSS=512.7 MiB

@@ -1,0 +1,33 @@
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\.agents\skills\frontend-dev-workflow-v2.2\tooling\eslint\rules.cjs
+  2:18  error  'require' is not defined  no-undef
+  3:1   error  'module' is not defined   no-undef
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\examples\basic-vue\performance\metrics.mjs
+   9:19  error  'performance' is not defined            no-undef
+  13:33  error  'performance' is not defined            no-undef
+  19:40  error  'requestAnimationFrame' is not defined  no-undef
+  20:54  error  'setTimeout' is not defined             no-undef
+  23:19  error  'PerformanceObserver' is not defined    no-undef
+  25:7   error  'PerformanceObserver' is not defined    no-undef
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\examples\basic-vue\performance\run.mjs
+   5:35  error  'URL' is not defined      no-undef
+   6:18  error  'URL' is not defined      no-undef
+   7:49  error  'URL' is not defined      no-undef
+  39:5   error  'process' is not defined  no-undef
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\examples\basic-vue\performance\workspace.mjs
+   6:22  error  'Storage' is not defined       no-undef
+  26:9   error  'Storage' is not defined       no-undef
+  29:23  error  'performance' is not defined   no-undef
+  33:25  error  'performance' is not defined   no-undef
+  35:21  error  'performance' is not defined   no-undef
+  36:35  error  'localStorage' is not defined  no-undef
+  47:7   error  'Storage' is not defined       no-undef
+  48:7   error  'localStorage' is not defined  no-undef
+
+✖ 20 problems (20 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

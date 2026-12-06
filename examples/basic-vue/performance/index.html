@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>GIS Phase 1 benchmark</title>
+  <select aria-label="Benchmark">
+    <option value="workspace">Workspace</option>
+    <option value="thematic">Thematic</option>
+    <option value="snapshot">Snapshot</option>
+    <option value="view">OpenLayers view</option>
+  </select>
+  <button type="button" id="run">Run</button>
+  <a id="download" hidden>Download raw samples</a>
+  <div id="map" style="width: 90vw; height: 55vh" hidden></div>
+  <pre id="result" aria-live="polite">Ready</pre>
+  <script type="module" src="./index.mjs"></script>
+</html>

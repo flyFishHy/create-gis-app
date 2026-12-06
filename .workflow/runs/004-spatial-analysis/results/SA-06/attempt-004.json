@@ -1,0 +1,64 @@
+{
+  "taskId": "SA-06",
+  "attempt": 4,
+  "timestamp": "2026-12-06T05:41:15.713Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-06/files-4.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-016",
+      "kind": "verification",
+      "required": true,
+      "method": "Worker/core TypeScript、子包测试类型、Vitest 34 项、ESLint 双配置、Prettier",
+      "cwd": ".",
+      "expected": "Worker 协议与客户端验收证据",
+      "acceptanceIds": ["TA-016"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "Worker 的传输控制、取消、错误恢复和 Node 不可用路径通过 10 项测试；34 项子包测试全部通过。独立范围类型、格式、质量通过。",
+      "evidence": ["results/SA-06/attempt-004.log", "results/SA-06/attempt-003.log"],
+      "reason": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:41:15.713Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-016",
+      "status": "PASS",
+      "checkIds": ["TC-016"],
+      "expected": "按设计 §14 完成 Worker 协议与客户端",
+      "actual": "Worker 的传输控制、取消、错误恢复和 Node 不可用路径通过 10 项测试；34 项子包测试全部通过。独立范围类型、格式、质量通过。",
+      "evidence": ["results/SA-06/attempt-004.log", "results/SA-06/attempt-003.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": {
+    "failureKey": "unrelated-workspace-types",
+    "hypothesis": "ES2022 UI test diagnostics are outside Phase 2",
+    "change": "Typecheck the new test suite with inherited root configuration and unchanged ESLint rules."
+  },
+  "conclusion": "PASS"
+}

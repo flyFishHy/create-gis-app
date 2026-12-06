@@ -38,4 +38,4 @@ function update(layer: Layer | null) {
 
 ### 执行验收
 
-每个 Task 在编码前加载本文件及适用 profile；Diff Preview 核对范围，Review 引用发现项 ID、文件、证据与处置。违反 MUST 必须修复；SHOULD 例外按批准范围记录，不得直接关规则。
+每个 Task 在编码前加载本文件及适用 profile；Diff Preview 核对范围，Review 引用发现项 ID、文件、证据与处置。违反 MUST 必须修复。SHOULD 例外按宪法记录，涉及质量门禁时按门禁取得必要批准。不得直接关闭现有检查。

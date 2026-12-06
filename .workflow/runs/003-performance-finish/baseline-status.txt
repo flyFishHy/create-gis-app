@@ -1,0 +1,14 @@
+ M .agents/skills/frontend-dev-workflow-v2.2/CHANGELOG.md
+ M .agents/skills/frontend-dev-workflow-v2.2/CONSTITUTION.md
+ M .agents/skills/frontend-dev-workflow-v2.2/README.md
+ M .agents/skills/frontend-dev-workflow-v2.2/SKILL.md
+ M .agents/skills/frontend-dev-workflow-v2.2/adapters/claude-code/CLAUDE.md
+ M .agents/skills/frontend-dev-workflow-v2.2/adapters/codex/AGENTS.md
+ M .agents/skills/frontend-dev-workflow-v2.2/adapters/generic/INSTRUCTIONS.md
+ M .agents/skills/frontend-dev-workflow-v2.2/core/workflow.md
+ M .agents/skills/frontend-dev-workflow-v2.2/execution/autonomous.md
+ M .agents/skills/frontend-dev-workflow-v2.2/execution/tracking.md
+ M .agents/skills/frontend-dev-workflow-v2.2/standards/coding.md
+ M .agents/skills/frontend-dev-workflow-v2.2/workflow.config.json
+?? doc/create-gis-app-phase1-performance-finish.md
+?? doc/gis-kit-spatial-analysis-phase2-design.md

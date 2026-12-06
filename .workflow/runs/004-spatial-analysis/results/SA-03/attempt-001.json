@@ -1,0 +1,60 @@
+{
+  "taskId": "SA-03",
+  "attempt": 1,
+  "timestamp": "2026-12-06T05:31:38.667Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-03/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-013",
+      "kind": "verification",
+      "required": true,
+      "method": "核心构建、Vitest 和 ESLint",
+      "cwd": ".",
+      "expected": "多指标累加与内存保护验收证据",
+      "acceptanceIds": ["TA-013"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "TSC 发现累加列扩容 helper 的 ArrayBuffer 泛型返回过宽，测试尚未执行。",
+      "evidence": ["results/SA-03/attempt-001.log"],
+      "reason": "TSC 发现累加列扩容 helper 的 ArrayBuffer 泛型返回过宽，测试尚未执行。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:31:38.667Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-013",
+      "status": "FAIL",
+      "checkIds": ["TC-013"],
+      "expected": "按设计 §14 完成 多指标累加与内存保护",
+      "actual": "TSC 发现累加列扩容 helper 的 ArrayBuffer 泛型返回过宽，测试尚未执行。",
+      "evidence": ["results/SA-03/attempt-001.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "FAIL"
+}

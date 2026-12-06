@@ -16,6 +16,12 @@ export default defineConfig({
       '@gis-kit/ol-extensions-plugins': fileURLToPath(
         new URL('./packages/ol-extensions-plugins/src/index.ts', root)
       ),
+      '@gis-kit/spatial-analysis/worker': fileURLToPath(
+        new URL('./packages/spatial-analysis/src/worker/index.ts', root)
+      ),
+      '@gis-kit/spatial-analysis': fileURLToPath(
+        new URL('./packages/spatial-analysis/src/index.ts', root)
+      ),
       '@gis-kit/thematic': fileURLToPath(
         new URL('./packages/geojson-style-kit/src/index.ts', root)
       ),

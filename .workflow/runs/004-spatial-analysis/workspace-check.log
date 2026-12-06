@@ -1,0 +1,11 @@
+$ pnpm lint && pnpm lint:quality:check && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+$ eslint . --max-warnings 0
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\.agents\skills\frontend-dev-workflow-v2.2\tooling\eslint\rules.cjs
+  2:18  error  'require' is not defined  no-undef
+  3:1   error  'module' is not defined   no-undef
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

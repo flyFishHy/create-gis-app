@@ -1,0 +1,60 @@
+{
+  "taskId": "SA-05",
+  "attempt": 1,
+  "timestamp": "2026-12-06T05:37:13.582Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-05/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-015",
+      "kind": "verification",
+      "required": true,
+      "method": "node packages/spatial-analysis/test/performance.mjs，校验 26 场景与样本",
+      "cwd": ".",
+      "expected": "Node 性能基线验收证据",
+      "acceptanceIds": ["TA-015"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "完成 26 个隔离进程 Node 场景；守恒、CSR、输出字节和各样本校验值稳定。",
+      "evidence": ["results/SA-05/attempt-001.log", "node-baseline.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:37:13.582Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-015",
+      "status": "PASS",
+      "checkIds": ["TC-015"],
+      "expected": "按设计 §14 完成 Node 性能基线",
+      "actual": "完成 26 个隔离进程 Node 场景；守恒、CSR、输出字节和各样本校验值稳定。",
+      "evidence": ["results/SA-05/attempt-001.log", "node-baseline.jsonl"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "PASS"
+}

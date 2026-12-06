@@ -1,0 +1,176 @@
+{
+  "taskId": "T-008",
+  "attempt": 1,
+  "timestamp": "2026-12-06T10:22:57.565Z",
+  "requirementRevision": 1,
+  "designRevision": 2,
+  "planRevision": 2,
+  "snapshot": {
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "branch": "main",
+    "files": [
+      {
+        "path": "doc/create-gis-app-phase1-performance-finish.md",
+        "sha256": "ec9eee1ef5a04536110f4e36f83292de427effa91783c367748147df962eb632"
+      },
+      {
+        "path": "doc/create-gis-app-runtime-api-design.md",
+        "sha256": "ce9dcb6eb482813fc569a189d7d02db8b7cbdd92a082c9867c8dc65fdbd58ae6"
+      },
+      {
+        "path": "doc/create-gis-app-vue-ui-api-design.md",
+        "sha256": "c877ac85583c15a81f0402863cba4419c1f7ea620fe201bebe7ddd5afffb5e9b"
+      },
+      {
+        "path": "doc/runtime-api.md",
+        "sha256": "cfc5b5a1ddc67c019a6c60cef8cefe622235e50a46cf12691692c51ee7232bc2"
+      },
+      {
+        "path": "eslint.config.js",
+        "sha256": "466ba1541797029f471c3977c66eb3809d85bb200659581b6f4101767048172a"
+      },
+      {
+        "path": "eslint.quality.config.js",
+        "sha256": "2eb7042342bd51f07d900381aa9d2f8cf2ad416faeb97d70a2d334ab537c4233"
+      },
+      {
+        "path": "examples/basic-vue/performance/README.md",
+        "sha256": "5b2e3151c242cf41c79d020f62c33473bd0ae6d77f92ab435eb32c3a85e39207"
+      },
+      {
+        "path": "examples/basic-vue/performance/index.html",
+        "sha256": "d00685075f65e42181e56d7dbd013ad48a9ef9fcbb679c277d69987e558d3ce7"
+      },
+      {
+        "path": "examples/basic-vue/performance/index.mjs",
+        "sha256": "157472fd21a210014016c8622b8f218ee83ed88ba0a4a3f8cfbc91c26dbfd345"
+      },
+      {
+        "path": "examples/basic-vue/performance/metrics.mjs",
+        "sha256": "6414f416f4a4878d5c94fb1078eab6abfd8084b42e3cdb55272897e470d53bc1"
+      },
+      {
+        "path": "examples/basic-vue/performance/run.mjs",
+        "sha256": "070ab7555cd42c7c6b5999f251c588ccaa4e5ac47792554701c6bc9782af19a2"
+      },
+      {
+        "path": "examples/basic-vue/performance/snapshot.mjs",
+        "sha256": "cf32448d16a0d97dcccad3585bce7ff462485b33b28a89a9a4feb8cd4676c800"
+      },
+      {
+        "path": "examples/basic-vue/performance/thematic.mjs",
+        "sha256": "c5a6b4818de6df2c850d4b6a6bae76f35f75170b25800de386771b5411d6d9cf"
+      },
+      {
+        "path": "examples/basic-vue/performance/thematic.worker.mjs",
+        "sha256": "6fbf5d7709a5de82e5162057e738b5675669391bd40cc844e5c11ab1637c288b"
+      },
+      {
+        "path": "examples/basic-vue/performance/workspace.mjs",
+        "sha256": "8f5265c78dc6aef601fd9ec58114453fd412b86bb91dcdd5f777241ba2e1e8a4"
+      },
+      {
+        "path": "package.json",
+        "sha256": "51de8630dc27580623f835ba5d9db89d0cd53e4003e48a0743cc5e4deede69a0"
+      },
+      {
+        "path": "packages/core/src/runtime/gis-app.ts",
+        "sha256": "4067bedf07fa81ac7a4dd11dd68c339808f3e1fe8527969ec7515809aec7bf7b"
+      },
+      {
+        "path": "packages/core/src/types/events.ts",
+        "sha256": "32f6ce1264d9f2a383e04d9f82ae4ce547dc5ada0b8b14f30332e7883a513f69"
+      },
+      {
+        "path": "packages/core/src/types/layer.ts",
+        "sha256": "04d917f78cd98ea65d9a38f77782fabe9acc5cf74ae7d930054a31bb69c022ed"
+      },
+      {
+        "path": "packages/core/test/runtime-regressions.test.ts",
+        "sha256": "c28e2f6b9464e462348c1768ae8628b3c5deea68cec99b8dc187062336fb6279"
+      },
+      {
+        "path": "packages/ui-vue/src/workspace/workspace-persistence.ts",
+        "sha256": "734ff5e38ca2b780e8704d521f9374e5b8d211970532df541e72ec5e991b5cd0"
+      },
+      {
+        "path": "packages/ui-vue/test/workspace-config.test.ts",
+        "sha256": "f4e9f1d86908f5646be83ed899739aab5635f1574324e292c6f1b48cded4e3e2"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "sha256": "c683b4fb70b8911c3c99cfbf5f8bb21496dfa9671730f05ec90842730ba0e52f"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "aea98736a0587e98e1221d7eb177a714ad73697d7a2f81f930cd160dbf87243d"
+      },
+      {
+        "path": "tsconfig.test.json",
+        "sha256": "2c84b70cb168d74f1adebc3b4488bb7ba53042fa04a86fa09aa7f32b091866a8"
+      },
+      {
+        "path": "vitest.config.ts",
+        "sha256": "7a08688def48834c25fa2d8d879cc97d199a506693f1241aee30c45967fd0d20"
+      }
+    ],
+    "fingerprint": "b1bf4b45e940436123b3f9fe2cbe40078656666087108b417bfe4cec955b81e6",
+    "scope": "Phase 1 源码、夹具及相关验证配置"
+  },
+  "checks": [
+    {
+      "id": "TC-008",
+      "status": "FAIL",
+      "required": true,
+      "method": "pnpm check",
+      "cwd": ".",
+      "exitCode": 1,
+      "scope": "集成与生产验证",
+      "summary": "全仓 pnpm check 退出 1。增量质量、类型、回归、生产构建与浏览器均有通过证据。",
+      "evidence": [
+        "dist/reviewed-check.log",
+        "dist/reviewed-lint-quality-check.log",
+        "dist/reviewed-typecheck.log",
+        "dist/reviewed-test.log",
+        "dist/reviewed-build.log",
+        "dist/reviewed-build-retry.log",
+        "dist/format-check.log",
+        "integration.md"
+      ],
+      "reason": "原 Skill 两条 no-undef 经用户确认保留。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-008",
+      "status": "BLOCKED",
+      "checkIds": ["TC-008"],
+      "expected": "pnpm check、实际生产交互、有效证据复用",
+      "actual": "全仓 pnpm check 退出 1。增量质量、类型、回归、生产构建与浏览器均有通过证据。",
+      "evidence": [
+        "dist/reviewed-check.log",
+        "dist/reviewed-lint-quality-check.log",
+        "dist/reviewed-typecheck.log",
+        "dist/reviewed-test.log",
+        "dist/reviewed-build.log",
+        "dist/reviewed-build-retry.log",
+        "dist/format-check.log",
+        "integration.md"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "BLOCKED",
+    "findings": []
+  },
+  "conclusion": "BLOCKED",
+  "environment": {
+    "reference": "integration.md"
+  },
+  "retry": null
+}

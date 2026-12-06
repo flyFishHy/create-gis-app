@@ -39,8 +39,12 @@ Map listener cleanup failures do not prevent engine destruction.
 
 Plugins own registrations and listeners through the scope passed to
 `install(app, options, resources)`. `app.context.resources` is the root scope,
-for resources that live as long as the application. Calling `dispose()`
-immediately requests cancellation of pending data and layer work. Runtime
+for resources that live as long as the application. The first `dispose()` call
+emits `app:before-dispose` synchronously before requesting cancellation of pending
+data and layer work. Listeners may read the latest committed state and must avoid
+runtime mutations. Normal scene export restrictions still apply, including the
+busy error during a layer mutation. Disposal calls from listeners return the
+same promise, and listener exceptions are reported through `app:error`. Runtime
 waits for pending work to unwind, releases plugin scopes in reverse installation
 order, clears layers before destroying the map, then releases the root scope.
 Initialization waits for its configured layers and does not emit `app:ready`
@@ -52,6 +56,8 @@ The `signal` supports cooperative cancellation. The `resources` scope belongs
 to that factory invocation. Runtime releases it on failure or cancellation
 and releases remaining registrations with the handle on success. Existing
 two-argument factories and two-argument direct calls remain supported.
+`LayerInstance.transient` reports the existing opt-out from scene export.
+Descendants of a transient layer are also excluded, regardless of their own flag.
 Removing a pending ID cancels the full unpublished addition. Removing a group
 cancels pending descendants. Their reserved IDs become reusable after cleanup.
 

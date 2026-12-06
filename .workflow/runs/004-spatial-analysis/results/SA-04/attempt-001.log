@@ -1,0 +1,39 @@
+packages/spatial-analysis/package.json 29ms (unchanged)
+packages/spatial-analysis/src/errors.ts 61ms (unchanged)
+packages/spatial-analysis/src/grid/accumulator.ts 88ms (unchanged)
+packages/spatial-analysis/src/grid/aggregate.ts 6ms (unchanged)
+packages/spatial-analysis/src/grid/finalize.ts 32ms
+packages/spatial-analysis/src/grid/grid-spec.ts 37ms (unchanged)
+packages/spatial-analysis/src/grid/input-reader.ts 31ms (unchanged)
+packages/spatial-analysis/src/grid/metric-plan.ts 16ms (unchanged)
+packages/spatial-analysis/src/grid/result-reader.ts 15ms
+packages/spatial-analysis/src/grid/scan.ts 8ms (unchanged)
+packages/spatial-analysis/src/index.ts 3ms
+packages/spatial-analysis/src/types.ts 30ms (unchanged)
+packages/spatial-analysis/test/aggregate.test.ts 41ms
+packages/spatial-analysis/test/entry.test.ts 5ms (unchanged)
+packages/spatial-analysis/test/grid-input.test.ts 24ms (unchanged)
+packages/spatial-analysis/test/metrics-scan.test.ts 18ms (unchanged)
+packages/spatial-analysis/test/oracle.ts 28ms (unchanged)
+packages/spatial-analysis/tsconfig.core.json 4ms (unchanged)
+packages/spatial-analysis/tsconfig.json 3ms (unchanged)
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  4 passed (4)
+      Tests  24 passed (24)
+   Start at  13:33:25
+   Duration  1.35s (tests 53%, import 22%, transform 20%, worker 4%)
+
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/CONSTITUTION.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/SKILL.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/claude-code/CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/codex/AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/generic/INSTRUCTIONS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/core/workflow.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/execution/autonomous.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/execution/tracking.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/standards/coding.md', LF will be replaced by CRLF the next time Git touches it

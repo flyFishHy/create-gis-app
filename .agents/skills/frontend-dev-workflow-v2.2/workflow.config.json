@@ -5,7 +5,7 @@
     "maxRetriesPerTask": 3,
     "maxDesignRevisions": 2,
     "maxConvergenceRounds": 2,
-    "reportAfterEachTask": true
+    "reportAfterEachTask": false
   },
   "approval": {
     "largePlan": true,

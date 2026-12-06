@@ -3,6 +3,10 @@
   "compilerOptions": {
     "composite": false,
     "noEmit": true,
+    "paths": {
+      "@gis-kit/spatial-analysis": ["./packages/spatial-analysis/src/index.ts"],
+      "@gis-kit/spatial-analysis/worker": ["./packages/spatial-analysis/src/worker/index.ts"]
+    },
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

@@ -1,0 +1,78 @@
+{
+  "taskId": "SA-08",
+  "attempt": 3,
+  "timestamp": "2026-12-06T10:08:25.818Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-08/files-3.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-018",
+      "kind": "verification",
+      "required": true,
+      "method": "node examples/spatial-analysis/test/browser-runner.mjs --screenshot '.workflow/runs/004-spatial-analysis/production-final.png' > '.workflow/runs/004-spatial-analysis/browser-verified-final.jsonl' && node examples/spatial-analysis/test/browser-runner.mjs --benchmark > '.workflow/runs/004-spatial-analysis/browser-matrix.jsonl'；PowerShell 独立核验实际行数、校验值与预算",
+      "cwd": ".",
+      "expected": "完整性能矩阵验收证据",
+      "acceptanceIds": ["TA-018"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "Node 和 Chrome 最终矩阵完整，50 万关键场景性能和结果通过；保留早期失败和复跑记录。",
+      "evidence": [
+        "results/SA-08/attempt-003.log",
+        "performance.md",
+        "browser-matrix.jsonl",
+        "browser-verified-final.jsonl",
+        "node-final.jsonl",
+        "production-final.png"
+      ],
+      "reason": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T10:08:25.818Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-018",
+      "status": "PASS",
+      "checkIds": ["TC-018"],
+      "expected": "按设计 §14 完成 完整性能矩阵",
+      "actual": "Node 和 Chrome 最终矩阵完整，50 万关键场景性能和结果通过；保留早期失败和复跑记录。",
+      "evidence": [
+        "results/SA-08/attempt-003.log",
+        "performance.md",
+        "browser-matrix.jsonl",
+        "browser-verified-final.jsonl",
+        "node-final.jsonl",
+        "production-final.png"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": {
+    "failureKey": "url-performance-noise",
+    "hypothesis": "Unused main-thread fixture and per-request encoding consumed the measurement budget",
+    "change": "Skip unused URL fixture; serve cached UTF-8 bytes; collect before each case."
+  },
+  "conclusion": "PASS"
+}

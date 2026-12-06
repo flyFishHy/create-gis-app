@@ -13,6 +13,283 @@ import { createVueUI } from '../src/vue-ui.js';
 const createApp = () =>
   createGISApp().use(createFakeMapPlugin(undefined, { test: createFakeLayerDefinition() }));
 
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+it.each(['initial-config-only', 'runtime-scene'] as const)(
+  'ignores transient tool branches while saving business layer changes in %s',
+  async (mode) => {
+    const key = 'ui-workspace-transient-' + mode;
+    const app = createApp().use(
+      createVueUI({ workspaceStorageKey: key, workspaceConfig: { mode } })
+    );
+    const capture =
+      mode === 'runtime-scene' ? vi.spyOn(app, 'exportScene') : vi.spyOn(app, 'config', 'get');
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      await app.init({ layers: [{ id: 'business', type: 'test' }] });
+      capture.mockClear();
+      vi.useFakeTimers();
+      app.map.getView().setCenter([3, 5]);
+      await app.layers.add(
+        { id: 'temporary', type: 'GROUP', children: [{ id: 'tool-layer', type: 'test' }] },
+        { transient: true }
+      );
+      vi.advanceTimersByTime(250);
+      expect(capture.mock.calls).toHaveLength(0);
+      await app.layers.addChild('temporary', { id: 'later-tool-layer', type: 'test' });
+      app.layers.setVisibility('later-tool-layer', false);
+      vi.advanceTimersByTime(250);
+      expect(capture.mock.calls).toHaveLength(0);
+      expect(write).not.toHaveBeenCalled();
+      await app.layers.update('business', { title: 'Persisted' });
+      vi.advanceTimersByTime(250);
+      expect(capture).toHaveBeenCalledOnce();
+      expect(write).toHaveBeenCalledOnce();
+      expect(JSON.parse(localStorage.getItem(key)!).layers).toEqual([
+        expect.objectContaining({ id: 'business', title: 'Persisted' }),
+      ]);
+      await app.layers.remove('temporary');
+      await app.dispose();
+      expect(capture).toHaveBeenCalledOnce();
+      expect(write).toHaveBeenCalledOnce();
+    } finally {
+      await app.dispose();
+      capture.mockRestore();
+      write.mockRestore();
+      vi.useRealTimers();
+      localStorage.removeItem(key);
+    }
+  }
+);
+
+it('coalesces complete captures and writes only changed workspaces', async () => {
+  const key = 'ui-workspace-coalesced';
+  const options = { mode: 'runtime-scene' } as const;
+  const app = createApp().use(createVueUI({ workspaceStorageKey: key, workspaceConfig: options }));
+  const capture = vi.spyOn(app, 'exportScene');
+  const write = vi.spyOn(Storage.prototype, 'setItem');
+  try {
+    await app.init({ layers: [{ id: 'layer', type: 'test', title: 'Initial' }] });
+    expect(capture).toHaveBeenCalledOnce();
+    expect(write).not.toHaveBeenCalled();
+    capture.mockClear();
+    vi.useFakeTimers();
+    const layer = app.layers.get('layer')!;
+    for (let index = 0; index < 100; index++) await layer.update({ title: `Title ${index}` });
+    vi.advanceTimersByTime(249);
+    expect(capture.mock.calls).toHaveLength(0);
+    expect(write).not.toHaveBeenCalled();
+    expect(captureWorkspaceConfig(app, options).layers?.[0].title).toBe('Title 99');
+    capture.mockClear();
+    vi.advanceTimersByTime(1);
+    expect(capture).toHaveBeenCalledOnce();
+    expect(write).toHaveBeenCalledOnce();
+    const saved = localStorage.getItem(key);
+    expect(JSON.parse(saved!).layers[0].title).toBe('Title 99');
+    await layer.update({ title: 'Temporary' });
+    await layer.update({ title: 'Title 99' });
+    vi.advanceTimersByTime(250);
+    expect(capture).toHaveBeenCalledTimes(2);
+    expect(write).toHaveBeenCalledOnce();
+    app.map.getView().setCenter([2, 3]);
+    vi.advanceTimersByTime(250);
+    expect(capture).toHaveBeenCalledTimes(2);
+    expect(localStorage.getItem(key)).toBe(saved);
+  } finally {
+    await app.dispose();
+    capture.mockRestore();
+    write.mockRestore();
+    vi.useRealTimers();
+    localStorage.removeItem(key);
+  }
+});
+
+it.each(['initial-config-only', 'runtime-scene'] as const)(
+  'flushes ready, mounted and unmounted changes in %s without late writes',
+  async (mode) => {
+    const key = 'ui-workspace-close-' + mode;
+    const create = () =>
+      createApp().use(createVueUI({ workspaceStorageKey: key, workspaceConfig: { mode } }));
+    const first = create();
+    const second = create();
+    const host = document.body.appendChild(document.createElement('div'));
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      const config = { layers: [{ id: 'layer', type: 'test' }] };
+      await first.init(config);
+      vi.useFakeTimers();
+      await first.layers.update('layer', { title: 'Ready' });
+      const disposing = first.dispose();
+      expect(first.dispose()).toBe(disposing);
+      await disposing;
+      expect(JSON.parse(localStorage.getItem(key)!).layers[0].title).toBe('Ready');
+      await second.init(config);
+      await second.mount(host);
+      await second.layers.update('layer', { title: 'Mounted' });
+      await second.unmount();
+      expect(JSON.parse(localStorage.getItem(key)!).layers[0].title).toBe('Mounted');
+      await second.layers.update('layer', { title: 'Unmounted' });
+      await second.dispose();
+      expect(JSON.parse(localStorage.getItem(key)!).layers[0].title).toBe('Unmounted');
+      vi.advanceTimersByTime(500);
+      expect(write).toHaveBeenCalledTimes(3);
+    } finally {
+      await Promise.all([first.dispose(), second.dispose()]);
+      write.mockRestore();
+      vi.useRealTimers();
+      localStorage.removeItem(key);
+      host.remove();
+    }
+  }
+);
+
+it.each(['initial-config-only', 'runtime-scene'] as const)(
+  'saves the latest state when an earlier observer disposes in %s',
+  async (mode) => {
+    const key = 'ui-workspace-observer-' + mode;
+    const app = createApp().use(
+      createVueUI({ workspaceStorageKey: key, workspaceConfig: { mode } })
+    );
+    let disposing: Promise<void> | undefined;
+    const unsubscribe = app.context.state.subscribe((snapshot) => {
+      if (snapshot.layers.some((layer) => layer.id === 'layer' && layer.ownVisible === false)) {
+        disposing ??= app.dispose();
+      }
+    });
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      await app.init({ layers: [{ id: 'layer', type: 'test' }] });
+      app.layers.setVisibility('layer', false);
+      expect(disposing).toBeDefined();
+      await disposing;
+      expect(JSON.parse(localStorage.getItem(key)!).layers[0].visible).toBe(false);
+      expect(write).toHaveBeenCalledOnce();
+    } finally {
+      unsubscribe();
+      write.mockRestore();
+      await app.dispose();
+      localStorage.removeItem(key);
+    }
+  }
+);
+
+it.each(['timer', 'dispose'] as const)(
+  'retains the last save when %s meets a busy update',
+  async (trigger) => {
+    const key = 'ui-workspace-busy-' + trigger;
+    const started = deferred();
+    const finish = deferred();
+    const app = createGISApp()
+      .use(
+        createFakeMapPlugin(undefined, {
+          test: createFakeLayerDefinition(() => ({
+            setVisible() {},
+            setZIndex() {},
+            dispose() {},
+            async update() {
+              started.resolve();
+              await finish.promise;
+            },
+          })),
+        })
+      )
+      .use(createVueUI({ workspaceStorageKey: key, workspaceConfig: { mode: 'runtime-scene' } }));
+    const errors = vi.fn();
+    let update: Promise<void> | undefined;
+    app.events.on('app:error', errors);
+    try {
+      await app.init({ layers: [{ id: 'layer', type: 'test' }] });
+      vi.useFakeTimers();
+      app.layers.setVisibility('layer', false);
+      vi.advanceTimersByTime(250);
+      const saved = localStorage.getItem(key);
+      expect(saved).not.toBeNull();
+      app.layers.setVisibility('layer', true);
+      update = app.layers.update('layer', { visible: false, title: 'Committed' });
+      await started.promise;
+      const disposing = trigger === 'dispose' ? app.dispose() : undefined;
+      if (!disposing) vi.advanceTimersByTime(250);
+      expect(localStorage.getItem(key)).toBe(saved);
+      expect(errors).toHaveBeenCalledExactlyOnceWith({
+        error: expect.objectContaining({
+          cause: expect.objectContaining({
+            detail: expect.objectContaining({ reason: 'busy' }),
+          }),
+        }),
+      });
+      vi.advanceTimersByTime(500);
+      expect(errors).toHaveBeenCalledOnce();
+      finish.resolve();
+      if (disposing) {
+        await expect(update).rejects.toMatchObject({ code: 'APP_DISPOSED' });
+        await disposing;
+        expect(localStorage.getItem(key)).toBe(saved);
+      } else {
+        await update;
+        vi.advanceTimersByTime(250);
+        expect(JSON.parse(localStorage.getItem(key)!).layers[0]).toMatchObject({
+          visible: false,
+          title: 'Committed',
+        });
+      }
+    } finally {
+      finish.resolve();
+      await update?.catch(() => undefined);
+      await app.dispose();
+      vi.useRealTimers();
+      localStorage.removeItem(key);
+    }
+  }
+);
+
+it.each(['capture', 'serialization'] as const)(
+  'keeps the last valid workspace after a %s failure and retries on a later change',
+  async (stage) => {
+    const key = 'ui-workspace-failure-' + stage;
+    const app = createApp().use(
+      createVueUI({ workspaceStorageKey: key, workspaceConfig: { mode: 'runtime-scene' } })
+    );
+    const capture = vi.spyOn(app, 'exportScene');
+    const errors = vi.fn();
+    const cause = new Error(`Injected ${stage} failure`);
+    app.events.on('app:error', errors);
+    const fail = () => {
+      throw cause;
+    };
+    try {
+      await app.init({ layers: [{ id: 'layer', type: 'test' }] });
+      vi.useFakeTimers();
+      await app.layers.update('layer', { title: 'Valid' });
+      vi.advanceTimersByTime(250);
+      const saved = localStorage.getItem(key);
+      if (stage === 'capture') {
+        capture.mockImplementationOnce(fail);
+      } else {
+        const invalidScene = { ...app.exportScene(), toJSON: fail };
+        capture.mockReturnValueOnce(invalidScene);
+      }
+      await app.layers.update('layer', { title: 'Failed' });
+      vi.advanceTimersByTime(250);
+      expect(errors).toHaveBeenCalledExactlyOnceWith({ error: expect.objectContaining({ cause }) });
+      expect(localStorage.getItem(key)).toBe(saved);
+      await app.layers.update('layer', { title: 'Recovered' });
+      vi.advanceTimersByTime(250);
+      expect(JSON.parse(localStorage.getItem(key)!).layers[0].title).toBe('Recovered');
+    } finally {
+      capture.mockRestore();
+      await app.dispose();
+      vi.useRealTimers();
+      localStorage.removeItem(key);
+    }
+  }
+);
+
 it('restores configured layer settings through nested gates and excludes runtime-only branches', async () => {
   const app = createApp().use(createVueUI());
   const restored = createApp();
@@ -121,6 +398,11 @@ it('saves runtime-scene changes and retains the last valid save when storage is 
       expect(errors).toHaveBeenCalledTimes(1);
       expect(localStorage.getItem(key)).toBe(saved);
       expect(app.layers.has('extra')).toBe(true);
+      await app.layers.update('extra', { title: 'Saved after retry' });
+      vi.advanceTimersByTime(250);
+      expect(JSON.parse(localStorage.getItem(key)!).layers).toContainEqual(
+        expect.objectContaining({ id: 'extra', title: 'Saved after retry' })
+      );
     } finally {
       storage.mockRestore();
     }

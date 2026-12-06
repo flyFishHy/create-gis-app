@@ -1,0 +1,51 @@
+packages/spatial-analysis/package.json 33ms (unchanged)
+packages/spatial-analysis/src/errors.ts 80ms (unchanged)
+packages/spatial-analysis/src/grid/accumulator.ts 115ms (unchanged)
+packages/spatial-analysis/src/grid/aggregate.ts 8ms (unchanged)
+packages/spatial-analysis/src/grid/finalize.ts 55ms (unchanged)
+packages/spatial-analysis/src/grid/grid-spec.ts 69ms (unchanged)
+packages/spatial-analysis/src/grid/input-reader.ts 47ms (unchanged)
+packages/spatial-analysis/src/grid/metric-plan.ts 24ms (unchanged)
+packages/spatial-analysis/src/grid/result-reader.ts 29ms (unchanged)
+packages/spatial-analysis/src/grid/scan.ts 13ms (unchanged)
+packages/spatial-analysis/src/index.ts 4ms (unchanged)
+packages/spatial-analysis/src/types.ts 69ms (unchanged)
+packages/spatial-analysis/src/worker/client.ts 58ms
+packages/spatial-analysis/src/worker/grid.worker.ts 20ms (unchanged)
+packages/spatial-analysis/src/worker/index.ts 4ms (unchanged)
+packages/spatial-analysis/src/worker/protocol.ts 25ms (unchanged)
+packages/spatial-analysis/src/worker/transfer.ts 12ms (unchanged)
+packages/spatial-analysis/src/worker/types.ts 9ms (unchanged)
+packages/spatial-analysis/test/aggregate.test.ts 71ms (unchanged)
+packages/spatial-analysis/test/benchmark-result.mjs 47ms (unchanged)
+packages/spatial-analysis/test/entry.test.ts 8ms (unchanged)
+packages/spatial-analysis/test/fixture.mjs 28ms (unchanged)
+packages/spatial-analysis/test/grid-input.test.ts 38ms (unchanged)
+packages/spatial-analysis/test/metrics-scan.test.ts 34ms (unchanged)
+packages/spatial-analysis/test/oracle.ts 29ms (unchanged)
+packages/spatial-analysis/test/performance.mjs 21ms (unchanged)
+packages/spatial-analysis/test/worker-client.test.ts 66ms (unchanged)
+packages/spatial-analysis/tsconfig.core.json 3ms (unchanged)
+packages/spatial-analysis/tsconfig.json 4ms (unchanged)
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  5 passed (5)
+      Tests  34 passed (34)
+   Start at  13:39:33
+   Duration  1.61s (tests 50%, transform 26%, import 21%, worker 3%)
+
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/CONSTITUTION.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/SKILL.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/claude-code/CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/codex/AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/generic/INSTRUCTIONS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/core/workflow.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/execution/autonomous.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/execution/tracking.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/standards/coding.md', LF will be replaced by CRLF the next time Git touches it
+packages/ui-vue/test/workspace-config.test.ts(127,27): error TS2550: Property 'withResolvers' does not exist on type 'PromiseConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.
+packages/ui-vue/test/workspace-config.test.ts(128,26): error TS2550: Property 'withResolvers' does not exist on type 'PromiseConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.

@@ -1,0 +1,11 @@
+$ prettier "**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}" --check
+Checking formatting...
+[warn] .agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/results/T-001/attempt-001.json
+[warn] .agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/results/T-001/attempt-002.json
+[warn] .agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/results/T-002/attempt-001.json
+[warn] .agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/tasks.json
+[warn] .agents/skills/frontend-dev-workflow-v2.2/templates/attempt.json
+[warn] .agents/skills/frontend-dev-workflow-v2.2/templates/tasks.json
+[warn] .agents/skills/frontend-dev-workflow-v2.2/tooling/eslint/rules.cjs
+[warn] Code style issues found in 7 files. Run Prettier with --write to fix.
+[ELIFECYCLE] Command failed with exit code 1.

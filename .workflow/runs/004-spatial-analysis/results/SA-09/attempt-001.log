@@ -1,0 +1,71 @@
+check exit=1
+$ pnpm lint && pnpm lint:quality:check && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+$ eslint . --max-warnings 0
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\.agents\skills\frontend-dev-workflow-v2.2\tooling\eslint\rules.cjs
+  2:18  error  'require' is not defined  no-undef
+  3:1   error  'module' is not defined   no-undef
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.
+typecheck exit=0
+$ pnpm -r --workspace-concurrency=1 --if-present typecheck && tsc --noEmit -p tsconfig.test.json
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false && tsc -p tsconfig.core.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+$ tsc --noEmit -p tsconfig.json
+$ tsc --noEmit -p tsconfig.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.json
+$ vue-tsc --noEmit -p tsconfig.json
+test exit=0
+$ vitest run --maxWorkers 4
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  68 passed (68)
+      Tests  417 passed | 3 skipped (420)
+   Start at  18:21:45
+   Duration  64.21s (environment 43%, import 39%, tests 16%, transform 3%)
+
+Environment  jsdom was created 68 times · 100.41s total, 43% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+packages/ui-vue build: ✓ built in 2.53s
+packages/ui-vue build: Done
+packages/ol-vue build$ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.json && vite build
+examples/basic-vue build$ vite build
+examples/basic-vue build: vite v8.3.8 building client environment for production...
+examples/basic-vue build: transforming...
+examples/basic-vue build: ✓ 309 modules transformed.
+examples/basic-vue build: rendering chunks...
+examples/basic-vue build: computing gzip size...
+examples/basic-vue build: dist/index.html                            0.40 kB │ gzip:   0.28 kB
+examples/basic-vue build: dist/assets/sector.worker-DsTnlDJM.js     15.18 kB
+examples/basic-vue build: dist/assets/index-5eVV8Mky.css           207.27 kB │ gzip:  28.47 kB
+examples/basic-vue build: dist/assets/index-Bzxy21ba.js          1,311.14 kB │ gzip: 400.01 kB
+examples/basic-vue build: 
+examples/basic-vue build: ✓ built in 1.17s
+examples/basic-vue build: Done
+packages/ol-vue build: vite v8.3.8 building client environment for production...
+packages/ol-vue build: transforming...
+packages/ol-vue build: ✓ 3 modules transformed.
+packages/ol-vue build: rendering chunks...
+packages/ol-vue build: computing gzip size...
+packages/ol-vue build: dist/index.js  1.11 kB │ gzip: 0.61 kB
+packages/ol-vue build: 
+packages/ol-vue build: ✓ built in 38ms
+packages/ol-vue build: Done
+.workflow/runs/004-spatial-analysis/workspace-stage-exits.json 58ms
+.workflow/runs/004-spatial-analysis/final-stage-exits.json 6ms
+Checking formatting...
+All matched files use Prettier code style!
+$ node scripts/check-quality.mjs
+Quality lint found 265 errors and 59 warnings.

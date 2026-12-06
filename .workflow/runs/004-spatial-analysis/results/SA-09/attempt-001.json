@@ -1,0 +1,84 @@
+{
+  "taskId": "SA-09",
+  "attempt": 1,
+  "timestamp": "2026-12-06T10:24:45.500Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-09/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-019",
+      "kind": "verification",
+      "required": true,
+      "method": "pnpm check；独立执行 pnpm typecheck、pnpm test --maxWorkers 4、pnpm build、质量基线、局部严格 ESLint/格式、Node ESM、Chromium",
+      "cwd": ".",
+      "expected": "文档与集成验证验收证据",
+      "acceptanceIds": ["TA-019"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "examples/spatial-analysis",
+        "README.md",
+        "pnpm-lock.yaml",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "SDK 文档与消费已验证。全仓 pnpm check 因既有只读 Skill 的两条 no-undef 失败；独立运行的全仓格式也因 Skill 的七个文件失败。",
+      "evidence": [
+        "results/SA-09/attempt-001.log",
+        "integration.md",
+        "independent-review.md",
+        "final-check.log",
+        "final-typecheck.log",
+        "final-test.log",
+        "final-build.log",
+        "workspace-format.log",
+        "lockfile-verified.log",
+        "browser-review-verify.jsonl",
+        "browser-review-500k.jsonl"
+      ],
+      "reason": "SDK 文档与消费已验证。全仓 pnpm check 因既有只读 Skill 的两条 no-undef 失败；独立运行的全仓格式也因 Skill 的七个文件失败。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T10:24:45.500Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-019",
+      "status": "FAIL",
+      "checkIds": ["TC-019"],
+      "expected": "按设计 §14 完成 文档与集成验证",
+      "actual": "SDK 文档与消费已验证。全仓 pnpm check 因既有只读 Skill 的两条 no-undef 失败；独立运行的全仓格式也因 Skill 的七个文件失败。",
+      "evidence": [
+        "results/SA-09/attempt-001.log",
+        "integration.md",
+        "independent-review.md",
+        "final-check.log",
+        "final-typecheck.log",
+        "final-test.log",
+        "final-build.log",
+        "workspace-format.log",
+        "lockfile-verified.log",
+        "browser-review-verify.jsonl",
+        "browser-review-500k.jsonl"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "FAIL"
+}

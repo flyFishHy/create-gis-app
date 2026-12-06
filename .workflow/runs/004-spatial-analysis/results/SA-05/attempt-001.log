@@ -1,0 +1,11 @@
+packages/spatial-analysis/test/benchmark-result.mjs 169ms
+packages/spatial-analysis/test/fixture.mjs 69ms
+packages/spatial-analysis/test/performance.mjs 67ms
+packages/spatial-analysis/package.json 19ms
+{"environment":{"os":"win32","release":"10.0.19045","cpu":"Intel(R) Xeon(R) CPU E3-1231 v3 @ 3.40GHz","logicalCpu":8,"totalRamMiB":8133.93359375,"node":"v24.21.0","memory":"maxRSS in KiB, including fixture and runtime","commit":"0a685c27b73e545c5d476aa7ab695c740eeeb823"},"grid":{"crs":"EPSG:3857","cellSize":100,"origin":[0,0]},"seed":42,"cases":26}
+100000 uniform: 274.4 ms median, 301.4 ms p95, 227.9 MiB RSS
+100000 clustered: 83.8 ms median, 91.5 ms p95, 102.0 MiB RSS
+100000 unique: 195.9 ms median, 214.9 ms p95, 235.0 MiB RSS
+500000 uniform: 1,412.5 ms median, 2,108.6 ms p95, 467.6 MiB RSS
+500000 clustered: 337.4 ms median, 394.0 ms p95, 150.7 MiB RSS
+500000 unique: 976.7 ms median, 1,142.0 ms p95, 513.1 MiB RSS

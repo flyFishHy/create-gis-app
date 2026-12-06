@@ -1,0 +1,166 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "004-spatial-analysis",
+  "mode": "autonomous",
+  "size": "Full",
+  "status": "partial",
+  "phase": "deliver",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "gates": {
+    "G1": {
+      "status": "pass",
+      "checkpointSeq": 1
+    },
+    "G2": {
+      "status": "pass",
+      "checkpointSeq": 2
+    },
+    "G3": {
+      "status": "pass",
+      "checkpointSeq": 3
+    },
+    "G4": {
+      "status": "blocked",
+      "checkpointSeq": null
+    },
+    "G5": {
+      "status": "blocked",
+      "checkpointSeq": null
+    },
+    "G6": {
+      "status": "blocked",
+      "checkpointSeq": null
+    },
+    "G7": {
+      "status": "blocked",
+      "checkpointSeq": null
+    }
+  },
+  "approvalRef": {
+    "path": "plan.md",
+    "anchor": "授权"
+  },
+  "baselineEventSeq": 1,
+  "tasks": {
+    "SA-00": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 2,
+      "checkpointSeq": 4,
+      "attemptRef": "results/SA-00/attempt-001.json",
+      "blockedReason": null
+    },
+    "SA-01": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 7,
+      "checkpointSeq": 5,
+      "attemptRef": "results/SA-01/attempt-002.json",
+      "blockedReason": null
+    },
+    "SA-02": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 10,
+      "checkpointSeq": 6,
+      "attemptRef": "results/SA-02/attempt-001.json",
+      "blockedReason": null
+    },
+    "SA-03": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 12,
+      "checkpointSeq": 7,
+      "attemptRef": "results/SA-03/attempt-002.json",
+      "blockedReason": null
+    },
+    "SA-04": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 15,
+      "checkpointSeq": 8,
+      "attemptRef": "results/SA-04/attempt-001.json",
+      "blockedReason": null
+    },
+    "SA-05": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 17,
+      "checkpointSeq": 9,
+      "attemptRef": "results/SA-05/attempt-001.json",
+      "blockedReason": null
+    },
+    "SA-06": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 4,
+      "retryCount": 3,
+      "startEventSeq": 19,
+      "checkpointSeq": 10,
+      "attemptRef": "results/SA-06/attempt-004.json",
+      "blockedReason": null
+    },
+    "SA-07": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 24,
+      "checkpointSeq": 11,
+      "attemptRef": "results/SA-07/attempt-002.json",
+      "blockedReason": null
+    },
+    "SA-08": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 3,
+      "retryCount": 2,
+      "startEventSeq": 27,
+      "checkpointSeq": 12,
+      "attemptRef": "results/SA-08/attempt-003.json",
+      "blockedReason": null
+    },
+    "SA-09": {
+      "status": "blocked",
+      "gate": "blocked",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 32,
+      "checkpointSeq": null,
+      "attemptRef": "results/SA-09/attempt-001.json",
+      "blockedReason": "全仓 pnpm check 在既有 Skill CJS 的两条 no-undef 失败；全仓格式检查在同一受保护 Skill 目录的七个文件失败。"
+    },
+    "SA-10": {
+      "status": "pending",
+      "gate": "pending",
+      "attemptCount": 0,
+      "retryCount": 0,
+      "startEventSeq": null,
+      "checkpointSeq": null,
+      "attemptRef": null,
+      "blockedReason": null
+    }
+  },
+  "budgets": {
+    "designRevisions": 0,
+    "convergenceRounds": 0
+  },
+  "currentTask": null,
+  "checkpointSeq": 12,
+  "nextAction": "现有 Skill 的仓库检查问题修复后，重跑 pnpm check，随后按依赖解锁 SA-10。",
+  "blockedReason": "全仓 pnpm check 在既有 Skill CJS 的两条 no-undef 失败；全仓格式检查在同一受保护 Skill 目录的七个文件失败。"
+}

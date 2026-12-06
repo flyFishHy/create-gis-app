@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GIS Kit 空间分析</title>
+  </head>
+  <body>
+    <main>
+      <h1>规则网格聚合</h1>
+      <form>
+        <label
+          >点数<select name="size"
+            ><option value="10000">1 万</option
+            ><option value="100000">10 万</option
+            ><option value="500000">50 万</option></select
+          ></label
+        >
+        <label
+          >数据分布<select name="distribution"
+            ><option value="uniform">均匀</option
+            ><option value="clustered">热点</option
+            ><option value="unique">每格一点</option></select
+          ></label
+        >
+        <label
+          >指标数<select name="metrics"
+            ><option value="6">6 项</option
+            ><option value="1">1 项</option></select
+          ></label
+        >
+        <label
+          >边长（投影米）<input type="number" name="cellSize" min="1" value="100" required
+        /></label>
+        <label
+          >输入方式<select name="mode"
+            ><option value="sync">主线程</option
+            ><option value="inline">Worker 对象克隆</option
+            ><option value="url">Worker URL</option
+            ><option value="packed-clone">Worker 列式克隆</option
+            ><option value="packed-transfer">Worker 列式转移</option></select
+          ></label
+        >
+        <label class="checkbox"><input type="checkbox" name="membership" />包含原始行索引</label>
+        <div class="actions"
+          ><button type="submit">运行</button
+          ><button type="button" id="cancel" disabled>取消</button></div
+        >
+      </form>
+      <p id="status" role="status">请选择输入参数。</p>
+      <pre id="summary" aria-label="聚合结果"></pre>
+    </main>
+    <script type="module" src="./src/main.mjs"></script>
+  </body>
+</html>

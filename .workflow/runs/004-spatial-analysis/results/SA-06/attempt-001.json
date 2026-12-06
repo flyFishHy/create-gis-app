@@ -1,0 +1,60 @@
+{
+  "taskId": "SA-06",
+  "attempt": 1,
+  "timestamp": "2026-12-06T05:38:33.249Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "0a685c27b73e545c5d476aa7ab695c740eeeb823",
+    "existingChanges": "baseline-git.txt",
+    "fingerprint": null,
+    "manifest": "results/SA-06/files-1.txt"
+  },
+  "checks": [
+    {
+      "id": "TC-016",
+      "kind": "verification",
+      "required": true,
+      "method": "TSC build、Vitest Worker",
+      "cwd": ".",
+      "expected": "Worker 协议与客户端验收证据",
+      "acceptanceIds": ["TA-016"],
+      "status": "FAIL",
+      "exitCode": 1,
+      "scope": [
+        "packages/spatial-analysis",
+        "tsconfig.json",
+        "tsconfig.test.json",
+        "vitest.config.ts",
+        ".workflow/runs/004-spatial-analysis/"
+      ],
+      "summary": "33 项通过，空 Packed 输入真实列式结果缺少指标计数列，协议正确拒绝了该输出。",
+      "evidence": ["results/SA-06/attempt-001.log"],
+      "reason": "33 项通过，空 Packed 输入真实列式结果缺少指标计数列，协议正确拒绝了该输出。",
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T05:38:33.249Z",
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-016",
+      "status": "FAIL",
+      "checkIds": ["TC-016"],
+      "expected": "按设计 §14 完成 Worker 协议与客户端",
+      "actual": "33 项通过，空 Packed 输入真实列式结果缺少指标计数列，协议正确拒绝了该输出。",
+      "evidence": ["results/SA-06/attempt-001.log"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Windows，Node 24.21.0，pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "FAIL"
+}

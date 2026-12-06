@@ -1,0 +1,30 @@
+packages/spatial-analysis/package.json 24ms (unchanged)
+packages/spatial-analysis/src/errors.ts 56ms (unchanged)
+packages/spatial-analysis/src/grid/accumulator.ts 98ms
+packages/spatial-analysis/src/grid/grid-spec.ts 59ms (unchanged)
+packages/spatial-analysis/src/grid/input-reader.ts 31ms (unchanged)
+packages/spatial-analysis/src/grid/metric-plan.ts 14ms
+packages/spatial-analysis/src/grid/scan.ts 12ms
+packages/spatial-analysis/src/index.ts 3ms (unchanged)
+packages/spatial-analysis/src/types.ts 21ms (unchanged)
+packages/spatial-analysis/test/entry.test.ts 7ms (unchanged)
+packages/spatial-analysis/test/grid-input.test.ts 30ms (unchanged)
+packages/spatial-analysis/test/metrics-scan.test.ts 29ms
+packages/spatial-analysis/test/oracle.ts 29ms (unchanged)
+packages/spatial-analysis/tsconfig.core.json 2ms (unchanged)
+packages/spatial-analysis/tsconfig.json 3ms (unchanged)
+packages/spatial-analysis/src/grid/accumulator.ts(124,5): error TS2322: Type 'Float64Array<ArrayBufferLike>' is not assignable to type 'Float64Array<ArrayBuffer>'.
+  Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.
+    Type 'SharedArrayBuffer' is not assignable to type 'ArrayBuffer'.
+      Types of property '[Symbol.toStringTag]' are incompatible.
+        Type '"SharedArrayBuffer"' is not assignable to type '"ArrayBuffer"'.
+packages/spatial-analysis/src/grid/accumulator.ts(125,5): error TS2322: Type 'Float64Array<ArrayBufferLike>' is not assignable to type 'Float64Array<ArrayBuffer>'.
+  Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.
+    Type 'SharedArrayBuffer' is not assignable to type 'ArrayBuffer'.
+      Types of property '[Symbol.toStringTag]' are incompatible.
+        Type '"SharedArrayBuffer"' is not assignable to type '"ArrayBuffer"'.
+packages/spatial-analysis/src/grid/accumulator.ts(126,5): error TS2322: Type 'Uint32Array<ArrayBufferLike>' is not assignable to type 'Uint32Array<ArrayBuffer>'.
+  Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.
+    Type 'SharedArrayBuffer' is not assignable to type 'ArrayBuffer'.
+      Types of property '[Symbol.toStringTag]' are incompatible.
+        Type '"SharedArrayBuffer"' is not assignable to type '"ArrayBuffer"'.

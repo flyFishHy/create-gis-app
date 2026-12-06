@@ -1,0 +1,68 @@
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\spatial-analysis\src\grid\finalize.ts
+  24:14  error  Identifier name 'x' is too short (< 2)  id-length
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\spatial-analysis\src\grid\input-reader.ts
+  152:13  error  Identifier name 'x' is too short (< 2)  id-length
+  153:13  error  Identifier name 'y' is too short (< 2)  id-length
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\spatial-analysis\src\grid\scan.ts
+  8:18  error  Identifier name 'x' is too short (< 2)  id-length
+  8:29  error  Identifier name 'y' is too short (< 2)  id-length
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\spatial-analysis\src\worker\client.ts
+  64:5  error  Assignment to function parameter 'input'  no-param-reassign
+
+✖ 6 problems (6 errors, 0 warnings)
+
+packages/spatial-analysis/package.json 28ms (unchanged)
+packages/spatial-analysis/src/errors.ts 66ms (unchanged)
+packages/spatial-analysis/src/grid/accumulator.ts 94ms
+packages/spatial-analysis/src/grid/aggregate.ts 7ms (unchanged)
+packages/spatial-analysis/src/grid/finalize.ts 40ms
+packages/spatial-analysis/src/grid/grid-spec.ts 44ms
+packages/spatial-analysis/src/grid/input-reader.ts 34ms
+packages/spatial-analysis/src/grid/metric-plan.ts 23ms (unchanged)
+packages/spatial-analysis/src/grid/result-reader.ts 14ms
+packages/spatial-analysis/src/grid/scan.ts 11ms (unchanged)
+packages/spatial-analysis/src/index.ts 3ms (unchanged)
+packages/spatial-analysis/src/types.ts 25ms (unchanged)
+packages/spatial-analysis/src/worker/client.ts 32ms
+packages/spatial-analysis/src/worker/grid.worker.ts 13ms
+packages/spatial-analysis/src/worker/index.ts 4ms (unchanged)
+packages/spatial-analysis/src/worker/protocol.ts 16ms
+packages/spatial-analysis/src/worker/transfer.ts 9ms
+packages/spatial-analysis/src/worker/types.ts 5ms (unchanged)
+packages/spatial-analysis/test/aggregate.test.ts 37ms (unchanged)
+packages/spatial-analysis/test/benchmark-result.mjs 39ms (unchanged)
+packages/spatial-analysis/test/entry.test.ts 10ms (unchanged)
+packages/spatial-analysis/test/fixture.mjs 26ms (unchanged)
+packages/spatial-analysis/test/grid-input.test.ts 42ms (unchanged)
+packages/spatial-analysis/test/metrics-scan.test.ts 37ms (unchanged)
+packages/spatial-analysis/test/oracle.ts 25ms (unchanged)
+packages/spatial-analysis/test/performance.mjs 20ms (unchanged)
+packages/spatial-analysis/test/worker-client.test.ts 51ms (unchanged)
+packages/spatial-analysis/tsconfig.core.json 4ms (unchanged)
+packages/spatial-analysis/tsconfig.json 4ms (unchanged)
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  5 passed (5)
+      Tests  34 passed (34)
+   Start at  13:38:52
+   Duration  2.07s (tests 45%, import 27%, transform 25%, worker 3%)
+
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/CONSTITUTION.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/SKILL.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/claude-code/CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/codex/AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/adapters/generic/INSTRUCTIONS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/core/workflow.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/execution/autonomous.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/execution/tracking.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.agents/skills/frontend-dev-workflow-v2.2/standards/coding.md', LF will be replaced by CRLF the next time Git touches it
+packages/ui-vue/test/workspace-config.test.ts(127,27): error TS2550: Property 'withResolvers' does not exist on type 'PromiseConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.
+packages/ui-vue/test/workspace-config.test.ts(128,26): error TS2550: Property 'withResolvers' does not exist on type 'PromiseConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.

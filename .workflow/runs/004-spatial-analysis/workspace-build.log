@@ -1,0 +1,86 @@
+$ pnpm -r --if-present build
+packages/spatial-analysis build$ tsc -b tsconfig.json
+packages/geojson-style-kit build$ tsc -b tsconfig.json
+packages/ol-extensions build$ tsc -b tsconfig.json
+packages/core build$ tsc -b tsconfig.json
+packages/geojson-style-kit build: Done
+packages/core build: Done
+packages/spatial-analysis build: Done
+packages/adapter-ol build$ tsc -b tsconfig.json
+packages/ui-vue build$ pnpm typecheck && pnpm build:types && vite build
+examples/spatial-analysis build$ vite build
+packages/ol-extensions build: Done
+examples/sector-webgl build$ pnpm generate:sample && vite build
+examples/sector-webgl build: $ node scripts/generate-sample.mjs
+packages/ui-vue build: $ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+packages/adapter-ol build: Done
+packages/ol-extensions-plugins build$ tsc -b tsconfig.json
+packages/ol-extensions-plugins build: Done
+examples/spatial-analysis build: vite v8.3.8 building client environment for production...
+examples/sector-webgl build: vite v8.3.8 building client environment for production...
+examples/spatial-analysis build: transforming...
+examples/sector-webgl build: transforming...
+examples/spatial-analysis build: ✓ 32 modules transformed.
+examples/sector-webgl build: ✓ 148 modules transformed.
+examples/spatial-analysis build: rendering chunks...
+examples/spatial-analysis build: computing gzip size...
+examples/sector-webgl build: ✗ Build failed in 4.91s
+examples/spatial-analysis build: dist/index.html                         2.16 kB │ gzip:  0.91 kB
+examples/spatial-analysis build: dist/assets/grid.worker--95r2IXz.js    12.55 kB
+examples/spatial-analysis build: dist/assets/index-BpM4_PPg.css          0.95 kB │ gzip:  0.51 kB
+examples/spatial-analysis build: dist/assets/index-B1wgbj1m.js           3.83 kB │ gzip:  1.85 kB
+examples/spatial-analysis build: dist/assets/browser-cases-OCEv9FeO.js   7.75 kB │ gzip:  3.42 kB
+examples/spatial-analysis build: dist/assets/theme-CNJMRvw0.js          28.94 kB │ gzip: 10.79 kB
+examples/spatial-analysis build: 
+examples/spatial-analysis build: ✓ built in 5.00s
+examples/sector-webgl build: [PLUGIN_TIMINGS] JavaScript callbacks ran for 4.1s of this 4.4s build (94%).
+examples/sector-webgl build: The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+examples/sector-webgl build:   - plugin vite:worker-import-meta-url transform (80%, 3.5s, 1 call)
+examples/sector-webgl build:   - plugin vite:css-post transform (71%, 3.1s, 3 calls)
+examples/sector-webgl build: These rows add up to more than the total. Callbacks can overlap, so the same time counts for more than one row.
+examples/sector-webgl build: 1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+examples/sector-webgl build:   - plugin vite:build-html transform (2 calls)
+examples/sector-webgl build: See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+examples/sector-webgl build: 
+examples/sector-webgl build: error during build:
+examples/sector-webgl build: Build failed with 1 error:
+examples/sector-webgl build: 
+examples/sector-webgl build: [plugin vite:prepare-out-dir]
+examples/sector-webgl build: Error: EPERM, Permission denied: \\?\D:\Code\Project\create-gis-app-v2\create-gis-app\examples\sector-webgl\dist\cells.geojson '\\?\D:\Code\Project\create-gis-app-v2\create-gis-app\examples\sector-webgl\dist\cells.geojson'
+examples/sector-webgl build:     at Object.rmSync (node:fs:1282:18)
+examples/sector-webgl build:     at emptyDir (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:2420:11)
+examples/sector-webgl build:     at prepareOutDir (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:34348:55)
+examples/sector-webgl build:     at PluginContextImpl.handler (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:34337:6)
+examples/sector-webgl build:     at PluginContextImpl.handler (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:35046:13)
+examples/sector-webgl build:     at plugin (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/rolldown@1.2.19/node_modules/rolldown/dist/shared/bindingify-input-options-BjFSnI07.mjs:1827:17)
+examples/sector-webgl build:     at file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/rolldown@1.2.19/node_modules/rolldown/dist/shared/bindingify-input-options-BjFSnI07.mjs:2146:21
+examples/sector-webgl build:     at plugin.<computed> (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/rolldown@1.2.19/node_modules/rolldown/dist/shared/bindingify-input-options-BjFSnI07.mjs:2343:18)
+examples/sector-webgl build:     at aggregateBindingErrorsIntoJsError (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/rolldown@1.2.19/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:50:18)
+examples/sector-webgl build:     at unwrapBindingResult (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/rolldown@1.2.19/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:20:128)
+examples/sector-webgl build:     at #build (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/rolldown@1.2.19/node_modules/rolldown/dist/shared/rolldown-AohEFLrh.mjs:146:34)
+examples/sector-webgl build:     at async buildEnvironment (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:34787:66)
+examples/sector-webgl build:     at async Object.build (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:35208:19)
+examples/sector-webgl build:     at async Object.buildApp (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/chunks/node.js:35205:153)
+examples/sector-webgl build:     at async CAC.<anonymous> (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_sass@1.108.2/node_modules/vite/dist/node/cli.js:789:3) {
+examples/sector-webgl build:   errors: [Getter/Setter]
+examples/sector-webgl build: }
+examples/spatial-analysis build: Done
+examples/sector-webgl build: Failed
+[ELIFECYCLE] Command failed with exit code 1.
+packages/ui-vue build: $ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.app.json
+packages/ui-vue build: vite v8.3.8 building client environment for production...
+packages/ui-vue build: transforming...
+packages/ui-vue build: ✓ 1613 modules transformed.
+packages/ui-vue build: rendering chunks...
+packages/ui-vue build: computing gzip size...
+packages/ui-vue build: dist/style.css  201.27 kB │ gzip:  27.21 kB
+packages/ui-vue build: dist/index.js   813.17 kB │ gzip: 212.92 kB
+packages/ui-vue build: 
+packages/ui-vue build: ✓ built in 3.02s
+packages/ui-vue build: Done
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in D:\Code\Project\create-gis-app-v2\create-
+  │ gis-app\examples\sector-webgl
+
+[ELIFECYCLE] Command failed with exit code 1.

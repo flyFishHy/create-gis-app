@@ -1,0 +1,13 @@
+file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/spatial-analysis/test/browser-runner.mjs:147
+    throw new Error(
+          ^
+
+Error: Error: Grid counts differ from independent fixture expectations
+    at h (http://127.0.0.1:57859/preview/assets/browser-cases-CHgI8NSE.js:1:1597)
+    at O (http://127.0.0.1:57859/preview/assets/browser-cases-CHgI8NSE.js:1:6790)
+    at evaluate (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/spatial-analysis/test/browser-runner.mjs:147:11)
+    at async benchmark (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/spatial-analysis/test/browser-runner.mjs:220:24)
+    at async automate (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/spatial-analysis/test/browser-runner.mjs:283:27)
+    at async file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/spatial-analysis/test/browser-runner.mjs:310:5
+
+Node.js v24.21.0

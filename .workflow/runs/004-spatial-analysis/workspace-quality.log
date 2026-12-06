@@ -1,0 +1,2 @@
+$ node scripts/check-quality.mjs
+Quality lint found 265 errors and 59 warnings.
