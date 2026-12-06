@@ -1,0 +1,196 @@
+{
+  "taskId": "GW-02",
+  "attempt": 4,
+  "timestamp": "2026-12-06T15:22:09.848Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "head": "882f0820e0625b89de9d348f8718d0f42ba765c6",
+    "branch": "main",
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "ffafa6f6959fe027dc6173cc70412da09721420c9874d1de076b97fbfa048fd0",
+      "files": [
+        {
+          "path": "doc/gis-kit-grid-webgl-layer-design.md",
+          "sha256": "d668b9bf3ddc99075fbecdedf374263fdd0620f62af21693a854db114b37a978"
+        },
+        {
+          "path": "doc/runtime-api.md",
+          "sha256": "cfc5b5a1ddc67c019a6c60cef8cefe622235e50a46cf12691692c51ee7232bc2"
+        },
+        {
+          "path": "doc/vue-ui-api.md",
+          "sha256": "a06a3fd09b40e1a8166bdccdcef43655487a4f57e7343728900fd68924215db8"
+        },
+        {
+          "path": "eslint.config.js",
+          "sha256": "266d31c64f3e5ca739634376f01d33242f18d63a64b4a75e4674ae40d63cc3be"
+        },
+        {
+          "path": "eslint.quality.config.js",
+          "sha256": "2eb7042342bd51f07d900381aa9d2f8cf2ad416faeb97d70a2d334ab537c4233"
+        },
+        {
+          "path": "package.json",
+          "sha256": "51de8630dc27580623f835ba5d9db89d0cd53e4003e48a0743cc5e4deede69a0"
+        },
+        {
+          "path": "packages/adapter-ol/src/layers/common/create-layer-handle.ts",
+          "sha256": "b1021616a014349216458e2d6debd07a363a3b5ac2abf32f8b7f6b3ed3d3f5d4"
+        },
+        {
+          "path": "packages/core/src/types/layer.ts",
+          "sha256": "04d917f78cd98ea65d9a38f77782fabe9acc5cf74ae7d930054a31bb69c022ed"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/plugins.ts",
+          "sha256": "d703056d75337c398f27890217245fd0cd9c3d495e34632d747045af82dd4eb3"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts",
+          "sha256": "a25438f4d98264a6bc9c796f142124a71f2f6e39378101fb2540bee57f046502"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/sector/sector-style-update.ts",
+          "sha256": "f1bb1942b1e280d37f4210229aebf129040f98836099e86dfd820aea4e1b17a4"
+        },
+        {
+          "path": "packages/ol-extensions/package.json",
+          "sha256": "6e1c4e9fbbdc328dd80bcaf488d15acc1d9738c794b7a5cce7fb49ee60e66ab3"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-frame.ts",
+          "sha256": "a7d9f57ba9e3b2f51777bdaf28c14b7ee948cce970d0364fdcf5138062032956"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-picking.ts",
+          "sha256": "ee1149f7ad0b323bae86ef239d85273856d902ff37e7d5ab172561c2bb39be83"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-result.ts",
+          "sha256": "236f18a4418119fe42ea5c7554f7867fd4d258b9f664b2976d711a1dd3071915"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-style.ts",
+          "sha256": "a068276a483f1d9b89a8f5a24fd2f7ac8cd8a1f7e39730d658a482101ae5be78"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/layout.ts",
+          "sha256": "39e07d4ba6d02c7a1d510cf706faab24ce72c327d3923c232c73d9d167ba37a5"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/palette.ts",
+          "sha256": "835b1e4d765903b50c15f24556cd095a50ae5faa7128d6db37e9d00a7a96611c"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/time-slice.ts",
+          "sha256": "c3784d8a4f6adf96814fa2d34f784b5645894bb2520195e2cc323d1099df8474"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/types.ts",
+          "sha256": "2c7e2ea4eb1d64569586e75d1fafa27022f52e81c260accefb6c0602ddcb5b2d"
+        },
+        {
+          "path": "packages/ol-extensions/src/index.ts",
+          "sha256": "32609f020ea408a0ddd9db04821d5136e354ec125fb9159d4b68dcfe2c4a28c1"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/SectorWebGLLayer.ts",
+          "sha256": "9689c7164ec593d1977775169600257a57aab9410f80151d8e6d266f8e3bb99c"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/ol-frame.ts",
+          "sha256": "1711baccb1507ea6dd3ddf314b4b50af65e273ee9f34fd23390775a5df1cf20f"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/renderer.ts",
+          "sha256": "8a3a4078f4e81591a64a5ea29f763206e325b2a437b1c78cbd35958838b60586"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-layout-baseline.mjs",
+          "sha256": "3109acd3f3ca48ce3e5ec280a53014d7024465ad9cb09202f0a7227c06e3a751"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-layout.test.ts",
+          "sha256": "84429154c64511124927e42ebe857cfc4f03b179939bcd4472bc026b9e56962a"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-result.test.ts",
+          "sha256": "c07372d824a4e87ba9928c3af3a86283c27c53dbf5a587cd8d9aa9ef813e6909"
+        },
+        {
+          "path": "packages/ol-extensions/tsconfig.json",
+          "sha256": "44af2ed14121cfffa6b1f1106d34a472ee17bdce88ab6e2ad6d4403991abbf6c"
+        },
+        {
+          "path": "packages/spatial-analysis/src/index.ts",
+          "sha256": "061a298a3cb09797e3368305608e63b2bbef2584e3da43ab8326af0f8593a5c3"
+        },
+        {
+          "path": "packages/spatial-analysis/src/types.ts",
+          "sha256": "191055dcf63cd8d63fb28bdb316f56e821c3ed1d2999c05a28ada251a3394ca4"
+        },
+        {
+          "path": "packages/spatial-analysis/src/worker/client.ts",
+          "sha256": "74832d43f89b12a1522564a8cf4d28af216e2eeedf0c20c66986286401858446"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "0090bbf2e75796730459a05ead41a6a4f0c72757f35281b32ca36e5530c715f8"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "aea98736a0587e98e1221d7eb177a714ad73697d7a2f81f930cd160dbf87243d"
+        },
+        {
+          "path": "vitest.config.ts",
+          "sha256": "7a08688def48834c25fa2d8d879cc97d199a506693f1241aee30c45967fd0d20"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-003",
+      "kind": "verification",
+      "required": true,
+      "method": "TS、Vitest、严格 ESLint、Node 六组 layout 基线",
+      "cwd": ".",
+      "expected": "无碰撞、50 万稀疏布局、效果与拾取等价",
+      "acceptanceIds": ["TA-003"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "summary": "39 项通过，1/10/50 万 unique/广域稀疏真实 SDK 布局保持格数、顺序双向映射与精确边，50 万共 62 chunks、16 MB 几何、4 MB 行映射。",
+      "evidence": ["results/GW-02/attempt-004.log", "layout-baseline.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T15:22:09.848Z"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-003",
+      "status": "PASS",
+      "checkIds": ["TC-003"],
+      "expected": "无碰撞、50 万稀疏布局、效果与拾取等价",
+      "actual": "39 项通过，1/10/50 万 unique/广域稀疏真实 SDK 布局保持格数、顺序双向映射与精确边，50 万共 62 chunks、16 MB 几何、4 MB 行映射。",
+      "evidence": ["results/GW-02/attempt-004.log", "layout-baseline.jsonl"]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "PASS"
+}

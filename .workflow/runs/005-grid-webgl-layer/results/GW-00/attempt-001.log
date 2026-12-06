@@ -1,0 +1,19 @@
+pnpm lint && pnpm format:check && pnpm exec vitest run packages/spatial-analysis/test packages/ol-extensions/test packages/ol-extensions-plugins/test packages/adapter-ol/test
+Exit: 0
+$ eslint . --max-warnings 0
+$ prettier "**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}" --check
+Checking formatting...
+All matched files use Prettier code style!
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  17 passed (17)
+      Tests  164 passed | 3 skipped (167)
+   Start at  21:09:22
+   Duration  19.85s (environment 56%, import 25%, transform 10%, tests 9%)
+
+Environment  jsdom was created 17 times · 54.44s total, 56% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

@@ -33,9 +33,7 @@
     {
       "id": "TA-001",
       "status": "NOT_RUN",
-      "checkIds": [
-        "TC-001"
-      ],
+      "checkIds": ["TC-001"],
       "evidence": [],
       "expected": "<预期>",
       "actual": "尚未执行"

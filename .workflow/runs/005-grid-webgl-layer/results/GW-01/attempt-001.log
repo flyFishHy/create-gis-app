@@ -1,0 +1,24 @@
+packages/ol-extensions/src/grid/grid-result.ts 729ms
+packages/ol-extensions/src/grid/time-slice.ts 23ms (unchanged)
+packages/ol-extensions/src/grid/types.ts 36ms
+packages/ol-extensions/src/index.ts 11ms (unchanged)
+packages/ol-extensions/test/grid-result.test.ts 56ms
+packages/ol-extensions/package.json 25ms (unchanged)
+packages/ol-extensions/tsconfig.json 7ms (unchanged)
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  21:19:16
+   Duration  1.26s (transform 78%, import 14%, tests 6%, worker 2%)
+
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\ol-extensions\src\grid\grid-result.ts
+   41:1  error  Function 'validateHeader' has a complexity of 15. Maximum allowed is 10       complexity
+   70:1  error  Function 'validateColumns' has a complexity of 13. Maximum allowed is 10      complexity
+  139:1  error  Function 'validateCoordinates' has a complexity of 11. Maximum allowed is 10  complexity
+
+✖ 3 problems (3 errors, 0 warnings)
+

@@ -1,0 +1,1 @@
+TypeScript references and test typecheck passed; strict ESLint 10/3/50/4 passed; 90 tests in 9 files passed (42 standalone OpenLayers and 48 Runtime plugin and compatibility cases).

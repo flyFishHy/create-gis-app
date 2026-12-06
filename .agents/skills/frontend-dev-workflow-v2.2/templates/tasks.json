@@ -9,23 +9,15 @@
       "title": "<任务名称>",
       "objective": "<目标>",
       "dependsOn": [],
-      "acIds": [
-        "AC-001"
-      ],
-      "designIds": [
-        "D-001"
-      ],
-      "allowedPaths": [
-        "<真实路径>"
-      ],
+      "acIds": ["AC-001"],
+      "designIds": ["D-001"],
+      "allowedPaths": ["<真实路径>"],
       "outOfScope": [],
       "acceptance": [
         {
           "id": "TA-001",
           "description": "<可验收条件>",
-          "acIds": [
-            "AC-001"
-          ]
+          "acIds": ["AC-001"]
         }
       ],
       "checks": [
@@ -36,15 +28,10 @@
           "method": "<真实命令或方法>",
           "cwd": "<相对业务根目录>",
           "expected": "<预期证据>",
-          "acceptanceIds": [
-            "TA-001"
-          ]
+          "acceptanceIds": ["TA-001"]
         }
       ],
-      "standards": [
-        "C01",
-        "CODE-001"
-      ]
+      "standards": ["C01", "CODE-001"]
     }
   ]
 }

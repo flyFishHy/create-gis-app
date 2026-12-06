@@ -242,6 +242,21 @@ importers:
         specifier: ^3.5.45
         version: 3.5.45(typescript@5.9.3)
 
+  examples/grid-webgl:
+    dependencies:
+      '@gis-kit/ol-extensions':
+        specifier: workspace:*
+        version: link:../../packages/ol-extensions
+      '@gis-kit/spatial-analysis':
+        specifier: workspace:*
+        version: link:../../packages/spatial-analysis
+      '@gis-kit/thematic':
+        specifier: workspace:*
+        version: link:../../packages/geojson-style-kit
+      ol:
+        specifier: 10.11.0
+        version: 10.11.0
+
   examples/sector-webgl:
     dependencies:
       '@gis-kit/ol-extensions':
@@ -275,6 +290,9 @@ importers:
 
   packages/ol-extensions:
     dependencies:
+      '@gis-kit/spatial-analysis':
+        specifier: workspace:*
+        version: link:../spatial-analysis
       flatbush:
         specifier: 4.5.0
         version: 4.5.0
@@ -294,6 +312,9 @@ importers:
       '@gis-kit/ol-extensions':
         specifier: workspace:*
         version: link:../ol-extensions
+      '@gis-kit/spatial-analysis':
+        specifier: workspace:*
+        version: link:../spatial-analysis
     devDependencies:
       ol:
         specifier: 10.11.0

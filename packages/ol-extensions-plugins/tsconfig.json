@@ -19,6 +19,9 @@
     },
     {
       "path": "../ol-extensions"
+    },
+    {
+      "path": "../spatial-analysis"
     }
   ],
   "include": ["src/**/*.ts"]

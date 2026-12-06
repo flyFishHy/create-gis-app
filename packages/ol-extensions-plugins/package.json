@@ -20,7 +20,8 @@
   "dependencies": {
     "@gis-kit/gis-core": "workspace:*",
     "@gis-kit/adapter-ol": "workspace:*",
-    "@gis-kit/ol-extensions": "workspace:*"
+    "@gis-kit/ol-extensions": "workspace:*",
+    "@gis-kit/spatial-analysis": "workspace:*"
   },
   "peerDependencies": {
     "ol": "~10.11.0"

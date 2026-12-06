@@ -1,0 +1,1 @@
+Production benchmark exited 0. Twenty-two GTX 960 cases, twenty resource cycles returned workers, VBOs and VAOs to zero. 500000 unique DPR1 745.9/929.5 ms setup P50/P95; 65.6/66.7 ms recolor P50/P95. DPR2 642.1/655.4 and 65.4/67.2 ms. Both 62 draws and 40 B/instance. Forty-two OL tests passed.

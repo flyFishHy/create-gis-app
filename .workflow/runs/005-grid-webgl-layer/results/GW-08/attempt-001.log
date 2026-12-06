@@ -1,0 +1,1 @@
+Basic Vue typecheck surfaced public GridLayerConfig readonly tuple incompatible with JSON. First browser run surfaced Core default scheme requirement. Fixtures and JSON typing corrected; picker test reads both paginated group headings and per-choice labels.

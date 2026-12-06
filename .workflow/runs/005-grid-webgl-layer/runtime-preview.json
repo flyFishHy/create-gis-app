@@ -1,0 +1,110 @@
+{
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.108",
+    "revision": "@5ff9b21a37fbc784561076fb23670ae4694bb605",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.84"
+  },
+  "controls": {
+    "fields": [
+      {
+        "name": "pointCount",
+        "type": "number"
+      },
+      {
+        "name": "meanFrequency",
+        "type": "number"
+      },
+      {
+        "name": "maxFrequency",
+        "type": "number"
+      }
+    ],
+    "kinds": [
+      "geojson",
+      "geojson",
+      "geojson",
+      "GROUP",
+      "sector-webgl",
+      "grid-webgl"
+    ],
+    "visibility": true,
+    "styleDialog": true,
+    "ruleFilter": true
+  },
+  "pick": {
+    "groups": [
+      "小区扇区",
+      "小区扇区",
+      "小区扇区",
+      "小区扇区",
+      "采样网格",
+      "监测区域"
+    ],
+    "selected": {
+      "layerId": "radio-grid",
+      "id": "-46758:19306",
+      "featureKey": "40/1/-46758:19306",
+      "properties": {
+        "pointCount": 13,
+        "meanFrequency": 2300,
+        "maxFrequency": 3500
+      },
+      "geometryType": "Polygon"
+    }
+  },
+  "workspace": {
+    "source": {
+      "type": "url",
+      "url": "http://127.0.0.1:61319/data/cells.geojson"
+    },
+    "restored": {
+      "title": "网格配置恢复",
+      "options": {
+        "opacity": 0.55,
+        "grid": {
+          "crs": "EPSG:3857",
+          "cellSize": 250,
+          "origin": [
+            0,
+            0
+          ]
+        },
+        "metrics": [
+          {
+            "id": "meanFrequency",
+            "field": "frequency",
+            "operation": "avg"
+          },
+          {
+            "id": "maxFrequency",
+            "field": "frequency",
+            "operation": "max"
+          }
+        ]
+      },
+      "legend": "density"
+    }
+  },
+  "requests": [
+    "index.html",
+    "assets/index-5eVV8Mky.css",
+    "assets/index-BLyFwoGw.js",
+    "assets/sector.worker-DsTnlDJM.js",
+    "data/cells.geojson",
+    "assets/grid.worker-Db0LVKTw.js",
+    "data/cells.geojson",
+    "assets/grid.worker-Db0LVKTw.js",
+    "data/cells.geojson",
+    "assets/sector.worker-DsTnlDJM.js",
+    "data/cells.geojson",
+    "index.html",
+    "assets/index-5eVV8Mky.css",
+    "assets/index-BLyFwoGw.js",
+    "assets/grid.worker-Db0LVKTw.js",
+    "data/cells.geojson",
+    "assets/sector.worker-DsTnlDJM.js",
+    "data/cells.geojson"
+  ]
+}

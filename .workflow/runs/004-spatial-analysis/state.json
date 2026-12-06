@@ -3,45 +3,21 @@
   "runId": "004-spatial-analysis",
   "mode": "autonomous",
   "size": "Full",
-  "status": "partial",
+  "status": "completed",
   "phase": "deliver",
   "requirementRevision": 1,
   "designRevision": 1,
-  "planRevision": 1,
+  "planRevision": 2,
   "gates": {
-    "G1": {
-      "status": "pass",
-      "checkpointSeq": 1
-    },
-    "G2": {
-      "status": "pass",
-      "checkpointSeq": 2
-    },
-    "G3": {
-      "status": "pass",
-      "checkpointSeq": 3
-    },
-    "G4": {
-      "status": "blocked",
-      "checkpointSeq": null
-    },
-    "G5": {
-      "status": "blocked",
-      "checkpointSeq": null
-    },
-    "G6": {
-      "status": "blocked",
-      "checkpointSeq": null
-    },
-    "G7": {
-      "status": "blocked",
-      "checkpointSeq": null
-    }
+    "G1": { "status": "pass", "checkpointSeq": 1 },
+    "G2": { "status": "pass", "checkpointSeq": 2 },
+    "G3": { "status": "pass", "checkpointSeq": 13 },
+    "G4": { "status": "pass", "checkpointSeq": 15 },
+    "G5": { "status": "pass", "checkpointSeq": 16 },
+    "G6": { "status": "pass", "checkpointSeq": 17 },
+    "G7": { "status": "pass", "checkpointSeq": 18 }
   },
-  "approvalRef": {
-    "path": "plan.md",
-    "anchor": "授权"
-  },
+  "approvalRef": { "path": "plan.md", "anchor": "恢复授权" },
   "baselineEventSeq": 1,
   "tasks": {
     "SA-00": {
@@ -135,32 +111,29 @@
       "blockedReason": null
     },
     "SA-09": {
-      "status": "blocked",
-      "gate": "blocked",
-      "attemptCount": 1,
-      "retryCount": 0,
-      "startEventSeq": 32,
-      "checkpointSeq": null,
-      "attemptRef": "results/SA-09/attempt-001.json",
-      "blockedReason": "全仓 pnpm check 在既有 Skill CJS 的两条 no-undef 失败；全仓格式检查在同一受保护 Skill 目录的七个文件失败。"
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 38,
+      "checkpointSeq": 14,
+      "attemptRef": "results/SA-09/attempt-002.json",
+      "blockedReason": null
     },
     "SA-10": {
-      "status": "pending",
-      "gate": "pending",
-      "attemptCount": 0,
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
       "retryCount": 0,
-      "startEventSeq": null,
-      "checkpointSeq": null,
-      "attemptRef": null,
+      "startEventSeq": 41,
+      "checkpointSeq": 15,
+      "attemptRef": "results/SA-10/attempt-001.json",
       "blockedReason": null
     }
   },
-  "budgets": {
-    "designRevisions": 0,
-    "convergenceRounds": 0
-  },
+  "budgets": { "designRevisions": 0, "convergenceRounds": 0 },
   "currentTask": null,
-  "checkpointSeq": 12,
-  "nextAction": "现有 Skill 的仓库检查问题修复后，重跑 pnpm check，随后按依赖解锁 SA-10。",
-  "blockedReason": "全仓 pnpm check 在既有 Skill CJS 的两条 no-undef 失败；全仓格式检查在同一受保护 Skill 目录的七个文件失败。"
+  "checkpointSeq": 18,
+  "nextAction": "Phase 2 已闭环。",
+  "blockedReason": null
 }

@@ -2,7 +2,7 @@
   "runId": "004-spatial-analysis",
   "requirementRevision": 1,
   "designRevision": 1,
-  "planRevision": 1,
+  "planRevision": 2,
   "tasks": [
     {
       "id": "SA-00",
@@ -20,11 +20,7 @@
       ],
       "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
       "acceptance": [
-        {
-          "id": "TA-010",
-          "description": "按设计 §14 完成 基线、需求和计划",
-          "acIds": ["AC-08"]
-        }
+        { "id": "TA-010", "description": "按设计 §14 完成 基线、需求和计划", "acIds": ["AC-08"] }
       ],
       "checks": [
         {
@@ -195,11 +191,7 @@
       ],
       "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
       "acceptance": [
-        {
-          "id": "TA-015",
-          "description": "按设计 §14 完成 Node 性能基线",
-          "acIds": ["AC-07"]
-        }
+        { "id": "TA-015", "description": "按设计 §14 完成 Node 性能基线", "acIds": ["AC-07"] }
       ],
       "checks": [
         {
@@ -331,15 +323,19 @@
         "examples/spatial-analysis",
         "README.md",
         "pnpm-lock.yaml",
-        ".workflow/runs/004-spatial-analysis/"
+        ".workflow/runs/004-spatial-analysis/",
+        "eslint.config.js",
+        ".agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/results/T-001/attempt-001.json",
+        ".agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/results/T-001/attempt-002.json",
+        ".agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/results/T-002/attempt-001.json",
+        ".agents/skills/frontend-dev-workflow-v2.2/examples/grid-aggregation/tasks.json",
+        ".agents/skills/frontend-dev-workflow-v2.2/templates/attempt.json",
+        ".agents/skills/frontend-dev-workflow-v2.2/templates/tasks.json",
+        ".agents/skills/frontend-dev-workflow-v2.2/tooling/eslint/rules.cjs"
       ],
       "outOfScope": ["Runtime/Adapter/UI/Sector/Thematic", "GridWebGLLayer"],
       "acceptance": [
-        {
-          "id": "TA-019",
-          "description": "按设计 §14 完成 文档与集成验证",
-          "acIds": ["AC-08"]
-        }
+        { "id": "TA-019", "description": "按设计 §14 完成 文档与集成验证", "acIds": ["AC-08"] }
       ],
       "checks": [
         {

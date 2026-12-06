@@ -32,3 +32,17 @@ saved configuration omits it.
 See the [sector integration plan](../../doc/sector-webgl-integration.md).
 
 The sample registers Sector through `@gis-kit/ol-extensions-plugins`. Its startup migration handles saved Sector URLs, field mappings, and historical numeric legend IDs. The legend editor can generate frequency categories from the loaded records.
+
+## Grid and Sector demo
+
+Open the Vite URL with `?demo=grid&workspace=runtime-scene`. The demo starts in
+Denver and uses the local sector fixture for both layers. Use the Grid layer's
+Locate button, open its style editor, switch between average frequency and point
+count, or select a cell where the grid and sectors overlap. This demo uses a
+separate browser storage key.
+
+Run the production browser check after building this example.
+
+```powershell
+node examples/basic-vue/test/grid-browser.mjs
+```

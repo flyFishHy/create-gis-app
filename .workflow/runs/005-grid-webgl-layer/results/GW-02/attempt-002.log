@@ -1,0 +1,33 @@
+packages/ol-extensions/src/grid/grid-frame.ts 107ms
+packages/ol-extensions/src/grid/grid-picking.ts 38ms (unchanged)
+packages/ol-extensions/src/grid/grid-result.ts 78ms (unchanged)
+packages/ol-extensions/src/grid/grid-style.ts 16ms (unchanged)
+packages/ol-extensions/src/grid/layout.ts 15ms (unchanged)
+packages/ol-extensions/src/grid/palette.ts 25ms (unchanged)
+packages/ol-extensions/src/grid/time-slice.ts 4ms (unchanged)
+packages/ol-extensions/src/grid/types.ts 11ms (unchanged)
+packages/ol-extensions/test/grid-layout.test.ts 33ms (unchanged)
+packages/ol-extensions/test/grid-result.test.ts 17ms (unchanged)
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  6 passed (6)
+      Tests  39 passed (39)
+   Start at  23:17:03
+   Duration  1.85s (environment 83%, import 7%, transform 6%, tests 3%, worker 1%)
+
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\ol-extensions\src\grid\grid-frame.ts
+  101:33  error  Identifier name 'a' is too short (< 2)  id-length
+  101:48  error  Identifier name 'b' is too short (< 2)  id-length
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\ol-extensions\src\grid\grid-picking.ts
+  58:1  error  Function 'pickRow' has a complexity of 12. Maximum allowed is 10  complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\ol-extensions\src\grid\palette.ts
+  96:6  error  Identifier name 'a' is too short (< 2)  id-length
+  96:9  error  Identifier name 'b' is too short (< 2)  id-length
+
+✖ 5 problems (5 errors, 0 warnings)
+

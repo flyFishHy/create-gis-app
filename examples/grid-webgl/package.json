@@ -1,0 +1,17 @@
+{
+  "name": "@gis-kit/example-grid-webgl",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "verify": "node test/browser-runner.mjs",
+    "preview": "node test/browser-runner.mjs --serve",
+    "benchmark": "node test/benchmark-runner.mjs"
+  },
+  "dependencies": {
+    "@gis-kit/ol-extensions": "workspace:*",
+    "@gis-kit/spatial-analysis": "workspace:*",
+    "@gis-kit/thematic": "workspace:*",
+    "ol": "10.11.0"
+  }
+}

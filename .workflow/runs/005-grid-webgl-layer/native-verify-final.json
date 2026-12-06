@@ -1,0 +1,144 @@
+{
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.108",
+    "revision": "@5ff9b21a37fbc784561076fb23670ae4694bb605",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.84"
+  },
+  "renderer": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 960 (0x00001401) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "context": "restored",
+    "samples": 42,
+    "uploads": [
+      96,
+      24,
+      24,
+      24,
+      32,
+      96,
+      24,
+      64,
+      16
+    ],
+    "canvasSizeRecovery": true
+  },
+  "staging": {
+    "withContextLossDisabled": true,
+    "allocated": {
+      "uploads": 3,
+      "bytes": 72,
+      "geometryBytes": 64,
+      "colorBytes": 8,
+      "createdBuffers": 3,
+      "createdVaos": 1,
+      "liveBuffers": 3,
+      "liveVaos": 1,
+      "bufferBytes": 72
+    },
+    "released": {
+      "uploads": 3,
+      "bytes": 72,
+      "geometryBytes": 64,
+      "colorBytes": 8,
+      "createdBuffers": 3,
+      "createdVaos": 1,
+      "liveBuffers": 0,
+      "liveVaos": 0,
+      "bufferBytes": 0
+    }
+  },
+  "layer": {
+    "modes": [
+      "result",
+      "url",
+      "inline",
+      "packed-clone",
+      "packed-transfer"
+    ],
+    "map": {
+      "pick": "rotation, filter and opacity",
+      "restored": true
+    },
+    "lifecycle": {
+      "listenerErrorReported": 1,
+      "selectionIsolated": true
+    }
+  },
+  "cancellation": {
+    "observedRequest": true,
+    "cancelMs": 0.3999999761581421,
+    "terminated": 2,
+    "accepted": 1
+  },
+  "demo": [
+    {
+      "size": 10000,
+      "mode": "url",
+      "points": 10000,
+      "cells": 10000,
+      "totalMs": 156.9,
+      "load": {
+        "worker": {
+          "totalMs": 117.39999997615814,
+          "postMessageMs": 0,
+          "computeMs": 44.099999994039536,
+          "fetchAndParseMs": 58.20000001788139
+        },
+        "validationMs": 15,
+        "layoutMs": 14.700000017881393,
+        "paletteMs": 3.5999999940395355,
+        "uploadMs": 3.9000000059604645
+      },
+      "firstDrawMs": 14.099999994039536,
+      "renderMs": 2.4000000059604645,
+      "drawCalls": 2,
+      "submittedInstances": 10000,
+      "geometryBytes": 320000,
+      "paletteBytes": 80000
+    },
+    {
+      "size": 100000,
+      "mode": "result",
+      "points": 100000,
+      "cells": 100000,
+      "totalMs": 404.1,
+      "load": {
+        "validationMs": 38.400000005960464,
+        "layoutMs": 133.19999998807907,
+        "paletteMs": 15.200000017881393,
+        "uploadMs": 16.599999994039536
+      },
+      "firstDrawMs": 19.19999998807907,
+      "renderMs": 0.09999999403953552,
+      "drawCalls": 13,
+      "submittedInstances": 100000,
+      "geometryBytes": 3200000,
+      "paletteBytes": 800000
+    },
+    {
+      "size": 500000,
+      "mode": "packed",
+      "points": 500000,
+      "cells": 500000,
+      "totalMs": 1585.2,
+      "load": {
+        "worker": {
+          "totalMs": 603.6999999880791,
+          "postMessageMs": 0.09999999403953552,
+          "computeMs": 592.9000000059605
+        },
+        "validationMs": 149.80000001192093,
+        "layoutMs": 450.89999997615814,
+        "paletteMs": 60.10000002384186,
+        "uploadMs": 82.89999997615814
+      },
+      "firstDrawMs": 58.10000002384186,
+      "renderMs": 0.20000001788139343,
+      "drawCalls": 62,
+      "submittedInstances": 500000,
+      "geometryBytes": 16000000,
+      "paletteBytes": 4000000
+    }
+  ]
+}

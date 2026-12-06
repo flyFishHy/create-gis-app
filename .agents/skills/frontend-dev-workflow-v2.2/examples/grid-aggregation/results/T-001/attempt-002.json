@@ -26,11 +26,7 @@
         }
       ]
     },
-    "files": [
-      "package.json",
-      "src/grid.ts",
-      "tests/grid.test.ts"
-    ]
+    "files": ["package.json", "src/grid.ts", "tests/grid.test.ts"]
   },
   "checks": [
     {
@@ -44,9 +40,7 @@
       "exitCode": null,
       "scope": "T-001",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-001/result.md"
-      ],
+      "evidence": ["results/T-001/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -62,9 +56,7 @@
       "exitCode": 0,
       "scope": "T-001",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-001/result.md"
-      ],
+      "evidence": ["results/T-001/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -80,9 +72,7 @@
       "exitCode": 0,
       "scope": "T-001",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-001/result.md"
-      ],
+      "evidence": ["results/T-001/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -98,9 +88,7 @@
       "exitCode": 0,
       "scope": "T-001",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-001/result.md"
-      ],
+      "evidence": ["results/T-001/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -116,9 +104,7 @@
       "exitCode": null,
       "scope": "T-001",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-001/result.md"
-      ],
+      "evidence": ["results/T-001/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -128,18 +114,10 @@
     {
       "id": "TA-001",
       "status": "PASS",
-      "checkIds": [
-        "TC-001",
-        "TC-002",
-        "TC-003",
-        "TC-004",
-        "TC-005"
-      ],
+      "checkIds": ["TC-001", "TC-002", "TC-003", "TC-004", "TC-005"],
       "expected": "已知坐标、空输入和非法尺寸符合 AC-001；不新增依赖",
       "actual": "模拟：符合独立预期，无依赖变化",
-      "evidence": [
-        "results/T-001/result.md"
-      ]
+      "evidence": ["results/T-001/result.md"]
     }
   ],
   "review": {

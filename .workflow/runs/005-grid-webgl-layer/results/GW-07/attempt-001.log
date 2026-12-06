@@ -1,0 +1,1 @@
+Initial test compile found JSON fixture inference, optional accessor and Promise.withResolvers incompatible with configured TS lib. Strict ESLint required handlers with complexity <=10. Replaced fixture undefined, used current accessor, regular Promise, and reduced factory branches.

@@ -1,0 +1,33 @@
+{
+  "host": {
+    "os": "win32 10.0.19045",
+    "cpu": "Intel(R) Xeon(R) CPU E3-1231 v3 @ 3.40GHz",
+    "ramBytes": 8529047552
+  },
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.37",
+    "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "viewport": { "width": 1920, "height": 1080, "deviceScaleFactor": 1, "mobile": false },
+  "seed": 1729,
+  "swiftshaderRequested": false,
+  "run": {
+    "modes": ["empty", "culled", "all", "canvas"],
+    "scenes": ["far", "mid", "near"],
+    "seconds": 10,
+    "repeat": 3,
+    "object": false,
+    "contextLoss": false
+  },
+  "cases": [],
+  "precision": {
+    "checks": 264,
+    "zooms": [22, 24, 26, 28],
+    "rotations": [0, 0.15, 0.7853981633974483],
+    "dpr": 1,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 960 (0x00001401) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+}

@@ -3,17 +3,20 @@ import type { GISAppConfig } from '@gis-kit/gis-core';
 import { createOLAdapter } from '@gis-kit/adapter-ol';
 import { createVueUI, loadWorkspaceConfig } from '@gis-kit/ui-vue';
 import appConfig from './appConfig.json';
+import { gridDemoConfig } from './grid-demo-config.js';
 import { createOLExtensionsPlugin } from '@gis-kit/ol-extensions-plugins';
 import { migrateSectorWorkspace } from './migrate-sector-workspace.js';
 import 'ol/ol.css';
 import '@gis-kit/ui-vue/style.css';
 import './style.css';
 
-const sceneMode = new URLSearchParams(location.search).get('workspace') === 'runtime-scene';
-const workspaceStorageKey = sceneMode
-  ? 'gis-kit.basic-vue.scene.v1'
-  : 'gis-kit.basic-vue.workspace.v1';
-const defaults = parseGISAppConfig(appConfig);
+const query = new URLSearchParams(location.search);
+const sceneMode = query.get('workspace') === 'runtime-scene';
+const gridDemo = query.get('demo') === 'grid';
+const workspaceMode = sceneMode ? 'scene' : 'workspace';
+const workspaceStorageKey = `gis-kit.basic-vue.${workspaceMode}${gridDemo ? '.grid' : ''}.v1`;
+const defaultConfig = parseGISAppConfig(appConfig);
+const defaults = gridDemo ? gridDemoConfig(defaultConfig) : defaultConfig;
 const saved = loadWorkspaceConfig(workspaceStorageKey, defaults);
 function createApp(persistence = true) {
   return createGISApp({ id: 'basic-vue-example', name: 'GIS Runtime Example' })

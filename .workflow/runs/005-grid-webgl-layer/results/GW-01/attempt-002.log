@@ -1,0 +1,20 @@
+packages/ol-extensions/src/grid/grid-result.ts 206ms
+packages/ol-extensions/src/grid/time-slice.ts 12ms (unchanged)
+packages/ol-extensions/src/grid/types.ts 16ms (unchanged)
+packages/ol-extensions/test/grid-result.test.ts 48ms (unchanged)
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  5 passed (5)
+      Tests  34 passed (34)
+   Start at  23:13:01
+   Duration  6.79s (environment 91%, transform 5%, import 3%, tests 1%)
+
+warning: in the working copy of '.workflow/runs/004-spatial-analysis/delivery.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.workflow/runs/004-spatial-analysis/execution.jsonl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.workflow/runs/004-spatial-analysis/integration.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.workflow/runs/004-spatial-analysis/plan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.workflow/runs/004-spatial-analysis/progress.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.workflow/runs/004-spatial-analysis/results/SA-09/result.md', LF will be replaced by CRLF the next time Git touches it
+GridRenderError

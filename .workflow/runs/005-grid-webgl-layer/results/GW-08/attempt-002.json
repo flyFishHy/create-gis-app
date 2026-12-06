@@ -1,0 +1,365 @@
+{
+  "taskId": "GW-08",
+  "attempt": 2,
+  "timestamp": "2026-12-06T16:15:28.685Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "head": "882f0820e0625b89de9d348f8718d0f42ba765c6",
+    "branch": "main",
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "4a54b965471959df8219b1458a050d76652a7952c9a54817062acd96c3402371",
+      "files": [
+        {
+          "path": "doc/gis-kit-grid-webgl-layer-design.md",
+          "sha256": "d668b9bf3ddc99075fbecdedf374263fdd0620f62af21693a854db114b37a978"
+        },
+        {
+          "path": "doc/runtime-api.md",
+          "sha256": "228c9c63910e810ce6fb422db8244012a2201f5aecf7ad8f7dd75590a88e2849"
+        },
+        {
+          "path": "doc/vue-ui-api.md",
+          "sha256": "d820b9029c0f494d64bc2532035c69abb7e2741d22adc3447f73d6d47422b0b2"
+        },
+        {
+          "path": "eslint.config.js",
+          "sha256": "266d31c64f3e5ca739634376f01d33242f18d63a64b4a75e4674ae40d63cc3be"
+        },
+        {
+          "path": "eslint.quality.config.js",
+          "sha256": "2eb7042342bd51f07d900381aa9d2f8cf2ad416faeb97d70a2d334ab537c4233"
+        },
+        {
+          "path": "examples/basic-vue/README.md",
+          "sha256": "69e95aaa39e4ed40a410e65dd0729c2a263715b8f1a43dcabb1499dff388753e"
+        },
+        {
+          "path": "examples/basic-vue/src/grid-demo-config.ts",
+          "sha256": "248781431650068d24d207ce6d871861e2ba0b49df018ad52dbe230113329552"
+        },
+        {
+          "path": "examples/basic-vue/src/main.ts",
+          "sha256": "c232def0b12003db40d5422770874c51fa00458f4ed5f5234dd7a2e05ada7530"
+        },
+        {
+          "path": "examples/basic-vue/test/grid-browser.mjs",
+          "sha256": "3a7739bf3ce041482446e501184d9fdcdb06e36360346d264562d8936d8f4997"
+        },
+        {
+          "path": "examples/grid-webgl/README.md",
+          "sha256": "6e460a9d9219b4c9e27796b0654b240cd0fd49cee357885818d3fe347d1729b8"
+        },
+        {
+          "path": "examples/grid-webgl/benchmark.html",
+          "sha256": "68d7973675a04666e0626083bbf588d2b74abdad076cde10da40495bcfb96505"
+        },
+        {
+          "path": "examples/grid-webgl/index.html",
+          "sha256": "7fd466414a378a38334c16f6168d555558b34cffdfc9883d7aa1615cae43a446"
+        },
+        {
+          "path": "examples/grid-webgl/package.json",
+          "sha256": "95c91c3cea9e73029b323461c9036741544030253f40f79f957a18f2f330d8d9"
+        },
+        {
+          "path": "examples/grid-webgl/renderer.html",
+          "sha256": "20d8d1f6bb16bbd1724b794a0f119c730a9ca6ab5a4c722620eef6efd4bfb098"
+        },
+        {
+          "path": "examples/grid-webgl/src/demo-legend.ts",
+          "sha256": "9723c026a6862762e3bc685c2c3972ab07bb0224d551a99e09ee4cdaabff37b0"
+        },
+        {
+          "path": "examples/grid-webgl/src/demo.ts",
+          "sha256": "97dfaec63e59ef0a7df75ed2258e7240116a4b14daddf2b90be1fa01bf76c6ca"
+        },
+        {
+          "path": "examples/grid-webgl/src/fixture.ts",
+          "sha256": "d829fd83896ed709f0be9a91df5d6b03e3fc11b71f56f53959e6c0ccc9f77c9e"
+        },
+        {
+          "path": "examples/grid-webgl/src/style.css",
+          "sha256": "e5215807e23f486764b0d98abcf25f84a36075db3222b11da4105211201d4062"
+        },
+        {
+          "path": "examples/grid-webgl/test/benchmark-runner.mjs",
+          "sha256": "2f25428fd5a928587b8492fbd2cdba05ec0c4178cb0343177f4a028bb4205e2b"
+        },
+        {
+          "path": "examples/grid-webgl/test/benchmark.ts",
+          "sha256": "3bc64a7fbf51d26abd202d0b00ab87a1632bc9d9a2d6a541a032b26ca11fae12"
+        },
+        {
+          "path": "examples/grid-webgl/test/browser-runner.mjs",
+          "sha256": "cb1db92eae56845811974c71b1b6b56264a5646a06d91757024bc7c48e6fb616"
+        },
+        {
+          "path": "examples/grid-webgl/test/chromium.mjs",
+          "sha256": "c41205ae3778f24f669a83e8d425f2e55f9725765fb2a31aa79b7064f17efcc4"
+        },
+        {
+          "path": "examples/grid-webgl/test/fixture-route.mjs",
+          "sha256": "7552e54a1b89a5b24666d681b5c4e7eaffa3ea5dc9ae0ff45a2c8240a379bca4"
+        },
+        {
+          "path": "examples/grid-webgl/test/layer.ts",
+          "sha256": "4dcdd468ad277277d3458eff867591dd630b49d6d68912f0435df92531ee5276"
+        },
+        {
+          "path": "examples/grid-webgl/test/renderer.ts",
+          "sha256": "7dce7b2291acce9c07ac680230c0a85c798bb3b6e9910df470a0749107879fd8"
+        },
+        {
+          "path": "examples/grid-webgl/tsconfig.json",
+          "sha256": "6409537a0388264a489b6b254413f4e6f04f7901e2607e298a1697005e73c194"
+        },
+        {
+          "path": "examples/grid-webgl/vite.config.ts",
+          "sha256": "b3599eb8cf8726781f9aef25d9a15a1e1e7cd95523094f7bff029b4f41250877"
+        },
+        {
+          "path": "package.json",
+          "sha256": "51de8630dc27580623f835ba5d9db89d0cd53e4003e48a0743cc5e4deede69a0"
+        },
+        {
+          "path": "packages/adapter-ol/src/layers/common/create-layer-handle.ts",
+          "sha256": "b1021616a014349216458e2d6debd07a363a3b5ac2abf32f8b7f6b3ed3d3f5d4"
+        },
+        {
+          "path": "packages/core/src/types/layer.ts",
+          "sha256": "04d917f78cd98ea65d9a38f77782fabe9acc5cf74ae7d930054a31bb69c022ed"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/README.md",
+          "sha256": "0db7e371271a3f272d39b508b8a7a7ac98f219aaa516c3dd9b28f6cfcce8ca6f"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/package.json",
+          "sha256": "5a7080107dbf70669378655d2e0827636b5429db94c9659060ddb0b02deec260"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/grid/grid-capabilities.ts",
+          "sha256": "d3eada3eb44f8b42d5353b5dbfd71144d0ad50af136925a7b157325b001003de"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/grid/grid-config.ts",
+          "sha256": "206bb293d86d195d4e0edd76dc71ecc4075642f2a30f3c85a80508d646ff4670"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/grid/grid-runtime.ts",
+          "sha256": "97ef1522a4d2efc46afe16534017613be4e0034b94407df047365467ad3ad6ae"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/grid/grid-style-update.ts",
+          "sha256": "a2e0f9cf01f74436382ede4b195f60d3ba140627267dcd37db7f6095d1b888fc"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/grid/grid-style.ts",
+          "sha256": "31ea4a4d661a44feba52494ce2d1ecbe498ca406bf10a605690ad3b66a2ec663"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/index.ts",
+          "sha256": "2b78456e6ac801c0cd0c920c60f54c659ead009159726c1ccdb0a383601d1045"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/plugins.ts",
+          "sha256": "e0ee8c89907f638d3b9086090ede3be2f5ddb2578d53326950040dc4eca3d362"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts",
+          "sha256": "a25438f4d98264a6bc9c796f142124a71f2f6e39378101fb2540bee57f046502"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/sector/sector-style-update.ts",
+          "sha256": "f1bb1942b1e280d37f4210229aebf129040f98836099e86dfd820aea4e1b17a4"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/test/grid-runtime.test.ts",
+          "sha256": "2e913ff13f6c542a50448b172c255c13d3cb53a3dc09806135a6be75d4247b15"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/tsconfig.json",
+          "sha256": "e5d718648d84d74e2500d298f1ad97ebd6c5d5a9f08671cbaf844c396da2ed41"
+        },
+        {
+          "path": "packages/ol-extensions/package.json",
+          "sha256": "6e1c4e9fbbdc328dd80bcaf488d15acc1d9738c794b7a5cce7fb49ee60e66ab3"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/GridWebGLLayer.ts",
+          "sha256": "b64c600e353aeeb1e554c6bce39a888b483b9bfedbfa11f475c5b6d3c2b661c4"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-buffers.ts",
+          "sha256": "e09d0bc8e28df7df327dc94c9bdeed374884950bd8a68f835e7e0a61acdbbadf"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-frame.ts",
+          "sha256": "a7d9f57ba9e3b2f51777bdaf28c14b7ee948cce970d0364fdcf5138062032956"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-picking.ts",
+          "sha256": "b0bf6dc454d7c2170240b001e34e5a7418c484fd5793d4edd6e0034828e0223d"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-program.ts",
+          "sha256": "369034354ef7de47bfb51ca365e5f05cbc8d6b5e582928f5c4098ca5f4e6deb0"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-renderer.ts",
+          "sha256": "10d4c9bb1a7aadd169f153816256bf031f22a6a7d420593b58fde77ac353d4e1"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-result.ts",
+          "sha256": "236f18a4418119fe42ea5c7554f7867fd4d258b9f664b2976d711a1dd3071915"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-state.ts",
+          "sha256": "76ff38c12587aa5b0fbc2d6b221fd2af2a6e19c972c8df05319925dbd86f33e4"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-style.ts",
+          "sha256": "a068276a483f1d9b89a8f5a24fd2f7ac8cd8a1f7e39730d658a482101ae5be78"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-update.ts",
+          "sha256": "72f08daea80bcf8ced40c75b2622c1379ade765e3c5f5b23547a14361b8ea9db"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/layout.ts",
+          "sha256": "6429ea190589d566f696ecd228b30fc7a25f1285c06d47b22ca09b98b640c8be"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/palette.ts",
+          "sha256": "8f9f7b1d41485a8f34f4a0ae77359fd02048c5ca8cec729618714bad0fabbc59"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/time-slice.ts",
+          "sha256": "c3784d8a4f6adf96814fa2d34f784b5645894bb2520195e2cc323d1099df8474"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/types.ts",
+          "sha256": "e290d02818e41a61c36dda04d690147be73a0b168e565ad6ba837763099384fa"
+        },
+        {
+          "path": "packages/ol-extensions/src/index.ts",
+          "sha256": "b7ef2f0cd0ac99052fc03f22fb7cf333bf21796d9520af939fb4adfb3ed5b91e"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/SectorWebGLLayer.ts",
+          "sha256": "9689c7164ec593d1977775169600257a57aab9410f80151d8e6d266f8e3bb99c"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/ol-frame.ts",
+          "sha256": "1711baccb1507ea6dd3ddf314b4b50af65e273ee9f34fd23390775a5df1cf20f"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/renderer.ts",
+          "sha256": "8a3a4078f4e81591a64a5ea29f763206e325b2a437b1c78cbd35958838b60586"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-layout-baseline.mjs",
+          "sha256": "3109acd3f3ca48ce3e5ec280a53014d7024465ad9cb09202f0a7227c06e3a751"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-layout.test.ts",
+          "sha256": "0edc8ecfce313df205b20d03466f1044c5b90ed87d761614de3ff42d1726ac27"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-result.test.ts",
+          "sha256": "c07372d824a4e87ba9928c3af3a86283c27c53dbf5a587cd8d9aa9ef813e6909"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-update.test.ts",
+          "sha256": "214238767f1d1868062d2707ef0e19aa90c93d15986d68c4c9fb66c853fd93bf"
+        },
+        {
+          "path": "packages/ol-extensions/tsconfig.json",
+          "sha256": "44af2ed14121cfffa6b1f1106d34a472ee17bdce88ab6e2ad6d4403991abbf6c"
+        },
+        {
+          "path": "packages/spatial-analysis/src/index.ts",
+          "sha256": "061a298a3cb09797e3368305608e63b2bbef2584e3da43ab8326af0f8593a5c3"
+        },
+        {
+          "path": "packages/spatial-analysis/src/types.ts",
+          "sha256": "191055dcf63cd8d63fb28bdb316f56e821c3ed1d2999c05a28ada251a3394ca4"
+        },
+        {
+          "path": "packages/spatial-analysis/src/worker/client.ts",
+          "sha256": "74832d43f89b12a1522564a8cf4d28af216e2eeedf0c20c66986286401858446"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "6ea2a02e10ec46eb9e3772e2993368b4f63a105028712ca6383f0970c1609bb1"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "aea98736a0587e98e1221d7eb177a714ad73697d7a2f81f930cd160dbf87243d"
+        },
+        {
+          "path": "vitest.config.ts",
+          "sha256": "7a08688def48834c25fa2d8d879cc97d199a506693f1241aee30c45967fd0d20"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-009",
+      "kind": "verification",
+      "required": true,
+      "method": "node examples/basic-vue/test/grid-browser.mjs; node examples/grid-webgl/test/browser-runner.mjs",
+      "cwd": ".",
+      "expected": "多层协作、图例拾取和 reference 导入导出",
+      "acceptanceIds": ["TA-009"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json",
+        "packages/ol-extensions-plugins",
+        "examples/basic-vue",
+        "README.md",
+        "doc/runtime-api.md",
+        "doc/vue-ui-api.md"
+      ],
+      "summary": "真实生产 Vue 工作区交互、跨图层拾取、配置恢复和 50 万观测图例生成验收通过。",
+      "evidence": [
+        "results/GW-08/attempt-002.log",
+        "runtime-preview-extended.json",
+        "correctness-preview.json"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T16:15:28.685Z"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-009",
+      "status": "PASS",
+      "checkIds": ["TC-009"],
+      "expected": "多层协作、图例拾取和 reference 导入导出",
+      "actual": "真实生产 Vue 工作区交互、跨图层拾取、配置恢复和 50 万观测图例生成验收通过。",
+      "evidence": [
+        "results/GW-08/attempt-002.log",
+        "runtime-preview-extended.json",
+        "correctness-preview.json"
+      ]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "PASS"
+}

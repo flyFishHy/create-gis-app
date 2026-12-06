@@ -9,30 +9,15 @@
       "title": "实现网格计数",
       "objective": "实现网格计数",
       "dependsOn": [],
-      "acIds": [
-        "AC-001",
-        "AC-003"
-      ],
-      "designIds": [
-        "D-001",
-        "D-003"
-      ],
-      "allowedPaths": [
-        "src/grid.ts",
-        "tests/grid.test.ts"
-      ],
-      "outOfScope": [
-        "package.json",
-        "UI"
-      ],
+      "acIds": ["AC-001", "AC-003"],
+      "designIds": ["D-001", "D-003"],
+      "allowedPaths": ["src/grid.ts", "tests/grid.test.ts"],
+      "outOfScope": ["package.json", "UI"],
       "acceptance": [
         {
           "id": "TA-001",
           "description": "已知坐标、空输入和非法尺寸符合 AC-001；不新增依赖",
-          "acIds": [
-            "AC-001",
-            "AC-003"
-          ]
+          "acIds": ["AC-001", "AC-003"]
         }
       ],
       "checks": [
@@ -43,9 +28,7 @@
           "method": "检查任务起点、Git Diff 及未跟踪文件",
           "cwd": ".",
           "expected": "仅批准路径，无依赖变更",
-          "acceptanceIds": [
-            "TA-001"
-          ]
+          "acceptanceIds": ["TA-001"]
         },
         {
           "id": "TC-002",
@@ -54,9 +37,7 @@
           "method": "pnpm lint",
           "cwd": ".",
           "expected": "无新增违规",
-          "acceptanceIds": [
-            "TA-001"
-          ]
+          "acceptanceIds": ["TA-001"]
         },
         {
           "id": "TC-003",
@@ -65,9 +46,7 @@
           "method": "pnpm typecheck",
           "cwd": ".",
           "expected": "无类型错误",
-          "acceptanceIds": [
-            "TA-001"
-          ]
+          "acceptanceIds": ["TA-001"]
         },
         {
           "id": "TC-004",
@@ -76,9 +55,7 @@
           "method": "pnpm test",
           "cwd": ".",
           "expected": "独立预期通过",
-          "acceptanceIds": [
-            "TA-001"
-          ]
+          "acceptanceIds": ["TA-001"]
         },
         {
           "id": "TC-005",
@@ -87,48 +64,25 @@
           "method": "任务代码自审",
           "cwd": ".",
           "expected": "无未解决阻断问题",
-          "acceptanceIds": [
-            "TA-001"
-          ]
+          "acceptanceIds": ["TA-001"]
         }
       ],
-      "standards": [
-        "C03",
-        "CODE-001",
-        "TEST-001"
-      ]
+      "standards": ["C03", "CODE-001", "TEST-001"]
     },
     {
       "id": "T-002",
       "title": "实现网格摘要",
       "objective": "实现网格摘要",
-      "dependsOn": [
-        "T-001"
-      ],
-      "acIds": [
-        "AC-002",
-        "AC-003"
-      ],
-      "designIds": [
-        "D-002",
-        "D-003"
-      ],
-      "allowedPaths": [
-        "src/grid-summary.ts",
-        "tests/grid-summary.test.ts"
-      ],
-      "outOfScope": [
-        "package.json",
-        "UI"
-      ],
+      "dependsOn": ["T-001"],
+      "acIds": ["AC-002", "AC-003"],
+      "designIds": ["D-002", "D-003"],
+      "allowedPaths": ["src/grid-summary.ts", "tests/grid-summary.test.ts"],
+      "outOfScope": ["package.json", "UI"],
       "acceptance": [
         {
           "id": "TA-002",
           "description": "摘要计数和空输入符合 AC-002；不新增依赖",
-          "acIds": [
-            "AC-002",
-            "AC-003"
-          ]
+          "acIds": ["AC-002", "AC-003"]
         }
       ],
       "checks": [
@@ -139,9 +93,7 @@
           "method": "检查任务起点、Git Diff 及未跟踪文件",
           "cwd": ".",
           "expected": "仅批准路径，无依赖变更",
-          "acceptanceIds": [
-            "TA-002"
-          ]
+          "acceptanceIds": ["TA-002"]
         },
         {
           "id": "TC-007",
@@ -150,9 +102,7 @@
           "method": "pnpm lint",
           "cwd": ".",
           "expected": "无新增违规",
-          "acceptanceIds": [
-            "TA-002"
-          ]
+          "acceptanceIds": ["TA-002"]
         },
         {
           "id": "TC-008",
@@ -161,9 +111,7 @@
           "method": "pnpm typecheck",
           "cwd": ".",
           "expected": "无类型错误",
-          "acceptanceIds": [
-            "TA-002"
-          ]
+          "acceptanceIds": ["TA-002"]
         },
         {
           "id": "TC-009",
@@ -172,9 +120,7 @@
           "method": "pnpm test",
           "cwd": ".",
           "expected": "独立预期通过",
-          "acceptanceIds": [
-            "TA-002"
-          ]
+          "acceptanceIds": ["TA-002"]
         },
         {
           "id": "TC-010",
@@ -183,16 +129,10 @@
           "method": "任务代码自审",
           "cwd": ".",
           "expected": "无未解决阻断问题",
-          "acceptanceIds": [
-            "TA-002"
-          ]
+          "acceptanceIds": ["TA-002"]
         }
       ],
-      "standards": [
-        "C03",
-        "CODE-001",
-        "TEST-001"
-      ]
+      "standards": ["C03", "CODE-001", "TEST-001"]
     }
   ]
 }

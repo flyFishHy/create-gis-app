@@ -248,7 +248,7 @@ stacking ranks for the leaves to preserve their rendered and picking order.
 
 The default `dataPolicy: 'reference'` keeps the declared URL or inline input.
 `dataPolicy: 'inline-live'` requests a copy of the current GeoJSON DataSet for
-each supported source. Sector and raster layers report an unavailable live
+each supported source. Grid, Sector, and raster layers report an unavailable live
 source. Relative resource URLs retain their original form unless a `baseUrl`
 is supplied. Pass the original resource resolution base when moving a file
 between hosts or paths. Recognized credential settings, credential-bearing
@@ -742,3 +742,44 @@ value, so in-place changes are not silently ignored; historical snapshots stay f
 Install `createOLExtensionsPlugin()` with the OpenLayers adapter to register
 `sector-webgl`. Each layer config supplies its own data source and field mapping.
 [Sector integration](./sector-webgl-integration.md)
+
+## OpenLayers Grid plugin
+
+`createOLExtensionsPlugin()` registers `grid-webgl` alongside Sector. Install
+`createGridWebGLPlugin({ loadTimeoutMs })` with the OpenLayers adapter for a
+Grid-only app, or pass `{ grid: false }` to the collection to disable Grid.
+`loadTimeoutMs` defaults to 120 seconds and covers Worker aggregation and GPU
+preparation during layer creation.
+
+```ts
+import type { GridLayerConfig } from '@gis-kit/ol-extensions-plugins'
+
+const layer: GridLayerConfig = {
+  id: 'signal-grid',
+  type: 'grid-webgl',
+  source: { type: 'url', url: './data/measurements.geojson' },
+  options: {
+    opacity: 0.8,
+    grid: { crs: 'EPSG:3857', cellSize: 100, origin: [0, 0] },
+    metrics: [{ id: 'meanRsrp', field: 'rsrp', operation: 'avg' }],
+  },
+}
+
+await app.layers.add(layer)
+```
+
+Use an EPSG:3857 map view. Inputs are HTTP(S) URLs or inline GeoJSON Point
+FeatureCollections. Cell size is in projection meters. Category and interval
+legends can classify `pointCount` and configured metric IDs. The existing
+style, selection, attribute, legend filtering and location capabilities apply
+to Grid. Choose a grid candidate from the feature picker to preserve its opaque
+`featureKey` for selection. The key is scoped to the current layer instance
+and aggregation.
+
+Change aggregation or its source by replacing the layer configuration.
+`app.layers.update()` supports style, legends, visibility, title, order and
+opacity. Reference scene export retains the declared source, full grid options,
+and committed appearance. Grid reports `inline-source-unavailable` for
+`inline-live` export.
+
+[Standalone Grid example and browser verification](../examples/grid-webgl)

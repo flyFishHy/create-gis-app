@@ -23,6 +23,7 @@
     "ol": "10.11.0"
   },
   "dependencies": {
+    "@gis-kit/spatial-analysis": "workspace:*",
     "flatbush": "4.5.0"
   }
 }

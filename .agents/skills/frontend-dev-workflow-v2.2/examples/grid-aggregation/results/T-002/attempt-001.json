@@ -30,12 +30,7 @@
         }
       ]
     },
-    "files": [
-      "package.json",
-      "src/grid-summary.ts",
-      "src/grid.ts",
-      "tests/grid-summary.test.ts"
-    ]
+    "files": ["package.json", "src/grid-summary.ts", "src/grid.ts", "tests/grid-summary.test.ts"]
   },
   "checks": [
     {
@@ -49,9 +44,7 @@
       "exitCode": null,
       "scope": "T-002",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-002/result.md"
-      ],
+      "evidence": ["results/T-002/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -67,9 +60,7 @@
       "exitCode": 0,
       "scope": "T-002",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-002/result.md"
-      ],
+      "evidence": ["results/T-002/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -85,9 +76,7 @@
       "exitCode": 0,
       "scope": "T-002",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-002/result.md"
-      ],
+      "evidence": ["results/T-002/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -103,9 +92,7 @@
       "exitCode": 0,
       "scope": "T-002",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-002/result.md"
-      ],
+      "evidence": ["results/T-002/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -121,9 +108,7 @@
       "exitCode": null,
       "scope": "T-002",
       "summary": "模拟：符合预期",
-      "evidence": [
-        "results/T-002/result.md"
-      ],
+      "evidence": ["results/T-002/result.md"],
       "reason": null,
       "waiver": null,
       "reuse": null
@@ -133,18 +118,10 @@
     {
       "id": "TA-002",
       "status": "PASS",
-      "checkIds": [
-        "TC-006",
-        "TC-007",
-        "TC-008",
-        "TC-009",
-        "TC-010"
-      ],
+      "checkIds": ["TC-006", "TC-007", "TC-008", "TC-009", "TC-010"],
       "expected": "摘要计数和空输入符合 AC-002；不新增依赖",
       "actual": "模拟：符合独立预期，无依赖变化",
-      "evidence": [
-        "results/T-002/result.md"
-      ]
+      "evidence": ["results/T-002/result.md"]
     }
   ],
   "review": {

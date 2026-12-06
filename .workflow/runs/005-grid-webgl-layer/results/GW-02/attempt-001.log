@@ -1,0 +1,16 @@
+packages/ol-extensions/src/grid/grid-frame.ts 135ms
+packages/ol-extensions/src/grid/grid-picking.ts 44ms
+packages/ol-extensions/src/grid/grid-result.ts 86ms (unchanged)
+packages/ol-extensions/src/grid/grid-style.ts 25ms
+packages/ol-extensions/src/grid/layout.ts 25ms
+packages/ol-extensions/src/grid/palette.ts 35ms
+packages/ol-extensions/src/grid/time-slice.ts 9ms (unchanged)
+packages/ol-extensions/src/grid/types.ts 16ms (unchanged)
+packages/ol-extensions/test/grid-layout.test.ts 55ms
+packages/ol-extensions/test/grid-result.test.ts 23ms (unchanged)
+packages/ol-extensions/src/grid/grid-frame.ts(66,23): error TS2345: Argument of type 'Extent | null' is not assignable to parameter of type 'readonly number[]'.
+  Type 'null' is not assignable to type 'readonly number[]'.
+packages/ol-extensions/src/grid/grid-style.ts(91,38): error TS2322: Type 'GridStyle[X]' is not assignable to type 'Required<Omit<GridStyle, "legend">>[X] | undefined'.
+  Type 'string | number | undefined' is not assignable to type 'Required<Omit<GridStyle, "legend">>[X] | undefined'.
+    Type 'string' is not assignable to type 'Required<Omit<GridStyle, "legend">>[X]'.
+      Type 'string' is not assignable to type 'never'.

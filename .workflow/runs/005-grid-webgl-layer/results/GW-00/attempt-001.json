@@ -1,0 +1,149 @@
+{
+  "taskId": "GW-00",
+  "attempt": 1,
+  "timestamp": "2026-12-06T13:16:39.676Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "head": "882f0820e0625b89de9d348f8718d0f42ba765c6",
+    "branch": "main",
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "f4141ead007364007a4bf0c3a0ea54c3ae4681c8ee4e1192dfd502a94078293d",
+      "files": [
+        {
+          "path": "doc/gis-kit-grid-webgl-layer-design.md",
+          "sha256": "d668b9bf3ddc99075fbecdedf374263fdd0620f62af21693a854db114b37a978"
+        },
+        {
+          "path": "doc/runtime-api.md",
+          "sha256": "cfc5b5a1ddc67c019a6c60cef8cefe622235e50a46cf12691692c51ee7232bc2"
+        },
+        {
+          "path": "doc/vue-ui-api.md",
+          "sha256": "a06a3fd09b40e1a8166bdccdcef43655487a4f57e7343728900fd68924215db8"
+        },
+        {
+          "path": "eslint.config.js",
+          "sha256": "266d31c64f3e5ca739634376f01d33242f18d63a64b4a75e4674ae40d63cc3be"
+        },
+        {
+          "path": "eslint.quality.config.js",
+          "sha256": "2eb7042342bd51f07d900381aa9d2f8cf2ad416faeb97d70a2d334ab537c4233"
+        },
+        {
+          "path": "package.json",
+          "sha256": "51de8630dc27580623f835ba5d9db89d0cd53e4003e48a0743cc5e4deede69a0"
+        },
+        {
+          "path": "packages/adapter-ol/src/layers/common/create-layer-handle.ts",
+          "sha256": "b1021616a014349216458e2d6debd07a363a3b5ac2abf32f8b7f6b3ed3d3f5d4"
+        },
+        {
+          "path": "packages/core/src/types/layer.ts",
+          "sha256": "04d917f78cd98ea65d9a38f77782fabe9acc5cf74ae7d930054a31bb69c022ed"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/plugins.ts",
+          "sha256": "d703056d75337c398f27890217245fd0cd9c3d495e34632d747045af82dd4eb3"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/sector/sector-runtime.ts",
+          "sha256": "a25438f4d98264a6bc9c796f142124a71f2f6e39378101fb2540bee57f046502"
+        },
+        {
+          "path": "packages/ol-extensions-plugins/src/sector/sector-style-update.ts",
+          "sha256": "f1bb1942b1e280d37f4210229aebf129040f98836099e86dfd820aea4e1b17a4"
+        },
+        {
+          "path": "packages/ol-extensions/src/index.ts",
+          "sha256": "090034fae1ffce8875e97950c022d38010f3968d263629caa04a1685c6ec673d"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/SectorWebGLLayer.ts",
+          "sha256": "9689c7164ec593d1977775169600257a57aab9410f80151d8e6d266f8e3bb99c"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/ol-frame.ts",
+          "sha256": "1711baccb1507ea6dd3ddf314b4b50af65e273ee9f34fd23390775a5df1cf20f"
+        },
+        {
+          "path": "packages/ol-extensions/src/sector/renderer.ts",
+          "sha256": "8a3a4078f4e81591a64a5ea29f763206e325b2a437b1c78cbd35958838b60586"
+        },
+        {
+          "path": "packages/spatial-analysis/src/index.ts",
+          "sha256": "061a298a3cb09797e3368305608e63b2bbef2584e3da43ab8326af0f8593a5c3"
+        },
+        {
+          "path": "packages/spatial-analysis/src/types.ts",
+          "sha256": "191055dcf63cd8d63fb28bdb316f56e821c3ed1d2999c05a28ada251a3394ca4"
+        },
+        {
+          "path": "packages/spatial-analysis/src/worker/client.ts",
+          "sha256": "74832d43f89b12a1522564a8cf4d28af216e2eeedf0c20c66986286401858446"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "c683b4fb70b8911c3c99cfbf5f8bb21496dfa9671730f05ec90842730ba0e52f"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "aea98736a0587e98e1221d7eb177a714ad73697d7a2f81f930cd160dbf87243d"
+        },
+        {
+          "path": "vitest.config.ts",
+          "sha256": "7a08688def48834c25fa2d8d879cc97d199a506693f1241aee30c45967fd0d20"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-001",
+      "kind": "verification",
+      "required": true,
+      "method": "现有基线原始检查、独立设计审查及本机生产 WebGL2 预检",
+      "cwd": ".",
+      "expected": "既有能力与环境核实，阶段二完成证据有效",
+      "acceptanceIds": ["TA-001"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [".workflow/runs/005-grid-webgl-layer/"],
+      "summary": "现有 lint/格式与 164 项关联测试通过，3 项原有可选跳过。核实 Phase 2 已完成、GTX 960 硬件 WebGL2 预检通过，并完成 G1–G3。",
+      "evidence": [
+        "results/GW-00/attempt-001.log",
+        "baseline.log",
+        "design.md",
+        "webgl-preflight.json",
+        "plan.md"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-06T13:16:39.676Z"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-001",
+      "status": "PASS",
+      "checkIds": ["TC-001"],
+      "expected": "既有能力与环境核实，阶段二完成证据有效",
+      "actual": "现有 lint/格式与 164 项关联测试通过，3 项原有可选跳过。核实 Phase 2 已完成、GTX 960 硬件 WebGL2 预检通过，并完成 G1–G3。",
+      "evidence": [
+        "results/GW-00/attempt-001.log",
+        "baseline.log",
+        "design.md",
+        "webgl-preflight.json",
+        "plan.md"
+      ]
+    }
+  ],
+  "review": { "mode": "independent", "status": "PASS", "findings": [] },
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0",
+  "retry": null,
+  "conclusion": "PASS"
+}

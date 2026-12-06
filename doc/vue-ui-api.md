@@ -561,3 +561,12 @@ Map status still follows live view updates. Selectors unsubscribe at unmount.
 Sector uses the existing style editor to generate frequency categories from
 normalized source observations. Generated rules stay in the draft until saved.
 [Sector integration](./sector-webgl-integration.md)
+
+## Grid legend editing
+
+Grid exposes one numeric observation per occupied cell. The existing legend
+editor generates categories or intervals for `pointCount` and configured
+metric IDs. Selecting a legend rule filters cells, and Reset restores the
+initial style and legend. The feature picker can display grid cells alongside
+Sector and GeoJSON hits. The Properties panel shows the selected cell's
+aggregated fields. [Basic Vue Grid example](../examples/basic-vue)

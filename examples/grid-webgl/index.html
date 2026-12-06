@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GIS Kit · 网格分析</title>
+  </head>
+  <body>
+    <main>
+      <header class="masthead"
+        ><div><p>GIS Kit</p><h1>网格分析</h1></div
+        ><p class="projection">EPSG:3857</p></header
+      >
+      <div class="workspace">
+        <aside class="controls">
+          <h2>数据</h2>
+          <form id="load">
+            <div class="fields">
+              <label
+                >点数<select name="size"
+                  ><option value="10000">1 万</option
+                  ><option value="100000">10 万</option
+                  ><option value="500000">50 万</option></select
+                ></label
+              >
+              <label
+                >分布<select name="distribution"
+                  ><option value="uniform">均匀</option
+                  ><option value="clustered">热点</option
+                  ><option value="unique">每点独占一格</option
+                  ><option value="wide-sparse">广域稀疏</option></select
+                ></label
+              >
+              <label
+                >格边长（投影米）<select name="cellSize"
+                  ><option>25</option
+                  ><option selected>50</option
+                  ><option>100</option
+                  ><option>200</option></select
+                ></label
+              >
+              <label
+                >输入<select name="mode"
+                  ><option value="url">Worker URL</option
+                  ><option value="result">预聚合结果</option
+                  ><option value="inline">Worker 内联</option
+                  ><option value="packed">Worker 列式转移</option></select
+                ></label
+              >
+            </div>
+            <label class="check"><input name="membership" type="checkbox" />生成原始行号索引</label>
+            <div class="buttons"
+              ><button type="submit">聚合并绘制</button
+              ><button id="cancel" type="button" disabled>取消</button></div
+            >
+          </form>
+          <h2>专题样式</h2>
+          <form id="style">
+            <div class="fields">
+              <label
+                >指标<select name="field"
+                  ><option value="pointCount">点数</option
+                  ><option value="meanRsrp">平均 RSRP</option
+                  ><option value="meanSinr">平均 SINR</option
+                  ><option value="totalTraffic">流量合计</option></select
+                ></label
+              >
+              <label
+                >分级<select name="method"
+                  ><option value="single">单色</option
+                  ><option value="equal-interval" selected>等距</option
+                  ><option value="quantile">分位数</option
+                  ><option value="fixed">固定区间</option></select
+                ></label
+              >
+              <label>填充颜色<input type="color" name="fill" value="#007c68" /></label>
+              <label
+                >填充透明度<input name="alpha" type="range" min="0" max="1" step=".05" value=".85"
+              /></label>
+              <label>描边颜色<input type="color" name="stroke" value="#132a26" /></label>
+              <label
+                >描边宽度<input type="number" name="width" min="0" max="12" step=".5" value="1"
+              /></label>
+              <label
+                >图层透明度<input name="opacity" type="range" min="0" max="1" step=".05" value="1"
+              /></label>
+              <label
+                >DPR<select name="dpr"
+                  ><option value="native">设备默认</option
+                  ><option>1</option
+                  ><option>2</option></select
+                ></label
+              >
+            </div>
+            <label class="check"><input name="outline" type="checkbox" />显示描边</label>
+            <div class="buttons"><button type="submit">应用样式</button></div>
+          </form>
+          <div id="legend" aria-label="图例筛选"></div>
+        </aside>
+        <section class="stage" aria-label="网格地图">
+          <div class="toolbar"
+            ><p id="status" role="status">选择数据并聚合。</p
+            ><button id="reset" type="button">定位全图</button
+            ><button id="clear" type="button">清除高亮</button></div
+          >
+          <div id="map" tabindex="0" aria-label="可缩放的规则网格地图"></div>
+          <div class="details"
+            ><section><h2>运行指标</h2><pre id="timing"></pre></section
+            ><section><h2>选中格</h2><pre id="cell">单击网格查看指标。</pre></section></div
+          >
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./src/demo.ts"></script>
+  </body>
+</html>

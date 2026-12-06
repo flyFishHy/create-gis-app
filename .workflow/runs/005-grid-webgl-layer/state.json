@@ -1,0 +1,139 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "005-grid-webgl-layer",
+  "size": "Full",
+  "mode": "autonomous",
+  "status": "running",
+  "phase": "execute",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "gates": {
+    "G1": { "status": "pass", "checkpointSeq": 1 },
+    "G2": { "status": "pass", "checkpointSeq": 2 },
+    "G3": { "status": "pass", "checkpointSeq": 3 },
+    "G4": { "status": "pending", "checkpointSeq": null },
+    "G5": { "status": "pending", "checkpointSeq": null },
+    "G6": { "status": "pending", "checkpointSeq": null },
+    "G7": { "status": "pending", "checkpointSeq": null }
+  },
+  "approvalRef": { "path": "plan.md", "anchor": "G3 批准" },
+  "baselineEventSeq": 1,
+  "tasks": {
+    "GW-00": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 6,
+      "checkpointSeq": 4,
+      "attemptRef": "results/GW-00/attempt-001.json",
+      "blockedReason": null
+    },
+    "GW-01": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 10,
+      "checkpointSeq": 5,
+      "attemptRef": "results/GW-01/attempt-002.json",
+      "blockedReason": null
+    },
+    "GW-02": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 4,
+      "retryCount": 3,
+      "startEventSeq": 18,
+      "checkpointSeq": 6,
+      "attemptRef": "results/GW-02/attempt-004.json",
+      "blockedReason": null
+    },
+    "GW-03": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 20,
+      "checkpointSeq": 7,
+      "attemptRef": "results/GW-03/attempt-001.json",
+      "blockedReason": null
+    },
+    "GW-04": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 3,
+      "retryCount": 2,
+      "startEventSeq": 26,
+      "checkpointSeq": 8,
+      "attemptRef": "results/GW-04/attempt-003.json",
+      "blockedReason": null
+    },
+    "GW-05": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 3,
+      "retryCount": 2,
+      "startEventSeq": 32,
+      "checkpointSeq": 9,
+      "attemptRef": "results/GW-05/attempt-003.json",
+      "blockedReason": null
+    },
+    "GW-06": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 36,
+      "checkpointSeq": 10,
+      "attemptRef": "results/GW-06/attempt-002.json",
+      "blockedReason": null
+    },
+    "GW-07": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 40,
+      "checkpointSeq": 11,
+      "attemptRef": "results/GW-07/attempt-002.json",
+      "blockedReason": null
+    },
+    "GW-08": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 44,
+      "checkpointSeq": 12,
+      "attemptRef": "results/GW-08/attempt-002.json",
+      "blockedReason": null
+    },
+    "GW-09": {
+      "status": "implementing",
+      "gate": "pending",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 46,
+      "checkpointSeq": null,
+      "attemptRef": null,
+      "blockedReason": null
+    },
+    "GW-10": {
+      "status": "pending",
+      "gate": "pending",
+      "attemptCount": 0,
+      "retryCount": 0,
+      "startEventSeq": null,
+      "checkpointSeq": null,
+      "attemptRef": null,
+      "blockedReason": null
+    }
+  },
+  "budgets": { "designRevisions": 0, "convergenceRounds": 0 },
+  "currentTask": "GW-09",
+  "checkpointSeq": 12,
+  "nextAction": "文档契约与全部验收可追溯，无阻断缺陷",
+  "blockedReason": null
+}

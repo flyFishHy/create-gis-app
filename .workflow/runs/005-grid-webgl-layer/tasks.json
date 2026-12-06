@@ -1,0 +1,467 @@
+{
+  "runId": "005-grid-webgl-layer",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "id": "GW-00",
+      "title": "基线与边界核验",
+      "objective": "既有能力与环境核实，阶段二完成证据有效",
+      "dependsOn": [],
+      "acIds": ["AC-01", "AC-07", "AC-09", "AC-10"],
+      "designIds": ["D-001"],
+      "allowedPaths": [".workflow/runs/005-grid-webgl-layer/"],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-001",
+          "description": "既有能力与环境核实，阶段二完成证据有效",
+          "acIds": ["AC-01", "AC-07", "AC-09", "AC-10"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-001",
+          "kind": "verification",
+          "required": true,
+          "method": "现有入口/受影响测试/基线、G1–G3 审查和批准",
+          "cwd": ".",
+          "expected": "既有能力与环境核实，阶段二完成证据有效",
+          "acceptanceIds": ["TA-001"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-01",
+      "title": "原生类型与结果校验",
+      "objective": "结果只读、类型与计数校验、结构化错误、查询与依赖方向",
+      "dependsOn": ["GW-00"],
+      "acIds": ["AC-01", "AC-02", "AC-04", "AC-06"],
+      "designIds": ["D-001"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-002",
+          "description": "结果只读、类型与计数校验、结构化错误、查询与依赖方向",
+          "acIds": ["AC-01", "AC-02", "AC-04", "AC-06"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-002",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-01/02；原生单元测试、包类型与 ESM dist 消费",
+          "cwd": ".",
+          "expected": "结果只读、类型与计数校验、结构化错误、查询与依赖方向",
+          "acceptanceIds": ["TA-002"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-02",
+      "title": "格界精度、分块、配色与拾取",
+      "objective": "无碰撞、50 万稀疏布局、效果与拾取等价",
+      "dependsOn": ["GW-01"],
+      "acIds": ["AC-02", "AC-03", "AC-05", "AC-06"],
+      "designIds": ["D-002"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-003",
+          "description": "无碰撞、50 万稀疏布局、效果与拾取等价",
+          "acIds": ["AC-02", "AC-03", "AC-05", "AC-06"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-003",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-01/03/04；独立基准格界与 1/10/50 万布局数据",
+          "cwd": ".",
+          "expected": "无碰撞、50 万稀疏布局、效果与拾取等价",
+          "acceptanceIds": ["TA-003"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-03",
+      "title": "WebGL2 渲染器",
+      "objective": "四格、旋转/DPR、透明与裁剪，GL 上传及释放",
+      "dependsOn": ["GW-02"],
+      "acIds": ["AC-02", "AC-03", "AC-04"],
+      "designIds": ["D-002"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-004",
+          "description": "四格、旋转/DPR、透明与裁剪，GL 上传及释放",
+          "acIds": ["AC-02", "AC-03", "AC-04"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-004",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-06/07/09；真实 WebGL2 像素与 GL 资源诊断",
+          "cwd": ".",
+          "expected": "四格、旋转/DPR、透明与裁剪，GL 上传及释放",
+          "acceptanceIds": ["TA-004"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-04",
+      "title": "公共门面与异步生命周期",
+      "objective": "取消/替换/上下文恢复、失败保留已提交图层",
+      "dependsOn": ["GW-03"],
+      "acIds": ["AC-01", "AC-04", "AC-06"],
+      "designIds": ["D-003"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-005",
+          "description": "取消/替换/上下文恢复、失败保留已提交图层",
+          "acIds": ["AC-01", "AC-04", "AC-06"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-005",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-05/06/08/09；真实生产 Worker 和故障注入",
+          "cwd": ".",
+          "expected": "取消/替换/上下文恢复、失败保留已提交图层",
+          "acceptanceIds": ["TA-005"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-05",
+      "title": "独立演示与专题指标切换",
+      "objective": "1/10/50 万演示，setResult、样式、拾取和诊断",
+      "dependsOn": ["GW-04"],
+      "acIds": ["AC-01", "AC-05", "AC-06"],
+      "designIds": ["D-003"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-006",
+          "description": "1/10/50 万演示，setResult、样式、拾取和诊断",
+          "acIds": ["AC-01", "AC-05", "AC-06"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-006",
+          "kind": "verification",
+          "required": true,
+          "method": "独立 Vite 生产 verify、Thematic 与多模式输入",
+          "cwd": ".",
+          "expected": "1/10/50 万演示，setResult、样式、拾取和诊断",
+          "acceptanceIds": ["TA-006"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-06",
+      "title": "原生性能基准及有限优化",
+      "objective": "原始 JSONL、预算差异、真实 GPU 与 Worker",
+      "dependsOn": ["GW-05"],
+      "acIds": ["AC-03", "AC-09"],
+      "designIds": ["D-004"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-007",
+          "description": "原始 JSONL、预算差异、真实 GPU 与 Worker",
+          "acIds": ["AC-03", "AC-09"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-007",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-15；生产基准、GPU 环境、50 万 unique 与多分布",
+          "cwd": ".",
+          "expected": "原始 JSONL、预算差异、真实 GPU 与 Worker",
+          "acceptanceIds": ["TA-007"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-07",
+      "title": "官方 Runtime Plugin",
+      "objective": "注册、JSON 校验、资源接管、样式回滚和现有公开能力",
+      "dependsOn": ["GW-04", "GW-06"],
+      "acIds": ["AC-04", "AC-05", "AC-07", "AC-08"],
+      "designIds": ["D-005"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json",
+        "packages/ol-extensions-plugins",
+        "examples/basic-vue",
+        "README.md",
+        "doc/runtime-api.md",
+        "doc/vue-ui-api.md"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-008",
+          "description": "注册、JSON 校验、资源接管、样式回滚和现有公开能力",
+          "acIds": ["AC-04", "AC-05", "AC-07", "AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-008",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-10/11/12/13；插件单测与现有 Sector 回归",
+          "cwd": ".",
+          "expected": "注册、JSON 校验、资源接管、样式回滚和现有公开能力",
+          "acceptanceIds": ["TA-008"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-08",
+      "title": "Runtime UI 与 Workspace 往返",
+      "objective": "多层协作、图例拾取和 reference 导入导出",
+      "dependsOn": ["GW-07"],
+      "acIds": ["AC-05", "AC-06", "AC-07", "AC-08"],
+      "designIds": ["D-005"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json",
+        "packages/ol-extensions-plugins",
+        "examples/basic-vue",
+        "README.md",
+        "doc/runtime-api.md",
+        "doc/vue-ui-api.md"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-009",
+          "description": "多层协作、图例拾取和 reference 导入导出",
+          "acIds": ["AC-05", "AC-06", "AC-07", "AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-009",
+          "kind": "verification",
+          "required": true,
+          "method": "TC-13/14；basic-vue 生产浏览器和 Workspace round-trip",
+          "cwd": ".",
+          "expected": "多层协作、图例拾取和 reference 导入导出",
+          "acceptanceIds": ["TA-009"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-09",
+      "title": "全仓验证、文档与独立审查",
+      "objective": "文档契约与全部验收可追溯，无阻断缺陷",
+      "dependsOn": ["GW-06", "GW-08"],
+      "acIds": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10"
+      ],
+      "designIds": ["D-006"],
+      "allowedPaths": [
+        ".workflow/runs/005-grid-webgl-layer/",
+        "packages/ol-extensions",
+        "examples/grid-webgl",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.test.json",
+        "packages/ol-extensions-plugins",
+        "examples/basic-vue",
+        "README.md",
+        "doc/runtime-api.md",
+        "doc/vue-ui-api.md"
+      ],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-010",
+          "description": "文档契约与全部验收可追溯，无阻断缺陷",
+          "acIds": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-05",
+            "AC-06",
+            "AC-07",
+            "AC-08",
+            "AC-09",
+            "AC-10"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-010",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check、生产消费、完整 Diff 独立终审与预算证据",
+          "cwd": ".",
+          "expected": "文档契约与全部验收可追溯，无阻断缺陷",
+          "acceptanceIds": ["TA-010"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    },
+    {
+      "id": "GW-10",
+      "title": "交付",
+      "objective": "依据实测和门禁给出完成状态",
+      "dependsOn": ["GW-09"],
+      "acIds": ["AC-09", "AC-10"],
+      "designIds": ["D-006"],
+      "allowedPaths": [".workflow/runs/005-grid-webgl-layer/"],
+      "outOfScope": [
+        "Core/Adapter/UI/Sector 公共架构变动",
+        "复制空间分析或 Thematic",
+        "新 workspace SDK、未来图层功能"
+      ],
+      "acceptance": [
+        { "id": "TA-011", "description": "依据实测和门禁给出完成状态", "acIds": ["AC-09", "AC-10"] }
+      ],
+      "checks": [
+        {
+          "id": "TC-011",
+          "kind": "verification",
+          "required": true,
+          "method": "G1–G7、真实证据与交付报告校对",
+          "cwd": ".",
+          "expected": "依据实测和门禁给出完成状态",
+          "acceptanceIds": ["TA-011"]
+        }
+      ],
+      "standards": ["C07", "C11", "TEST-001"]
+    }
+  ]
+}

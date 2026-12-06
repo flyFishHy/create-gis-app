@@ -1,4 +1,20 @@
 export { SectorWebGLLayer } from './sector/SectorWebGLLayer.js';
+export { GridWebGLLayer } from './grid/GridWebGLLayer.js';
+export { verifyGridStyle } from './grid/palette.js';
+export { GridRenderError } from './grid/types.js';
+export type {
+  GridCategoryRule,
+  GridDiagnostics,
+  GridIntervalRule,
+  GridLayerOptions,
+  GridLoadTimings,
+  GridLegend,
+  GridPickHit,
+  GridPickResult,
+  GridRenderErrorCode,
+  GridRenderOptions,
+  GridStyle,
+} from './grid/types.js';
 export type {
   CellData,
   CellGeoJSON,

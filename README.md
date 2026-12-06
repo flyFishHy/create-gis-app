@@ -29,13 +29,14 @@ see the [UI API](doc/vue-ui-api.md) for lifecycle and ownership rules.
 - `packages/adapter-ol` — OpenLayers 10.11 adapter with XYZ, WMS, WMTS, and GeoJSON layer types.
 - `packages/ui-vue` — Vue 3 UI adapter with Docked and Overlay dashboard layouts, layer style and legend editing, and searchable feature picks.
 - `packages/ol-vue` — optional OL result-list integration ([API](doc/ol-vue-api.md)).
-- `packages/ol-extensions` — standalone OpenLayers Sector WebGL renderer and Worker.
+- `packages/ol-extensions` — standalone OpenLayers Sector and Grid WebGL layers.
 - `packages/ol-extensions-plugins` — official Runtime registration for extended OpenLayers layer types.
 - `packages/geojson-style-kit` — `@gis-kit/thematic` field statistics and legend generation.
 - `packages/spatial-analysis` — [`@gis-kit/spatial-analysis`](packages/spatial-analysis) sparse grid aggregation, columnar results, and browser Worker execution.
 
 See the [Basic Vue Runtime example](examples/basic-vue),
-[standalone OpenLayers example](examples/sector-webgl), and
+[standalone Sector example](examples/sector-webgl),
+[standalone Grid example](examples/grid-webgl), and
 [spatial analysis SDK example](examples/spatial-analysis).
 
 ## Development

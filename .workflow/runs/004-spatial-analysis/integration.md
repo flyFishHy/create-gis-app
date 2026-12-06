@@ -1,5 +1,11 @@
 # Phase 2 集成验证
 
+## 恢复后的最终验证
+
+在包含 Phase 2 的 HEAD 882f082 上，按用户补充授权修正根 ESLint 对 .cjs 的解析方式，并格式化七个既有 Skill 文件。原规则和阈值保留。pnpm check 退出 0，68 个测试文件、417 项通过，3 项既有可选 Thematic 性能用例跳过。全仓生产构建通过。当前正式证据为 resume-pnpm-check.log、results/SA-09/attempt-002.json 与 sa09-recovery-review.md。下文保留首次阻塞时的验证记录。
+
+当前 dist Worker 仍为 grid.worker-Db0LVKTw.js，与浏览器验收记录一致。与旧 SA-09 清单对比，业务源码、消费者、依赖和设计文件的哈希一致，复用浏览器及性能证据。
+
 基线 HEAD 为 0a685c27b73e545c5d476aa7ab695c740eeeb823。Phase 2 工作范围为 packages/spatial-analysis、examples/spatial-analysis、根 README、TypeScript/Vitest 接线和两个工作区锁文件链接。验证时工作区另有并行 Phase 1 修改。Phase 2 实施保持原始算法定义与 Worker 公开接口。
 
 | 检查 | 结论 | 证据 |
@@ -25,4 +31,6 @@
 - AC-07 的原始数据、环境、样本量、长任务、RSS、bytes、校验值与 A/B 保存在性能报告与 JSONL。
 - AC-08 的类型、Node ESM、生产构建和全仓测试通过。完整组合命令受既有 Skill 的 ESLint 和格式阻塞。
 
-正式 G5 未放行。独立读审已保留作为证据。SA-09 的原始门禁保留，SA-10 和 G6 依赖未解锁。
+首次验证时正式 G5 未放行。当时的独立读审、SA-09 阻塞和未解锁状态保留为历史证据。
+
+恢复后的全仓检查与正式独立终审均已通过，G5–G7 已放行。见 sa10-final-review.md。

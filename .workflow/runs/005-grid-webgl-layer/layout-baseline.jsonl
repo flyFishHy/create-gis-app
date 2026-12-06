@@ -1,0 +1,6 @@
+{"size":10000,"gap":1,"layoutMs":16.341800000000006,"cellCount":10000,"chunkCount":2,"geometryBytes":320000,"rowMappingBytes":80000,"checksum":"5da4a02ff6110ce72c13f2157a83419379300c3e6bf7ccd9d0e705c43b76fb7f"}
+{"size":10000,"gap":500,"layoutMs":10.725799999999992,"cellCount":10000,"chunkCount":2,"geometryBytes":320000,"rowMappingBytes":80000,"checksum":"f284ab8c37bb218ce207b7e30e5135557cd177186ada6759fb9b82f0040ae818"}
+{"size":100000,"gap":1,"layoutMs":89.15660000000003,"cellCount":100000,"chunkCount":13,"geometryBytes":3200000,"rowMappingBytes":800000,"checksum":"a75ba8b23f8346317fbbc8f7cd4d9e567116aff51564320316dbe0b33b24538d"}
+{"size":100000,"gap":500,"layoutMs":54.51769999999999,"cellCount":100000,"chunkCount":13,"geometryBytes":3200000,"rowMappingBytes":800000,"checksum":"23aacf36c7b2320953929b59e799334663e5c7d26e42f4d70bd50788830b4c4f"}
+{"size":500000,"gap":1,"layoutMs":424.7661999999999,"cellCount":500000,"chunkCount":62,"geometryBytes":16000000,"rowMappingBytes":4000000,"checksum":"27a1512c02c23776a8b239b248941831072c60bdc65ada89eba2ff31b0d4bfe9"}
+{"size":500000,"gap":500,"layoutMs":346.3197,"cellCount":500000,"chunkCount":62,"geometryBytes":16000000,"rowMappingBytes":4000000,"checksum":"363773243b14ee84b582a4cb781d44656617e07a6ffb7412e9ec79ddf6a831f5"}

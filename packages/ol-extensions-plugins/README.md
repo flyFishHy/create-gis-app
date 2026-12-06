@@ -1,6 +1,7 @@
 # @gis-kit/ol-extensions-plugins
 
-在 GIS Runtime 注册 OpenLayers 扩展图层。V1 提供 `sector-webgl`。
+在 GIS Runtime 注册 OpenLayers 扩展图层。集合入口提供 `sector-webgl` 和
+`grid-webgl`；两种图层可分别启用。
 
 ```ts
 import { createOLAdapter } from '@gis-kit/adapter-ol';
@@ -44,3 +45,12 @@ UI 通过样式能力读取 Sector 符号及可编辑的五个字段。
 旧项目可在初始化前把 `source: { url, extent }` 转为 `source: { type: 'url', url, extent }`，并填写数据实际使用的字段映射。频点图例用 `field` 关联映射字段，用数字 `values` 保存分类。
 
 [完整 Runtime 接入与原生 OpenLayers 示例](../../doc/sector-webgl-integration.md)
+
+## Grid
+
+`createGridWebGLPlugin({ loadTimeoutMs })` 单独注册网格。集合入口接受
+`{ grid: { loadTimeoutMs } }` 或 `{ grid: false }`。TypeScript 可使用
+`GridLayerConfig` 和 `GridSourceConfig`。网格图层使用 EPSG:3857 视图，输入
+为 URL 或内联 GeoJSON；位于格内的点由空间分析 SDK 的 Worker 聚合。
+现有样式和图例面板支持数值分类、区间、筛选和选择。
+[Grid Runtime 配置及导出限制](../../doc/runtime-api.md#openlayers-grid-plugin)

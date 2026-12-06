@@ -1,0 +1,1 @@
+Production browser verified Grid + Sector + GeoJSON in the same FeaturePicker, Grid properties, visibility, style save, reset, filter, invalid-file import preservation and successful reference round trip. 500000 observations, five quantile ranges: observations 38.4 ms; rule generation 72.8 ms; palette 129.8 ms. Scene export 0.5 ms; import and mount 461.5 ms.
