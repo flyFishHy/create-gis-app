@@ -12,9 +12,9 @@ import './style.css';
 
 const query = new URLSearchParams(location.search);
 const sceneMode = query.get('workspace') === 'runtime-scene';
-const gridDemo = query.get('demo') === 'grid';
+const gridDemo = query.get('demo') !== 'overview';
 const workspaceMode = sceneMode ? 'scene' : 'workspace';
-const workspaceStorageKey = `gis-kit.basic-vue.${workspaceMode}${gridDemo ? '.grid' : ''}.v1`;
+const workspaceStorageKey = `gis-kit.basic-vue.${workspaceMode}.${gridDemo ? 'grid.v2' : 'v1'}`;
 const defaultConfig = parseGISAppConfig(appConfig);
 const defaults = gridDemo ? gridDemoConfig(defaultConfig) : defaultConfig;
 const saved = loadWorkspaceConfig(workspaceStorageKey, defaults);

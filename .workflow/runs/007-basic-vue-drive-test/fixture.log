@@ -1,0 +1,28 @@
+{
+  "samples": 5052,
+  "cells": 422,
+  "routes": 12,
+  "trips": 34,
+  "maxCellSamples": 34,
+  "stats": [
+    {
+      "field": "rsrpDbm",
+      "min": -113.4,
+      "max": -70.8,
+      "missing": 0
+    },
+    {
+      "field": "sinrDb",
+      "min": -6,
+      "max": 24,
+      "missing": 0
+    },
+    {
+      "field": "downlinkMbps",
+      "min": 3.5,
+      "max": 322.9,
+      "missing": 378
+    }
+  ],
+  "hash": "b18269965835f3dc935ff4210241fc5f2568fffe9fdbe15c61e82335fecc0e8b"
+}

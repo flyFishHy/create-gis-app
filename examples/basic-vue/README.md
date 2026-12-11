@@ -1,10 +1,15 @@
 # Basic Vue example
 
-From the repository root, run `pnpm build` and then
-`pnpm --filter @gis-kit/example-basic-vue dev`.
+From the repository root, run:
 
-The sample fetches the public OpenLayers US States GeoJSON file at runtime.
-Replace its URL with a local or organization-managed endpoint for offline use.
+```powershell
+pnpm --filter @gis-kit/example-basic-vue... build
+pnpm --filter @gis-kit/example-basic-vue dev
+```
+
+Open the Vite URL for the Denver drive-test dashboard. It loads its Grid and
+Sector datasets locally. Add `?demo=overview` to open the US overview, which
+fetches the public OpenLayers US States GeoJSON file.
 
 Open the **Time picker** next to Search to try complete periods or an exact
 range in Asia/Shanghai. The committed range is available in
@@ -21,7 +26,7 @@ The example preflights imported files using a temporary Runtime with the same
 plugins, then reloads with the staged configuration. The prior save remains
 available until the imported configuration mounts.
 
-The default `src/appConfig.json` loads **小区扇区** from a local sample of 1,464
+The base `src/appConfig.json` loads **小区扇区** from a local sample of 1,464
 records at 120 simulated sites around the existing Denver survey station.
 Use the layer's Locate button to view the sectors alongside the survey layers.
 All rings share a 60° aperture.
@@ -33,13 +38,28 @@ See the [sector integration plan](../../doc/sector-webgl-integration.md).
 
 The sample registers Sector through `@gis-kit/ol-extensions-plugins`. Its startup migration handles saved Sector URLs, field mappings, and historical numeric legend IDs. The legend editor can generate frequency categories from the loaded records.
 
-## Grid and Sector demo
+## Denver drive-test demo
 
-Open the Vite URL with `?demo=grid&workspace=runtime-scene`. The demo starts in
-Denver and uses the local sector fixture for both layers. Use the Grid layer's
-Locate button, open its style editor, switch between average frequency and point
-count, or select a cell where the grid and sectors overlap. This demo uses a
-separate browser storage key.
+The default workspace displays **路测覆盖网格** around Denver. Turn on **小区扇区**
+in the layer list to overlay the simulated antennas.
+The official OpenLayers extensions plugin registers both layers. A Worker
+loads `denver-drive-test.geojson` and aggregates 100 m cells in EPSG:3857.
+The initial coloring shows average RSRP. Switch the legend to SINR, downlink
+rate, or sample count. Select a cell to see sample count, mean and minimum
+RSRP, mean SINR, and mean downlink rate in Properties.
+
+The fixture contains 5,052 synthetic readings along 12 approximate driving
+routes. Repeated trips capture direction and traffic variation. The model uses
+the example's simulated tower locations, distance loss, a low-signal pocket,
+congestion, and occasional missing throughput readings. All readings are
+simulated. The fixture is reproducible from the repository root.
+
+```powershell
+node examples/basic-vue/scripts/generate-drive-test.mjs
+```
+
+The Denver workspace and US overview use separate browser storage keys.
+`?demo=grid` still opens the Denver workspace.
 
 Run the production browser check after building this example.
 

@@ -1,0 +1,140 @@
+{
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.108",
+    "revision": "@5ff9b21a37fbc784561076fb23670ae4694bb605",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.84"
+  },
+  "controls": {
+    "fields": [
+      {
+        "name": "pointCount",
+        "type": "number"
+      },
+      {
+        "name": "meanRsrp",
+        "type": "number"
+      },
+      {
+        "name": "minRsrp",
+        "type": "number"
+      },
+      {
+        "name": "meanSinr",
+        "type": "number"
+      },
+      {
+        "name": "meanDownlinkMbps",
+        "type": "number"
+      }
+    ],
+    "observations": {
+      "samples": 5052,
+      "cells": 422,
+      "rsrpMin": -108.13333333333334,
+      "rsrpMax": -78.7625
+    },
+    "kinds": [
+      "grid-webgl",
+      "geojson",
+      "geojson",
+      "geojson",
+      "GROUP",
+      "sector-webgl"
+    ],
+    "visibility": true,
+    "styleEdited": true,
+    "ruleFilter": true,
+    "reset": true
+  },
+  "pick": {
+    "groups": [
+      "路测覆盖网格",
+      "小区扇区",
+      "小区扇区",
+      "小区扇区",
+      "小区扇区"
+    ],
+    "selected": {
+      "layerId": "radio-grid",
+      "id": "-116893:48265",
+      "featureKey": "23/1/-116893:48265",
+      "properties": {
+        "pointCount": 18,
+        "meanRsrp": -83.44999999999999,
+        "minRsrp": -89.4,
+        "meanSinr": 13.633333333333333,
+        "meanDownlinkMbps": 113.275
+      },
+      "geometryType": "Polygon"
+    },
+    "properties": "路测覆盖网格\n图层\nradio-grid\n要素 ID\n-116893:48265\n几何类型\nPolygon\npointCount\n18\nmeanRsrp\n-83.44999999999999\nminRsrp\n-89.4\nmeanSinr\n13.633333333333333\nmeanDownlinkMbps\n113.275"
+  },
+  "workspace": {
+    "source": {
+      "type": "url",
+      "url": "http://127.0.0.1:57129/data/denver-drive-test.geojson"
+    },
+    "exportMs": 0.8999999761581421,
+    "importAndMountMs": 654.4206000000004,
+    "rejectedInvalidImport": true,
+    "restored": {
+      "title": "网格配置恢复",
+      "options": {
+        "opacity": 0.55,
+        "grid": {
+          "crs": "EPSG:3857",
+          "cellSize": 100,
+          "origin": [
+            0,
+            0
+          ]
+        },
+        "metrics": [
+          {
+            "id": "meanRsrp",
+            "field": "rsrpDbm",
+            "operation": "avg"
+          },
+          {
+            "id": "minRsrp",
+            "field": "rsrpDbm",
+            "operation": "min"
+          },
+          {
+            "id": "meanSinr",
+            "field": "sinrDb",
+            "operation": "avg"
+          },
+          {
+            "id": "meanDownlinkMbps",
+            "field": "downlinkMbps",
+            "operation": "avg"
+          }
+        ]
+      },
+      "legend": "density"
+    }
+  },
+  "requests": [
+    "index.html",
+    "assets/index-5eVV8Mky.css",
+    "assets/index-fnjgPpy5.js",
+    "assets/grid.worker-Db0LVKTw.js",
+    "data/denver-drive-test.geojson",
+    "assets/sector.worker-DsTnlDJM.js",
+    "data/cells.geojson",
+    "assets/sector.worker-DsTnlDJM.js",
+    "data/cells.geojson",
+    "assets/grid.worker-Db0LVKTw.js",
+    "data/denver-drive-test.geojson",
+    "index.html",
+    "assets/index-5eVV8Mky.css",
+    "assets/index-fnjgPpy5.js",
+    "assets/sector.worker-DsTnlDJM.js",
+    "data/cells.geojson",
+    "assets/grid.worker-Db0LVKTw.js",
+    "data/denver-drive-test.geojson"
+  ]
+}

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { serveGridDist, withChrome } from '../../grid-webgl/test/chromium.mjs';
 
-const { values } = parseArgs({ options: { chrome: { type: 'string' } } });
+const { values } = parseArgs({
+  options: { chrome: { type: 'string' }, screenshot: { type: 'string' } },
+});
 const dist = new URL('../dist/', import.meta.url);
 const types = {
   '.html': 'text/html',
@@ -43,12 +45,30 @@ async function gridPage(client) {
   return client.evaluate('gridProbe.layers.get("radio-grid").getFields()');
 }
 
-async function verifyControls(client) {
+async function verifyDataset(client) {
   const fields = await gridPage(client);
   assert.deepEqual(
     fields.map(({ name }) => name),
-    ['pointCount', 'meanFrequency', 'maxFrequency']
+    ['pointCount', 'meanRsrp', 'minRsrp', 'meanSinr', 'meanDownlinkMbps']
   );
+  assert.equal(await client.evaluate('gridProbe.layers.get("radio-grid").activeLegendId'), 'rsrp');
+  const observations = await client.evaluate(
+    '(() => {const layer=gridProbe.layers.get("radio-grid"), counts=layer.getFieldObservations("pointCount"), rsrp=layer.getFieldObservations("meanRsrp");return {samples:counts.reduce((a,b)=>a+b,0),cells:counts.length,rsrpMin:Math.min(...rsrp),rsrpMax:Math.max(...rsrp)};})()'
+  );
+  assert.equal(observations.samples, 5052);
+  assert.equal(observations.cells, 422);
+  assert.ok(observations.rsrpMax - observations.rsrpMin >= 20);
+  assert.equal(await client.evaluate('gridProbe.layers.get("radio-sectors").visible'), false);
+  if (values.screenshot) {
+    await waitFor(client, 'Boolean(document.querySelector("canvas.ol-layer"))');
+    const shot = await client.send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(values.screenshot, shot.data, 'base64');
+  }
+  return { fields, observations };
+}
+
+async function verifyControls(client) {
+  const dataset = await verifyDataset(client);
   const kinds = await client.evaluate('gridProbe.layers.list().map(layer => layer.type)');
   for (const type of ['grid-webgl', 'sector-webgl', 'geojson']) assert.ok(kinds.includes(type));
   await client.evaluate(
@@ -92,17 +112,27 @@ async function verifyControls(client) {
     undefined
   );
   await client.evaluate(
-    '[...document.querySelectorAll(".gis-ui-legend-card-actions button")].find(button => button.ariaLabel === "重置 采样网格").click()'
+    '[...document.querySelectorAll(".gis-ui-legend-card-actions button")].find(button => button.ariaLabel === "重置 路测覆盖网格").click()'
   );
   await waitFor(
     client,
-    'gridProbe.layers.get("radio-grid").style.fillColor === "#0e7490" && gridProbe.layers.get("radio-grid").activeLegendId === "frequency"'
+    'gridProbe.layers.get("radio-grid").style.fillColor === "#0e7490" && gridProbe.layers.get("radio-grid").activeLegendId === "rsrp"'
   );
   await client.evaluate('gridProbe.layers.update("radio-grid",{activeLegendId:"density"})');
-  return { fields, kinds, visibility: true, styleEdited: true, ruleFilter: true, reset: true };
+  return {
+    ...dataset,
+    kinds,
+    visibility: true,
+    styleEdited: true,
+    ruleFilter: true,
+    reset: true,
+  };
 }
 
 async function applicationPick(client) {
+  await client.evaluate(
+    'document.querySelector("[id$=-row-radio-sectors] .gis-ui-layer-visibility").click()'
+  );
   const point = await client.evaluate(
     '(() => { const map=gridProbe.map.getAdapter().getMap(), view=map.getView(); view.cancelAnimations(); const r=6378137,rad=Math.PI/180; const center=[r*(-105.006475)*rad+10,r*Math.asinh(Math.tan(39.728263*rad))+40]; view.setCenter(center); view.setZoom(17); map.renderSync(); const [x,y]=map.getPixelFromCoordinate(center),box=map.getViewport().getBoundingClientRect(); return {x:box.x+x,y:box.y+y}; })()'
   );
@@ -120,10 +150,10 @@ async function applicationPick(client) {
   });
   const groups = await waitFor(
     client,
-    '(() => {const groups=[...document.querySelectorAll(".gis-ui-feature-picker-group,.gis-ui-feature-picker-choice small")].map(x=>x.textContent);return groups.includes("采样网格")&&groups.includes("小区扇区") ? groups : null;})()'
+    '(() => {const groups=[...document.querySelectorAll(".gis-ui-feature-picker-group,.gis-ui-feature-picker-choice small")].map(x=>x.textContent);return groups.includes("路测覆盖网格")&&groups.includes("小区扇区") ? groups : null;})()'
   );
   await client.evaluate(
-    '[...document.querySelectorAll(".gis-ui-feature-picker-choice")].find(el => el.textContent.includes("采样网格")).click()'
+    '[...document.querySelectorAll(".gis-ui-feature-picker-choice")].find(el => el.textContent.includes("路测覆盖网格")).click()'
   );
   const selected = await waitFor(
     client,
@@ -131,9 +161,11 @@ async function applicationPick(client) {
   );
   assert.equal(selected.geometryType, 'Polygon');
   assert.ok(selected.properties.pointCount > 0);
+  assert.ok(selected.properties.meanRsrp < 0);
+  assert.ok(Number.isFinite(selected.properties.meanSinr));
   const properties = await waitFor(
     client,
-    'document.querySelector(".gis-properties")?.innerText.includes("meanFrequency") && document.querySelector(".gis-properties").innerText'
+    'document.querySelector(".gis-properties")?.innerText.includes("meanRsrp") && document.querySelector(".gis-properties").innerText'
   );
   return { groups, selected, properties };
 }
@@ -153,10 +185,10 @@ async function restoreWorkspace(client) {
   );
   const grid = portable.layers.find(({ id }) => id === 'radio-grid');
   assert.equal(grid.options.opacity, 0.63);
-  assert.equal(grid.options.grid.cellSize, 250);
-  assert.equal(grid.options.metrics.length, 2);
+  assert.equal(grid.options.grid.cellSize, 100);
+  assert.equal(grid.options.metrics.length, 4);
   assert.equal(grid.activeLegendId, 'density');
-  assert.ok(grid.source.url.endsWith('/data/cells.geojson'));
+  assert.ok(grid.source.url.endsWith('/data/denver-drive-test.geojson'));
   const unsupported = await client.evaluate(
     '(() => {try {gridProbe.exportScene({dataPolicy:"inline-live"});return "";} catch(e){return String(e.message)}})()'
   );
@@ -175,7 +207,7 @@ async function restoreWorkspace(client) {
     client,
     '[...document.querySelectorAll("p[role=alert]")].some(el=>el.textContent.includes("无法导入"))'
   );
-  assert.equal(await client.evaluate('gridProbe.layers.get("radio-grid").title'), '采样网格');
+  assert.equal(await client.evaluate('gridProbe.layers.get("radio-grid").title'), '路测覆盖网格');
   const start = performance.now();
   await uploadWorkspace(client, candidate);
   await waitFor(client, 'document.body.innerText.includes("网格配置恢复")');
@@ -197,7 +229,7 @@ async function restoreWorkspace(client) {
 
 try {
   await withChrome(
-    service.origin + '/index.html?demo=grid&workspace=runtime-scene',
+    service.origin + '/index.html?workspace=runtime-scene',
     values,
     async (client) => {
       const controls = await verifyControls(client);
@@ -205,6 +237,7 @@ try {
       const workspace = await restoreWorkspace(client);
       assert.ok(requests.some((name) => /grid\.worker-.*\.js$/.test(name)));
       assert.ok(requests.some((name) => /sector\.worker-.*\.js$/.test(name)));
+      assert.ok(requests.includes('data/denver-drive-test.geojson'));
       assert.deepEqual(client.exceptions, []);
       console.log(
         JSON.stringify(
