@@ -1,4 +1,12 @@
 import type { GridBounds } from '@gis-kit/spatial-analysis';
+import {
+  EDGE_BOTTOM,
+  EDGE_LEFT,
+  EDGE_MASK,
+  EDGE_RIGHT,
+  EDGE_TOP,
+  SAME_RULE_SHIFT,
+} from './grid-palette-format.js';
 import type { GridFrame } from './grid-frame.js';
 import type { NormalGridStyle } from './grid-style.js';
 import { splitPosition } from './layout.js';
@@ -12,6 +20,7 @@ layout(location=1) in vec4 a_boundsHi;
 layout(location=2) in vec4 a_boundsLo;
 layout(location=3) in vec4 a_color;
 layout(location=4) in uint a_rule;
+layout(location=5) in uint a_edgeFlags;
 uniform vec2 u_anchorHi;
 uniform vec2 u_anchorLo;
 uniform vec2 u_anchorPixel;
@@ -23,6 +32,7 @@ out vec2 v_world;
 flat out vec2 v_size;
 flat out vec4 v_color;
 flat out uint v_rule;
+flat out uint v_edgeFlags;
 void main() {
   vec2 hi = mix(a_boundsHi.xy, a_boundsHi.zw, a_corner);
   vec2 lo = mix(a_boundsLo.xy, a_boundsLo.zw, a_corner);
@@ -33,6 +43,7 @@ void main() {
   v_local = a_corner;
   v_color = a_color;
   v_rule = a_rule;
+  v_edgeFlags = a_edgeFlags;
 }`;
 
 const fragment = `#version 300 es
@@ -43,6 +54,7 @@ in vec2 v_world;
 flat in vec2 v_size;
 flat in vec4 v_color;
 flat in uint v_rule;
+flat in uint v_edgeFlags;
 uniform vec4 u_clip;
 uniform bool u_clipping;
 uniform uint u_filter;
@@ -52,6 +64,29 @@ uniform float u_fillOpacity;
 uniform bool u_highlight;
 uniform float u_dpr;
 out vec4 outColor;
+
+float sideCoverage(float distance, float width, float soft, uint mask, uint side) {
+  if ((mask & side) == 0u) {
+    return 1.0-smoothstep(width-soft,width+soft,distance);
+  }
+  // The sample covers part of the centered stroke, but the quad owns this fragment.
+  float halfWidth = 0.5*width;
+  float span = 2.0*soft;
+  float high = clamp((halfWidth+soft-distance)/span,0.0,1.0);
+  float low = clamp((-halfWidth+soft-distance)/span,0.0,1.0);
+  return max(0.0,high-low);
+}
+
+float gridCoverage(float width, float soft, uint mask) {
+  vec2 low = v_local*v_size;
+  vec2 high = (vec2(1.0)-v_local)*v_size;
+  float horizontal = max(sideCoverage(low.x,width,soft,mask,${EDGE_LEFT}u),
+                         sideCoverage(high.x,width,soft,mask,${EDGE_RIGHT}u));
+  float vertical = max(sideCoverage(low.y,width,soft,mask,${EDGE_BOTTOM}u),
+                       sideCoverage(high.y,width,soft,mask,${EDGE_TOP}u));
+  return max(horizontal,vertical);
+}
+
 void main() {
   if (u_clipping && (any(lessThan(v_world,u_clip.xy)) || any(greaterThanEqual(v_world,u_clip.zw)))) {
     discard;
@@ -64,10 +99,11 @@ void main() {
   vec4 ink = u_highlight ? vec4(0.9843,0.7490,0.1412,1.0) : u_stroke;
   float suppress = u_highlight ? 0.0 : max(3.0,2.0*width+1.0);
   float stroke = 0.0;
-  if (width>0.0 && min(v_size.x,v_size.y)>suppress) {
-    vec2 edge = min(v_local,vec2(1.0)-v_local)*v_size;
+  if (ink.a>0.0 && width>0.0 && min(v_size.x,v_size.y)>suppress) {
     float soft = 0.5/u_dpr;
-    stroke = ink.a*(1.0-smoothstep(width-soft,width+soft,min(edge.x,edge.y)));
+    uint edges = u_filter==0u ? v_edgeFlags : v_edgeFlags >> ${SAME_RULE_SHIFT}u;
+    uint mask = u_highlight ? 0u : edges & ${EDGE_MASK}u;
+    stroke = ink.a*gridCoverage(width,soft,mask);
   }
   float uncovered = fill*(1.0-stroke);
   outColor = vec4(ink.rgb*stroke+v_color.rgb*uncovered, stroke+uncovered);

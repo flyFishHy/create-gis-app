@@ -3,6 +3,8 @@ import View from 'ol/View.js';
 import { aggregateGrid } from '@gis-kit/spatial-analysis';
 import type { GridAggregateOptions } from '@gis-kit/spatial-analysis';
 import { GridWebGLLayer } from '@gis-kit/ol-extensions';
+import { probeWebGL } from '../../sector-webgl/src/benchmark/probe.js';
+import { ensure, rejected, verifyStrokeTransactions } from './stroke-transactions.js';
 
 const crs = 'EPSG:3857';
 const options: GridAggregateOptions = {
@@ -18,10 +20,6 @@ const json = {
 };
 const xy = { kind: 'xy', crs, points: [{ x: 10, y: 10, properties: { val: 3 } }] } as const;
 
-function ensure(value: unknown, message: string): asserts value {
-  if (!value) throw new Error(message);
-}
-
 function readSnapshot(layer: GridWebGLLayer) {
   return JSON.stringify({
     stats: layer.getDataStats(),
@@ -29,16 +27,6 @@ function readSnapshot(layer: GridWebGLLayer) {
     fields: layer.getFieldObservations('total'),
     members: Array.from(layer.getCellMembers({ ix: 0, iy: 0 }) ?? []),
   });
-}
-
-async function rejected(task: Promise<void>, code: string) {
-  try {
-    await task;
-  } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === code) return;
-    throw error;
-  }
-  throw new Error('Expected ' + code);
 }
 
 function makeMap(layer: GridWebGLLayer) {
@@ -152,9 +140,67 @@ async function verifyGridLayer() {
       modes: ['result', 'url', 'inline', 'packed-clone', 'packed-transfer'],
       map,
       lifecycle,
+      strokePick: await verifyStrokePick(),
     };
   } finally {
     layer.dispose();
+  }
+}
+
+async function verifyStrokePick() {
+  const probe = probeWebGL();
+  const legend = {
+    type: 'category',
+    field: 'total',
+    items: [
+      { id: 'left', values: [3] },
+      { id: 'right', values: [4] },
+    ],
+  } as const;
+  const layer = new GridWebGLLayer({
+    style: { fillOpacity: 0, strokeOpacity: 1, strokeWidth: 2, legend },
+  });
+  const { map, view, target } = makeMap(layer);
+  try {
+    const result = aggregateGrid(
+      {
+        ...xy,
+        points: [
+          { x: 50, y: 50, properties: { val: 3 } },
+          { x: 150, y: 50, properties: { val: 4 } },
+        ],
+      },
+      options
+    );
+    await layer.setResult(result);
+    view.setCenter([100, 50]);
+    view.setRotation(Math.PI / 4);
+    map.renderSync();
+    const click = (xx: number) => layer.pick(map, map.getPixelFromCoordinate([xx, 50])).hits;
+    ensure(click(99.25)[0]?.cell.id === '0:0', 'Nominal shared half-width did not pick');
+    ensure(click(98.5).length === 0, 'Shared stroke still picked at the full width');
+    ensure(click(100)[0]?.cell.id === '1:0', 'Shared boundary violated half-open cell ownership');
+    layer.setLegendFilter('left');
+    ensure(click(98.5).length === 0, 'A stale frame was used after filtering');
+    map.renderSync();
+    ensure(click(98.5)[0]?.cell.id === '0:0', 'Filtered edge did not recover its full width');
+    ensure(click(100.75).length === 0, 'A hidden grid cell was picked');
+    const rotation = view.getRotation();
+    const transactions = await verifyStrokeTransactions({ layer, map, target, probe });
+    return {
+      rotation,
+      sharedHalfWidth: 1,
+      exposedWidth: 2,
+      staleFrameIgnored: true,
+      transactions,
+    };
+  } finally {
+    map.removeLayer(layer);
+    layer.dispose();
+    map.setTarget(undefined);
+    map.dispose();
+    target.remove();
+    probe.close();
   }
 }
 

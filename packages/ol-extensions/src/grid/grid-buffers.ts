@@ -1,6 +1,11 @@
 import type { GridChunk } from './layout.js';
 import { GEOMETRY_STRIDE } from './layout.js';
-import { PALETTE_STRIDE } from './palette.js';
+import {
+  COLOR_OFFSET,
+  EDGE_FLAGS_OFFSET,
+  PALETTE_STRIDE,
+  RULE_OFFSET,
+} from './grid-palette-format.js';
 import { GridRenderError } from './types.js';
 
 export interface GridBatch {
@@ -52,11 +57,16 @@ function bindAttributes(
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, palette);
   gl.enableVertexAttribArray(3);
-  gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, PALETTE_STRIDE, 0);
+  gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, PALETTE_STRIDE, COLOR_OFFSET);
   gl.vertexAttribDivisor(3, 1);
-  gl.enableVertexAttribArray(4);
-  gl.vertexAttribIPointer(4, 1, gl.UNSIGNED_INT, PALETTE_STRIDE, 4);
-  gl.vertexAttribDivisor(4, 1);
+  for (const [slot, offset] of [
+    [4, RULE_OFFSET],
+    [5, EDGE_FLAGS_OFFSET],
+  ]) {
+    gl.enableVertexAttribArray(slot);
+    gl.vertexAttribIPointer(slot, 1, gl.UNSIGNED_INT, PALETTE_STRIDE, offset);
+    gl.vertexAttribDivisor(slot, 1);
+  }
 }
 
 function uploadGeometry(gl: WebGL2RenderingContext, geometry: Upload['geometry']): WebGLBuffer {

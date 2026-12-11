@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  8 passed (8)
+      Tests  60 passed (60)
+   Start at  21:07:47
+   Duration  21.88s (environment 96%, transform 1%, import 1%, tests 1%)
+
+Environment  jsdom was created 8 times · 83.44s total, 96% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

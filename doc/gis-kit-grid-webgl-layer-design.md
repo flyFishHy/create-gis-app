@@ -351,11 +351,11 @@ interface CommittedGrid {
 | Buffer | 每实例内容 | 大小 |
 |---|---|---:|
 | geometry | `[minXHi,minYHi,maxXHi,maxYHi,minXLo,minYLo,maxXLo,maxYLo]` Float32 | 32 B |
-| palette | RGBA8（4B，normalized）+ ruleIndex Uint32（4B，整数 attribute） | 8 B |
+| palette | RGBA8（4B，normalized）+ ruleIndex Uint32（4B）+ 边邻接标记 Uint32（4B） | 12 B |
 | CPU row map | instance→GridResult row，必要时 row→chunk，Uint32 | 4–8 B |
 | shared quad | `(0,0),(1,0),(0,1),(1,1)` Float32 | 每批共享 32 B（尽量全 renderer 共用） |
 
-50 万格 geometry 约 16 MB、palette 约 4 MB，静态 GPU 实例数据约 20 MB（十进制），CPU 映射约 2–4 MB；这些不包含 GridResult、质量计数、CSR、临时排序、GL 驱动内存、canvas 和 staging 双缓冲。以 3 个不同字段指标为例：result 基础列 20 B/格 + 每指标 values 8 B + 每不同字段质量计数 12 B，约 40 MB（共享字段减少），CSR 另加 `4×(C+1+A)`。必须测量真实 unique backing buffers，不能重复统计共享 buffer，也不能用这些估算替代 RSS 或浏览器内存。
+50 万格 geometry 约 16 MB、palette 约 6 MB，静态 GPU 实例数据约 22 MB（十进制），CPU 映射约 2–4 MB。该口径独立于 GridResult、质量计数、CSR、临时排序、GL 驱动、canvas 和 staging 双缓冲。以 3 个不同字段指标为例：result 基础列 20 B/格 + 每指标 values 8 B + 每不同字段质量计数 12 B，约 40 MB（共享字段减少），CSR 另加 `4×(C+1+A)`。使用实测 unique backing buffers 和 GPU 峰值核对内存预算。
 
 格界高低位拆分：
 
@@ -412,7 +412,7 @@ Canvas 每帧按需要 resize，CSS width/height=map size；实际 DPR `min(fram
 默认建议 `fillColor:'#2563eb', fillOpacity:0.8, strokeColor:'#334155', strokeOpacity:0, strokeWidth:1`。原生 strokeWidth=0 合法，Runtime UI 若目前只接受正宽度则用 strokeOpacity=0 隐藏，不改全局校验。
 
 - 填充完整 quad，邻接格共享精确边界，V1 无网格 gap、圆角或外描边。透明格不绘制填充。
-- 描边仅向格内部扩展，不让相邻格透明度叠加；以 CSS px 表示每格内部笔画宽度，共享边视觉宽度为两侧之和。若希望全局单线边界可后续扩展。片元以插值局部坐标/`fwidth` 或同等 CSS 像素距离实现内描边；DPR/旋转正确，禁用 GL lineWidth 依赖。小格投影宽/高 <= `max(3,2*strokeWidth+1)` CSS px 时自动抑制描边，避免远视角整格被描边覆盖；保持填充，不自动隐藏数据。CPU 拾取使用相同抑制条件。边界抗锯齿不应造成连续格缝隙；先实现内部 stroke AA，填充边采用正常 raster coverage。
+- 描边宽度以整条线的 CSS px 计。两个可见格的公共边各占半宽，暴露边向格内占全宽。单规则过滤使用相邻同规则的标记决定半宽，裁剪仍只裁切已有像素。片元使用欧氏 CSS 像素距离计算内描边，按最大覆盖度合并角点。小格投影宽/高 <= `max(3,2*strokeWidth+1)` CSS px 时抑制描边并保留填充。仅描边模式的 CPU 拾取使用同样的半宽、全宽和抑制规则。[公共边等宽设计](../packages/ol-extensions/doc/gis-kit-grid-webgl-stroke-design.md)
 - filter uniform 使用 uint，0 表示全部；普通规则分配 1..R，未匹配/无数据使用区别于普通规则的保留值（未匹配=0，noData=R+1）。`gl.vertexAttribIPointer` 用于整数 rule attribute，不能转 float 再比较。fragment 在非对应规则时 discard；若需更早剔除可测量后优化。图例点击只改变 uniform/已提交 filter，不遍历全格、不上传 VBO、不重跑 Worker。筛选状态不是持久配置。
 - 原始数据的 missing/invalid 质量统计仍保留。网格指标值 NaN（即无有效值）在专题中视为 noData；count=0 是有效值，不能误当 noData。无数据色未配置以及未匹配值使用基础填充色。无色普通类别规则仍有匹配身份，可参与筛选，渲染使用基础色。noData 不可通过现有 legendFilter UI 筛选；不新增默认/未匹配图例项。现有 `visible` 图例属性仅展示兼容，不将其偷偷变为过滤机制，核对现有 GeoJSON 语义。
 - 输出 premultiplied RGBA，先将 fillAlpha 与 strokeAlpha 按覆盖关系合成，layer opacity 留 CSS。完全透明的格不能被 pick；仅描边可见时只命中描边区域。筛选隐藏的格不拾取、不高亮。
@@ -801,7 +801,7 @@ fixture 选取 3 个指标（不同字段或明确共享字段），包含 0、�
 
 | 指标 | 建议目标 |
 |---|---|
-| geometry/palette GPU 实例字节 | 不超过约 40 B/格（未含共享 quad 和驱动） |
+| geometry/palette GPU 实例字节 | 公共边等宽修复后为 44 B/格（未含共享 quad 和驱动） |
 | 50 万 unique 全域 draw call | 首版容量 8192 时 <=62 个基础批次，另 +1 高亮；若主动为裁剪拆分，需实测解释 |
 | 50 万格 geometry/颜色准备及上传至 commit | P50 <=1500ms（不含聚合/网络），P95 <=2500ms |
 | 50 万格字段/颜色切换 | P50 <=700ms，P95 <=1200ms；不调用 aggregate、不重建 geometry |

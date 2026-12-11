@@ -12,18 +12,29 @@ const { values } = parseArgs({
     size: { type: 'string' },
     distribution: { type: 'string' },
     dpr: { type: 'string' },
+    'stroke-matrix': { type: 'boolean' },
+    'stroke-width': { type: 'string' },
   },
 });
-const sizes = values.size === undefined ? gridSizes : [Number(values.size)];
-const distributions = values.distribution === undefined ? gridDistributions : [values.distribution];
+const strokeMatrix = values['stroke-matrix'];
+const widths = strokeMatrix ? [1, 2] : [Number(values['stroke-width'] ?? 0)];
+const defaultSizes = strokeMatrix ? [500_000] : gridSizes;
+const defaultDistributions = strokeMatrix
+  ? gridDistributions.filter((item) => item !== 'clustered')
+  : gridDistributions;
+const sizes = values.size === undefined ? defaultSizes : [Number(values.size)];
+const distributions =
+  values.distribution === undefined ? defaultDistributions : [values.distribution];
 const ratios = values.dpr === undefined ? [1, 2] : [Number(values.dpr)];
 if (
   !sizes.every((n) => gridSizes.includes(n)) ||
   !distributions.every((n) => gridDistributions.includes(n)) ||
+  !widths.every((n) => [0, 1, 2].includes(n)) ||
   !ratios.every((n) => [1, 2].includes(n))
 )
   throw new Error('Unsupported benchmark case filter');
-const limited = Boolean(values.size || values.distribution || values.dpr);
+const limited = Boolean(values.size || values.distribution || values.dpr || strokeMatrix);
+const modes = ratios.flatMap((dpr) => widths.map((strokeWidth) => ({ dpr, strokeWidth })));
 const service = await serveGridDist(gridFixtureRoute);
 try {
   await withChrome(service.origin + '/preview/benchmark.html', values, async (client) => {
@@ -48,8 +59,8 @@ try {
     for (const size of sizes) {
       for (const distribution of distributions) {
         if (!limited && size === 10_000 && distribution === 'wide-sparse') continue;
-        for (const dpr of ratios) {
-          const args = JSON.stringify({ size, distribution, dpr });
+        for (const mode of modes) {
+          const args = JSON.stringify({ size, distribution, ...mode });
           const row = await client.evaluate('runGridBenchmark(' + args + ')');
           console.log(JSON.stringify(row));
           process.stderr.write('Finished ' + args + '\n');

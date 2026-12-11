@@ -1,0 +1,99 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "006-grid-webgl-stroke",
+  "size": "Full",
+  "mode": "autonomous",
+  "status": "waiting_approval",
+  "phase": "execute",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "gates": {
+    "G1": { "status": "pass", "checkpointSeq": 1 },
+    "G2": { "status": "pass", "checkpointSeq": 2 },
+    "G3": { "status": "pass", "checkpointSeq": 3 },
+    "G4": { "status": "pending", "checkpointSeq": null },
+    "G5": { "status": "pending", "checkpointSeq": null },
+    "G6": { "status": "pending", "checkpointSeq": null },
+    "G7": { "status": "pending", "checkpointSeq": null }
+  },
+  "approvalRef": { "path": "plan.md", "anchor": "授权" },
+  "baselineEventSeq": 1,
+  "tasks": {
+    "GS-00": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 5,
+      "checkpointSeq": 4,
+      "attemptRef": "results/GS-00/attempt-001.json",
+      "blockedReason": null
+    },
+    "GS-01": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 7,
+      "checkpointSeq": 5,
+      "attemptRef": "results/GS-01/attempt-001.json",
+      "blockedReason": null
+    },
+    "GS-02": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 9,
+      "checkpointSeq": 6,
+      "attemptRef": "results/GS-02/attempt-001.json",
+      "blockedReason": null
+    },
+    "GS-03": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 11,
+      "checkpointSeq": 7,
+      "attemptRef": "results/GS-03/attempt-001.json",
+      "blockedReason": null
+    },
+    "GS-04": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 13,
+      "checkpointSeq": 8,
+      "attemptRef": "results/GS-04/attempt-001.json",
+      "blockedReason": null
+    },
+    "GS-05": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 15,
+      "checkpointSeq": 9,
+      "attemptRef": "results/GS-05/attempt-001.json",
+      "blockedReason": null
+    },
+    "GS-06": {
+      "status": "waiting_approval",
+      "gate": "blocked",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 19,
+      "checkpointSeq": null,
+      "attemptRef": "results/GS-06/attempt-002.json",
+      "blockedReason": "005 历史轮次 5 个浏览器 JSON Prettier 排版与现有门禁冲突；待明确是否允许只格式化。"
+    }
+  },
+  "budgets": { "designRevisions": 0, "convergenceRounds": 0 },
+  "currentTask": "GS-06",
+  "checkpointSeq": 9,
+  "nextAction": "005 历史轮次 5 个浏览器 JSON Prettier 排版与现有门禁冲突；待明确是否允许只格式化。",
+  "blockedReason": "005 历史轮次 5 个浏览器 JSON Prettier 排版与现有门禁冲突；待明确是否允许只格式化。"
+}

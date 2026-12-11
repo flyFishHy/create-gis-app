@@ -772,7 +772,10 @@ Use an EPSG:3857 map view. Inputs are HTTP(S) URLs or inline GeoJSON Point
 FeatureCollections. Cell size is in projection meters. Category and interval
 legends can classify `pointCount` and configured metric IDs. The existing
 style, selection, attribute, legend filtering and location capabilities apply
-to Grid. Choose a grid candidate from the feature picker to preserve its opaque
+to Grid. `strokeWidth` is the total line width in CSS pixels. Visible neighbors
+each draw half the shared edge, and an exposed edge draws the full width inside
+the cell. Filtering can expose an edge and update the visible outline without
+reloading the data. Choose a grid candidate from the feature picker to preserve its opaque
 `featureKey` for selection. The key is scoped to the current layer instance
 and aggregation.
 

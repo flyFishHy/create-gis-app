@@ -29,3 +29,16 @@ pnpm --filter @gis-kit/example-grid-webgl benchmark
 50 万点的广域稀疏场景。脚本输出 JSONL，每组包括不同视距、帧间隔、
 绘制时间、实例数、GL 资源和 Worker 分阶段耗时。
 [GTX 960 实测报告](../../.workflow/runs/005-grid-webgl-layer/performance.md)
+
+## 网格描边
+
+`strokeWidth` 表示整条线的 CSS 像素宽。两个可见相邻格在公共边两侧各画半宽，
+空格和过滤隐藏的格会把相邻一侧变为全宽内描边。筛选只更新图例过滤状态。
+开启描边后，近景可查看公共边和外轮廓的宽度。
+
+```powershell
+node examples/grid-webgl/test/browser-runner.mjs --stroke-only
+node examples/grid-webgl/test/benchmark-runner.mjs --stroke-matrix
+```
+
+[描边像素与性能报告](../../.workflow/runs/006-grid-webgl-stroke/delivery.md)

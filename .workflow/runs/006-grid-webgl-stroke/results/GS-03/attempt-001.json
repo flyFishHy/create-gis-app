@@ -1,0 +1,219 @@
+{
+  "taskId": "GS-03",
+  "attempt": 1,
+  "timestamp": "2026-12-11T13:09:38.788Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "head": "75411a503aa96ae473e9c2f2220065c48b0f5837",
+    "branch": "main",
+    "scope": [
+      "packages/ol-extensions/src/grid",
+      "packages/ol-extensions/test",
+      "examples/grid-webgl/test",
+      "examples/basic-vue/test",
+      "packages/ol-extensions/doc/gis-kit-grid-webgl-stroke-design.md",
+      "doc/runtime-api.md",
+      ".workflow/runs/005-grid-webgl-layer/state.json"
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "c687137fe51b66934354b13160a73eb0cde6deef392b47eb44eb6fceb5f1ea22",
+      "files": [
+        {
+          "path": ".workflow/runs/005-grid-webgl-layer/state.json",
+          "sha256": "331be0f93f9489e2f28313768236e970f02b006689134559b4a3dffeea5f452b"
+        },
+        {
+          "path": "doc/runtime-api.md",
+          "sha256": "228c9c63910e810ce6fb422db8244012a2201f5aecf7ad8f7dd75590a88e2849"
+        },
+        {
+          "path": "examples/basic-vue/test/grid-browser.mjs",
+          "sha256": "3a7739bf3ce041482446e501184d9fdcdb06e36360346d264562d8936d8f4997"
+        },
+        {
+          "path": "examples/grid-webgl/test/benchmark-runner.mjs",
+          "sha256": "6a79e86bd3dc921facd87e50cc61606506db43d77bc20e67b5f7476c776a29b9"
+        },
+        {
+          "path": "examples/grid-webgl/test/benchmark.ts",
+          "sha256": "611d5097dfd6397ee0b59a706e8c87bca22fb732ef756ce6044af470ee84327c"
+        },
+        {
+          "path": "examples/grid-webgl/test/browser-runner.mjs",
+          "sha256": "c7452cbc19c3de7d3cd0cfb29e8f0717e7c68ed44f4ae258ec6652416cc19667"
+        },
+        {
+          "path": "examples/grid-webgl/test/chromium.mjs",
+          "sha256": "c41205ae3778f24f669a83e8d425f2e55f9725765fb2a31aa79b7064f17efcc4"
+        },
+        {
+          "path": "examples/grid-webgl/test/fixture-route.mjs",
+          "sha256": "7552e54a1b89a5b24666d681b5c4e7eaffa3ea5dc9ae0ff45a2c8240a379bca4"
+        },
+        {
+          "path": "examples/grid-webgl/test/layer.ts",
+          "sha256": "2d24c4c17411d87c9e2bc619611a4c5279bddf36941b6427b766ae37aa562f83"
+        },
+        {
+          "path": "examples/grid-webgl/test/renderer.ts",
+          "sha256": "ff9758a18c4253ce041e32a146d2dd8d15c3253214c1391a3dc56231929471a4"
+        },
+        {
+          "path": "examples/grid-webgl/test/stroke-pixels.ts",
+          "sha256": "7f94b6c49e89a667d7f14f09e5a09c9fa14e04a0571a6377da5b6135626ad3a2"
+        },
+        {
+          "path": "packages/ol-extensions/doc/gis-kit-grid-webgl-stroke-design.md",
+          "sha256": "c9159a284b1217c4ab2edb559ca2badeb4e4933f36866842b3f8b8ae3e542473"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/GridWebGLLayer.ts",
+          "sha256": "b64c600e353aeeb1e554c6bce39a888b483b9bfedbfa11f475c5b6d3c2b661c4"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-buffers.ts",
+          "sha256": "c9feb378d50acbcca2c0cbbe07e7cb07536992fc1becf4d62ca4e92742d46b4b"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-edges.ts",
+          "sha256": "3ed3c91ef1e43e387c9932ed8a552ae9bca72957778352f5f235253c63858910"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-frame.ts",
+          "sha256": "a7d9f57ba9e3b2f51777bdaf28c14b7ee948cce970d0364fdcf5138062032956"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-palette-format.ts",
+          "sha256": "838d60c9271164c82baa9d778fa44bacc521548b56baa5d3a5969ad7c61caa00"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-picking.ts",
+          "sha256": "0c8e9032573d487bce1eaf9b4ce4d76a3ad58a9cf2a2af5b798e2d4d8bd893dc"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-program.ts",
+          "sha256": "b57fff8d4ea2098e5926c8c0a34f6ca524801d7281c9728c4ba6d29072dac016"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-renderer.ts",
+          "sha256": "10d4c9bb1a7aadd169f153816256bf031f22a6a7d420593b58fde77ac353d4e1"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-result.ts",
+          "sha256": "236f18a4418119fe42ea5c7554f7867fd4d258b9f664b2976d711a1dd3071915"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-state.ts",
+          "sha256": "76ff38c12587aa5b0fbc2d6b221fd2af2a6e19c972c8df05319925dbd86f33e4"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-style.ts",
+          "sha256": "a068276a483f1d9b89a8f5a24fd2f7ac8cd8a1f7e39730d658a482101ae5be78"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/grid-update.ts",
+          "sha256": "72f08daea80bcf8ced40c75b2622c1379ade765e3c5f5b23547a14361b8ea9db"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/layout.ts",
+          "sha256": "6429ea190589d566f696ecd228b30fc7a25f1285c06d47b22ca09b98b640c8be"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/palette.ts",
+          "sha256": "1992399ad92456a6831b42f3bb663918bdb7d220e7e5532fce93c2893d31e30c"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/time-slice.ts",
+          "sha256": "c3784d8a4f6adf96814fa2d34f784b5645894bb2520195e2cc323d1099df8474"
+        },
+        {
+          "path": "packages/ol-extensions/src/grid/types.ts",
+          "sha256": "e290d02818e41a61c36dda04d690147be73a0b168e565ad6ba837763099384fa"
+        },
+        {
+          "path": "packages/ol-extensions/test/batch.test.ts",
+          "sha256": "64a35be7cdeed88b65d5a470a6348d04942216e2c1cecfa539d0c642a6a66728"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-edges.test.ts",
+          "sha256": "9b8e9d0dcf261ab5b0a28c062d1310ca0085354d1095f60c33a668a80a977519"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-layout-baseline.mjs",
+          "sha256": "3109acd3f3ca48ce3e5ec280a53014d7024465ad9cb09202f0a7227c06e3a751"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-layout.test.ts",
+          "sha256": "9026292dfffcee8c133f74075583ebe21e1d02e71fc6a0396619ddbd7cd7b31f"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-result.test.ts",
+          "sha256": "c07372d824a4e87ba9928c3af3a86283c27c53dbf5a587cd8d9aa9ef813e6909"
+        },
+        {
+          "path": "packages/ol-extensions/test/grid-update.test.ts",
+          "sha256": "214238767f1d1868062d2707ef0e19aa90c93d15986d68c4c9fb66c853fd93bf"
+        },
+        {
+          "path": "packages/ol-extensions/test/picking.test.ts",
+          "sha256": "27dd7d4ddb0b8bb8090706dac82b3ef7f7dd7a06d963a7065508db1ff12eba02"
+        },
+        {
+          "path": "packages/ol-extensions/test/prepare.test.ts",
+          "sha256": "3d64acb06d720c9ec1b5964895fc4a4211eef694dc29494e12bb54ba88861971"
+        },
+        {
+          "path": "packages/ol-extensions/test/updates.test.ts",
+          "sha256": "0d880658e8c03e02231f9fa0081806f4759a6f6b26bdcfbc55a2ba906bb7583d"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-03",
+      "kind": "verification",
+      "required": true,
+      "method": "Vitest grid-layout；生产浏览器原生拾取",
+      "cwd": ".",
+      "expected": "验证 P01–P08，名义半宽、暴露边全宽及半开区间",
+      "acceptanceIds": ["TA-03"],
+      "status": "PASS",
+      "exitCode": 0,
+      "scope": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "summary": "60 原生 OL 测试通过，覆盖 DPR/旋转、公共边半宽、过滤后暴露边、半开边界归属、跨块已提交判断和 clip。生产浏览器验证 45° 拾取及失效帧。",
+      "evidence": ["pick-tests.log", "native-picking.json"],
+      "reason": null,
+      "reuse": null,
+      "waiver": null,
+      "startedAt": null,
+      "finishedAt": "2026-12-11T13:09:38.788Z"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-03",
+      "status": "PASS",
+      "checkIds": ["TC-03"],
+      "expected": "验证 P01–P08，名义半宽、暴露边全宽及半开区间",
+      "actual": "60 原生 OL 测试通过，覆盖 DPR/旋转、公共边半宽、过滤后暴露边、半开边界归属、跨块已提交判断和 clip。生产浏览器验证 45° 拾取及失效帧。",
+      "evidence": ["pick-tests.log", "native-picking.json"]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0, Chrome 与 GPU 详见浏览器证据",
+  "retry": null,
+  "conclusion": "PASS"
+}

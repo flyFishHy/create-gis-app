@@ -1,4 +1,6 @@
 import type { GridResult } from '@gis-kit/spatial-analysis';
+import { buildGridEdgeFlags } from './grid-edges.js';
+import { COLOR_OFFSET, PALETTE_STRIDE, PALETTE_WORDS, RULE_WORD } from './grid-palette-format.js';
 import { colorBytes, normalizeGridStyle } from './grid-style.js';
 import type { NormalGridStyle, Rgba8 } from './grid-style.js';
 import type { GridCategoryRule, GridIntervalRule, GridStyle } from './types.js';
@@ -6,7 +8,7 @@ import { GridRenderError } from './types.js';
 import type { GridLayout } from './layout.js';
 import { gridTimeSlice } from './time-slice.js';
 
-export const PALETTE_STRIDE = 8;
+export { PALETTE_STRIDE } from './grid-palette-format.js';
 
 interface PaletteEntry {
   readonly id: number;
@@ -162,8 +164,9 @@ export async function packPalette(
       await pause;
     }
     const entry = palette.match(column[layout.rows[index]]);
-    rgba.set(entry.color, index * PALETTE_STRIDE);
-    rules[index * 2 + 1] = entry.id;
+    rgba.set(entry.color, index * PALETTE_STRIDE + COLOR_OFFSET);
+    rules[index * PALETTE_WORDS + RULE_WORD] = entry.id;
   }
+  await buildGridEdgeFlags(result, layout.instances, rules, signal);
   return data;
 }

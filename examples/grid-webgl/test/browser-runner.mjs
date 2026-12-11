@@ -11,6 +11,7 @@ const { values } = parseArgs({
     serve: { type: 'boolean' },
     port: { type: 'string', default: '4181' },
     screenshot: { type: 'string' },
+    'stroke-only': { type: 'boolean' },
   },
 });
 let received;
@@ -109,14 +110,24 @@ async function verification() {
       await awaitBrowser(client, 'verifyGridRenderer');
       await awaitBrowser(client, 'verifyGridLayer');
       const browser = await client.send('Browser.getVersion');
+      await awaitBrowser(client, 'measureGridStroke');
+      const stroke = await client.evaluate('measureGridStroke()');
+      const failedStroke = stroke.samples.some(({ pass }) => !pass);
+      const strokeDetails = failedStroke ? null : await client.evaluate('verifyExtendedStroke()');
+      if (values['stroke-only'] || failedStroke) {
+        process.stdout.write(JSON.stringify({ browser, stroke, strokeDetails }, null, 2) + '\n');
+        if (failedStroke) process.exitCode = 1;
+        return undefined;
+      }
       const renderer = await client.evaluate('verifyGridRenderer()');
       const staging = await client.evaluate('verifyStagedDispose()');
       const layer = await client.evaluate('verifyGridLayer()');
       const cancellation = await verifyCancellation(client);
       if (client.exceptions.length) throw new Error(client.exceptions.join('\n'));
-      return { browser, renderer, staging, layer, cancellation };
+      return { browser, stroke, strokeDetails, renderer, staging, layer, cancellation };
     }
   );
+  if (!report) return;
 
   const demo = await verifyDemo();
   const thematic = await withChrome(
@@ -127,7 +138,15 @@ async function verification() {
       return client.evaluate('runGridThematic()');
     }
   );
-  process.stdout.write(JSON.stringify({ ...report, demo, thematic }, null, 2) + '\n');
+  const resources = await withChrome(
+    service.origin + '/preview/benchmark.html',
+    values,
+    async (client) => {
+      await awaitBrowser(client, 'runGridResourceCycles');
+      return client.evaluate('runGridResourceCycles()');
+    }
+  );
+  process.stdout.write(JSON.stringify({ ...report, demo, thematic, resources }, null, 2) + '\n');
 }
 if (values.serve) {
   console.log(service.origin + '/preview/index.html');

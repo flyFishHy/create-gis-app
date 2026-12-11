@@ -3,6 +3,7 @@ import type { GridBounds } from '@gis-kit/spatial-analysis';
 import { affineInverse } from '../../../packages/ol-extensions/dist/grid/grid-frame.js';
 import type { GridFrame } from '../../../packages/ol-extensions/dist/grid/grid-frame.js';
 import { GridRenderer } from '../../../packages/ol-extensions/dist/grid/grid-renderer.js';
+import { PALETTE_STRIDE } from '../../../packages/ol-extensions/dist/grid/grid-palette-format.js';
 import { normalizeGridStyle } from '../../../packages/ol-extensions/dist/grid/grid-style.js';
 import { layoutGrid } from '../../../packages/ol-extensions/dist/grid/layout.js';
 import {
@@ -10,6 +11,7 @@ import {
   packPalette,
 } from '../../../packages/ol-extensions/dist/grid/palette.js';
 import { probeWebGL } from '../../sector-webgl/src/benchmark/probe.js';
+import { verifyStrokePixels } from './stroke-pixels.js';
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -78,6 +80,52 @@ function color(actual: number[], expected: number[]) {
     actual.every((value, index) => Math.abs(value - expected[index]) <= 2),
     'Unexpected pixel ' + actual.join(',') + ' expected ' + expected.join(',')
   );
+}
+
+function scanWidth(gl: WebGL2RenderingContext, ratio: number, x: number, opacity: number) {
+  const count = 12 * ratio;
+  const data = new Uint8Array(count * 4);
+  gl.readPixels((x - 6) * ratio, 60 * ratio, count, 1, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  const alpha = Array.from(data).filter((_, index) => index % 4 === 3);
+  const width = alpha.reduce((sum, value) => sum + value, 0) / (255 * ratio * opacity);
+  return { alpha, width };
+}
+
+async function measureGridStroke() {
+  const renderer = new GridRenderer(() => undefined);
+  const gl = renderer.canvas.getContext('webgl2');
+  assert(gl, 'Missing native WebGL2 context');
+  try {
+    const result = data();
+    const layout = await layoutGrid(result);
+    const samples = [];
+    const cases = [1, 2].flatMap((dpr) =>
+      [2, 4].flatMap((width) => [1, 0.5].map((opacity) => ({ dpr, width, opacity })))
+    );
+    for (const { dpr, width, opacity } of cases) {
+      const style = normalizeGridStyle({
+        fillOpacity: 0,
+        strokeWidth: width,
+        strokeColor: '#fff',
+        strokeOpacity: opacity,
+      });
+      const palette = await packPalette(result, layout, compileGridPalette(style));
+      renderer.commit(await renderer.stage(layout, palette));
+      const drawn = renderer.draw(makeFrame(0, dpr), style, 0);
+      assert(drawn?.[0], 'Stroke regression fixture was not drawn');
+      const outer = scanWidth(gl, dpr, 40, opacity);
+      const shared = scanWidth(gl, dpr, 80, opacity);
+      const tolerance = 0.25 + outer.alpha.length / (255 * dpr * opacity);
+      const pass =
+        [outer, shared].every((scan) => Math.abs(scan.width - width) <= tolerance) &&
+        Math.abs(outer.width - shared.width) <= tolerance;
+      samples.push({ dpr, width, opacity, outer, shared, tolerance, pass });
+    }
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return { gpu: gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER), samples };
+  } finally {
+    renderer.dispose();
+  }
 }
 
 function observeUploads(gl: WebGL2RenderingContext) {
@@ -168,8 +216,21 @@ async function verifyFineGrid(renderer: GridRenderer, gl: WebGL2RenderingContext
     for (const dx of [0.00096, 0.001, 0.00104]) {
       color(rgba(gl, frame, [ox + dx, oy + 0.0005]), [128, 0, 0, 128]);
     }
+    const stroke = normalizeGridStyle({
+      fillOpacity: 0,
+      strokeColor: '#fff',
+      strokeOpacity: 0.5,
+      strokeWidth: 4,
+    });
+    renderer.draw(frame, stroke, 0);
+    for (const dx of [0.00095, 0.00105, 0.00016]) {
+      color(rgba(gl, frame, [ox + dx, oy + 0.0005]), [128, 128, 128, 128]);
+    }
+    for (const dx of [0.00086, 0.00114]) {
+      color(rgba(gl, frame, [ox + dx, oy + 0.0005]), [0, 0, 0, 0]);
+    }
   }
-  return 6;
+  return 16;
 }
 
 async function verifyGridRenderer() {
@@ -196,7 +257,10 @@ async function verifyGridRenderer() {
   let samples = 0;
   try {
     renderer.commit(await renderer.stage(layout, packed));
-    assert(uploads.bytes.join() === '96,24', 'Geometry/palette upload sizes changed');
+    assert(
+      uploads.bytes.join() === [96, 3 * PALETTE_STRIDE].join(),
+      'Geometry/palette upload sizes changed'
+    );
     for (const rotation of [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4]) {
       for (const ratio of [1, 2]) {
         const frame = makeFrame(rotation, ratio);
@@ -243,7 +307,10 @@ async function verifyGridRenderer() {
     color(rgba(gl, flat, [-5, -5]), [128, 0, 0, 128]);
     const before = uploads.bytes.length;
     renderer.commit(await renderer.stage(layout, packed));
-    assert(uploads.bytes.slice(before).join() === '24', 'A palette change rebuilt geometry');
+    assert(
+      uploads.bytes.slice(before).join() === String(3 * PALETTE_STRIDE),
+      'A palette change rebuilt geometry'
+    );
 
     const rendererInfo = gl.getExtension('WEBGL_debug_renderer_info');
     const gpu = gl.getParameter(rendererInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
@@ -313,4 +380,20 @@ async function verifyStagedDispose() {
   }
 }
 
-Object.assign(window, { verifyGridRenderer, verifyStagedDispose });
+async function verifyExtendedStroke() {
+  const renderer = new GridRenderer(() => undefined);
+  const gl = renderer.canvas.getContext('webgl2');
+  assert(gl, 'Missing native WebGL2 context');
+  try {
+    return await verifyStrokePixels({ renderer, gl, frame: makeFrame });
+  } finally {
+    renderer.dispose();
+  }
+}
+
+Object.assign(window, {
+  verifyGridRenderer,
+  verifyStagedDispose,
+  measureGridStroke,
+  verifyExtendedStroke,
+});

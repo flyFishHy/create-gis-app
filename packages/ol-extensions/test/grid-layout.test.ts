@@ -9,6 +9,7 @@ import {
   strokeVisible,
 } from '../src/grid/grid-frame.js';
 import type { GridFrame } from '../src/grid/grid-frame.js';
+import { PALETTE_WORDS, RULE_WORD } from '../src/grid/grid-palette-format.js';
 import { pickGrid } from '../src/grid/grid-picking.js';
 import { normalizeGridStyle } from '../src/grid/grid-style.js';
 import { layoutGrid, splitPosition } from '../src/grid/layout.js';
@@ -109,9 +110,10 @@ it('compiles numeric categories with distinct zero, noData and base fallback', a
   const data = result();
   const layout = await layoutGrid(data);
   const palette = await packPalette(data, layout, matcher);
-  expect(new Uint32Array(palette).filter((_, index) => index % 2 === 1)).toEqual(
-    Uint32Array.of(1, 2, 3)
-  );
+  const words = new Uint32Array(palette);
+  expect(
+    Uint32Array.from(layout.rows, (_row, index) => words[index * PALETTE_WORDS + RULE_WORD])
+  ).toEqual(Uint32Array.of(1, 2, 3));
   expect(() =>
     compileGridPalette(
       normalizeGridStyle({
@@ -171,4 +173,116 @@ it('picks the half-open cell, excludes hidden and transparent fills, and hits on
   expect(
     pickGrid(snap, { ...frame(), clip: [-10, -10, 10, 10] }, Uint8Array.of(1), [60, 45])
   ).toBeUndefined();
+});
+
+async function strokePickFixture() {
+  const crs = 'EPSG:3857';
+  const result = aggregateGrid(
+    {
+      kind: 'xy',
+      crs,
+      points: [
+        { x: 20, y: 20, properties: { val: 1 } },
+        { x: 60, y: 20, properties: { val: 2 } },
+      ],
+    },
+    { grid: { crs, cellSize: 40 }, metrics: [{ id: 'val', field: 'val', operation: 'avg' }] }
+  );
+  const layout = await layoutGrid(result);
+  const style = normalizeGridStyle({
+    fillOpacity: 0,
+    strokeOpacity: 1,
+    strokeWidth: 2,
+    legend: {
+      type: 'category',
+      field: 'val',
+      items: [
+        { id: 'left', values: [1] },
+        { id: 'right', values: [2] },
+      ],
+    },
+  });
+  const palette = await packPalette(result, layout, compileGridPalette(style));
+  return { result, layout, palette, style, ownerId: 'grid', resultVersion: 1, filter: 0 };
+}
+
+function pickingFrame(dpr: number, angle: number, scale = 1): GridFrame {
+  const aa = Math.cos(angle) * scale;
+  const bb = Math.sin(angle) * scale;
+  const linear = [aa, bb, bb, -aa] as const;
+  const inverse = affineInverse(linear);
+  if (!inverse) throw new Error('Singular picking fixture');
+  return {
+    ...frame(),
+    center: [40, 20],
+    linear,
+    inverse,
+    cssUnits: [scale, scale],
+    pixelRatio: dpr,
+    rotation: angle,
+  };
+}
+
+it.each([
+  [1, 0],
+  [1.5, Math.PI / 4],
+  [2, Math.PI / 2],
+])(
+  'uses per-edge nominal width before and after filtering at DPR %s / rotation %s',
+  async (dpr, angle) => {
+    const snapshot = await strokePickFixture();
+    const view = pickingFrame(dpr, angle);
+    const click = (xx: number, filter = 0) =>
+      pickGrid({ ...snapshot, filter }, view, Uint8Array.of(1), [
+        50 + view.linear[0] * (xx - 40),
+        50 + view.linear[1] * (xx - 40),
+      ]);
+    expect(click(39.25)?.cell.id).toBe('0:0');
+    expect(click(40.75)?.cell.id).toBe('1:0');
+    expect(click(38.5)).toBeUndefined();
+    expect(click(41.5)).toBeUndefined();
+    expect(click(1.5)?.cell.id).toBe('0:0');
+    expect(click(38.5, 1)?.cell.id).toBe('0:0');
+    expect(click(40.75, 1)).toBeUndefined();
+    expect(click(41.5, 2)?.cell.id).toBe('1:0');
+    expect(click(40)?.cell.id).toBe('1:0');
+    expect(click(38.5, 0)).toBeUndefined();
+  }
+);
+
+it('keeps clip, suppression, hidden and filled-cell picking consistent', async () => {
+  const snapshot = await strokePickFixture();
+  const chunk = Uint8Array.of(1);
+  const view = pickingFrame(1, 0);
+  expect(pickGrid(snapshot, { ...view, clip: [0, 0, 40, 40] }, chunk, [50.5, 50])).toBeUndefined();
+  expect(pickGrid(snapshot, pickingFrame(2, 0, 0.1), chunk, [49.95, 50])).toBeUndefined();
+  const transparent = normalizeGridStyle({ strokeOpacity: 0 }, snapshot.style);
+  expect(pickGrid({ ...snapshot, style: transparent }, view, chunk, [49.5, 50])).toBeUndefined();
+  const filled = normalizeGridStyle({ fillOpacity: 1 }, snapshot.style);
+  expect(pickGrid({ ...snapshot, style: filled }, view, chunk, [30, 50])?.cell.id).toBe('0:0');
+});
+
+it('picks the half width in both chunks at a tile boundary', async () => {
+  const crs = 'EPSG:3857';
+  const result = aggregateGrid(
+    {
+      kind: 'xy',
+      crs,
+      points: Array.from({ length: 129 * 128 }, (_, row) => ({
+        x: ((row % 129) + 0.5) * 40,
+        y: (Math.floor(row / 129) + 0.5) * 40,
+      })),
+    },
+    { grid: { crs, cellSize: 40 } }
+  );
+  const layout = await layoutGrid(result);
+  const style = normalizeGridStyle({ fillOpacity: 0, strokeOpacity: 1, strokeWidth: 2 });
+  const palette = await packPalette(result, layout, compileGridPalette(style));
+  const state = { result, layout, style, palette, ownerId: 'grid', resultVersion: 1, filter: 0 };
+  const view = { ...pickingFrame(2, 0), center: [5120, 820] as const };
+  const both = Uint8Array.of(1, 1, 1);
+  expect(pickGrid(state, view, both, [49.25, 50])?.cell.id).toBe('127:20');
+  expect(pickGrid(state, view, both, [50.75, 50])?.cell.id).toBe('128:20');
+  expect(pickGrid(state, view, both, [48.5, 50])).toBeUndefined();
+  expect(pickGrid(state, view, Uint8Array.of(1, 1, 0), [50.75, 50])).toBeUndefined();
 });

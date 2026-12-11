@@ -1,16 +1,24 @@
 import Map from 'ol/Map.js';
 import View from 'ol/View.js';
 import { aggregateGrid } from '@gis-kit/spatial-analysis';
-import type { GridBounds, GridResult } from '@gis-kit/spatial-analysis';
+import type { GridResult } from '@gis-kit/spatial-analysis';
 import { GridWebGLLayer } from '@gis-kit/ol-extensions';
 import type { GridLegend } from '@gis-kit/ol-extensions';
+import { PALETTE_STRIDE } from '../../../packages/ol-extensions/dist/grid/grid-palette-format.js';
+import { GEOMETRY_STRIDE } from '../../../packages/ol-extensions/dist/grid/layout.js';
 import { probeWebGL, gpuTimer } from '../../sector-webgl/src/benchmark/probe.js';
+import {
+  measure,
+  measureFlags,
+  movement,
+  nextFrame,
+  stats,
+  viewport,
+} from './benchmark-support.js';
 import { demoLegend } from '../src/demo-legend.js';
 import { fixtureURL, geoJSON, gridOptions, origin, packedXY, rows } from '../src/fixture.js';
 
 const crs = 'EPSG:3857';
-const viewport = [1280, 720] as const;
-const nextFrame = () => new Promise<number>(requestAnimationFrame);
 const emptyStyle = { fillOpacity: 0.8 };
 
 function verify(value: unknown, message: string): asserts value {
@@ -83,57 +91,14 @@ function checkGeometry(scene: Scene, expected: number) {
   const data = scene.probe.total();
   const layout = scene.layer.getDiagnostics();
   verify(
-    layout.geometryBytes === expected * 32 && layout.paletteBytes === expected * 8,
+    layout.geometryBytes === expected * GEOMETRY_STRIDE &&
+      layout.paletteBytes === expected * PALETTE_STRIDE,
     'Invalid instance bytes'
   );
-  verify(data.bufferBytes >= expected * 40, 'Missing active GPU buffers');
-}
-
-function startObserver() {
-  const durations: number[] = [];
-  const supported =
-    typeof PerformanceObserver === 'function' &&
-    PerformanceObserver.supportedEntryTypes.includes('longtask');
-  const observer = supported
-    ? new PerformanceObserver((entries) =>
-        durations.push(...entries.getEntries().map((item) => item.duration))
-      )
-    : undefined;
-  observer?.observe({ type: 'longtask' });
-  return async () => {
-    await nextFrame();
-    if (!observer) return null;
-    durations.push(...observer.takeRecords().map((item) => item.duration));
-    observer.disconnect();
-    return durations;
-  };
-}
-
-async function measure<T>(operation: () => Promise<T>) {
-  await nextFrame();
-  const report = startObserver();
-  const start = performance.now();
-  try {
-    const value = await operation();
-    const ms = performance.now() - start;
-    return { value, ms, longTaskMs: await report() };
-  } catch (error) {
-    await report();
-    throw error;
-  }
-}
-
-function stats(values: readonly number[]) {
-  const ordered = [...values].sort((left, right) => left - right);
-  const pick = (q: number) => ordered[Math.max(0, Math.ceil(ordered.length * q) - 1)] ?? null;
-  return {
-    samples: ordered.length,
-    min: ordered[0] ?? null,
-    p50: pick(0.5),
-    p95: pick(0.95),
-    p99: pick(0.99),
-    max: ordered.at(-1) ?? null,
-  };
+  verify(
+    data.bufferBytes >= expected * (GEOMETRY_STRIDE + PALETTE_STRIDE),
+    'Missing active GPU buffers'
+  );
 }
 
 function palette(field: string): GridLegend {
@@ -145,30 +110,6 @@ function palette(field: string): GridLegend {
       { id: 'negative', min: -1000, max: 0, color: '#27624d' },
       { id: 'positive', min: 0, max: 1e10, includeMax: true, color: '#a56324' },
     ],
-  };
-}
-
-function movement(scene: Scene, area: GridBounds, zone: number) {
-  scene.view.setRotation(0);
-  scene.view.fit([...area], { size: [...viewport], padding: [15, 15, 15, 15] });
-  const fit = scene.view.getResolution() ?? 1;
-  const resolution = fit / [1, 4, 20][zone];
-  const center =
-    zone === 0
-      ? [(area[0] + area[2]) / 2, (area[1] + area[3]) / 2]
-      : [area[0] + (area[2] - area[0]) * 0.5, area[1] + (area[3] - area[1]) * 0.45];
-  scene.view.setResolution(resolution);
-  scene.view.setCenter(center);
-  return (index: number) => {
-    const delta = index / 52;
-    const range = resolution * 55;
-    scene.view.setCenter([
-      center[0] + Math.sin(delta) * range,
-      center[1] + Math.cos(delta) * range,
-    ]);
-    scene.view.setResolution(resolution * (1 + Math.sin(delta) * 0.017));
-    scene.view.setRotation(Math.sin(delta) * 0.12);
-    scene.map.renderSync();
   };
 }
 
@@ -191,51 +132,86 @@ function countVisible(result: GridResult, extent: readonly number[]): number {
   return count;
 }
 
-async function steady(scene: Scene, result: GridResult, zone: number, repeat: number) {
+interface FrameCase {
+  zone: number;
+  repeat: number;
+  strokeWidth: number;
+}
+
+function frameMotion(
+  scene: Scene,
+  result: GridResult,
+  { zone, strokeWidth }: { zone: number; strokeWidth: number }
+) {
   verify(result.bounds, 'Empty steady benchmark');
-  const motion = movement(scene, result.bounds, zone);
-  const visibleCells = countVisible(result, scene.view.calculateExtent([...viewport]));
-  const timer = gpuTimer(scene.probe.context);
+  const index = Math.floor(result.ix.length / 2);
+  const {
+    origin: [ox, oy],
+    cellSize,
+  } = result.grid;
+  const near =
+    strokeWidth > 0 && zone === 2
+      ? ([
+          ox + (result.ix[index] + 0.5) * cellSize,
+          oy + (result.iy[index] + 0.5) * cellSize,
+        ] as const)
+      : undefined;
+  const motion = movement(scene, result.bounds, zone, near);
+  const cellCssPx = cellSize / (scene.view.getResolution() ?? 1);
+  return { motion, cellCssPx };
+}
+
+async function collectFrames(
+  scene: Scene,
+  motion: (index: number) => void,
+  timer: ReturnType<typeof gpuTimer>
+) {
   const gaps: number[] = [],
     cpu: number[] = [],
     draws: number[] = [],
     submitted: number[] = [];
+  for (let index = 0; index < 30; index++) {
+    await nextFrame();
+    motion(index);
+  }
+  let last = await nextFrame();
+  for (let index = 0; index < 120; index++) {
+    const now = await nextFrame();
+    timer.poll();
+    timer.begin(index);
+    scene.probe.takeFrame();
+    motion(index);
+    timer.end();
+    const actual = scene.probe.takeFrame();
+    const diag = scene.layer.getDiagnostics();
+    verify(
+      actual.draws === diag.drawCalls && actual.instances === diag.submittedInstances,
+      'GL probe and diagnostics disagree'
+    );
+    gaps.push(now - last);
+    cpu.push(diag.renderMs ?? 0);
+    draws.push(actual.draws);
+    submitted.push(actual.instances);
+    last = now;
+  }
+  timer.poll();
+  return { gaps, cpu, draws, submitted };
+}
+
+async function steady(scene: Scene, result: GridResult, trial: FrameCase) {
+  const { motion, cellCssPx } = frameMotion(scene, result, trial);
+  const visibleCells = countVisible(result, scene.view.calculateExtent([...viewport]));
+  const timer = gpuTimer(scene.probe.context);
   const initial = scene.probe.total().uploads;
   try {
-    for (let index = 0; index < 30; index++) {
-      await nextFrame();
-      motion(index);
-    }
-    let last = await nextFrame();
-    for (let index = 0; index < 120; index++) {
-      const now = await nextFrame();
-      timer.poll();
-      timer.begin(index);
-      scene.probe.takeFrame();
-      motion(index);
-      timer.end();
-      const actual = scene.probe.takeFrame();
-      const diag = scene.layer.getDiagnostics();
-      verify(
-        actual.draws === diag.drawCalls && actual.instances === diag.submittedInstances,
-        'GL probe and diagnostics disagree'
-      );
-      gaps.push(now - last);
-      cpu.push(diag.renderMs ?? 0);
-      draws.push(actual.draws);
-      submitted.push(actual.instances);
-      last = now;
-    }
-    timer.poll();
+    const samples = await collectFrames(scene, motion, timer);
     verify(scene.probe.total().uploads === initial, 'Moving the view uploaded static buffers');
+    const { gaps, cpu, draws, submitted } = samples;
     return {
-      zone,
-      repeat,
+      ...trial,
+      cellCssPx,
       visibleCells,
-      gaps,
-      cpu,
-      draws,
-      submitted,
+      ...samples,
       gpu: timer.supported ? [...timer.times] : null,
       perf: {
         raf: stats(gaps),
@@ -335,52 +311,70 @@ function pickSamples(scene: Scene, source: ReturnType<typeof rows>) {
   return samples;
 }
 
-async function runGridBenchmark({
-  size,
-  distribution,
-  dpr,
-}: {
+async function sampleFrames(scene: Scene, result: GridResult, strokeWidth: number) {
+  const frames = [];
+  for (const zone of [0, 1, 2]) {
+    for (let repeat = 0; repeat < 3; repeat++) {
+      frames.push(await steady(scene, result, { zone, repeat, strokeWidth }));
+    }
+  }
+  return frames;
+}
+
+function releaseCase(scene: Scene) {
+  const gl = scene.probe.context;
+  const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+  const backend = gl?.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+  const beforeRelease = scene.probe.total();
+  scene.close();
+  const afterRelease = scene.probe.total();
+  verify(
+    !afterRelease.liveBuffers && !afterRelease.liveVaos,
+    'Grid GPU resources did not return to baseline'
+  );
+  return { backend, beforeRelease, afterRelease, peakBytes: scene.probe.peakBytes };
+}
+
+interface BenchmarkCase {
   size: number;
   distribution: string;
   dpr: number;
-}) {
-  const args = distributionOptions(size, distribution);
-  const source = rows(size, distribution);
+  strokeWidth?: number;
+}
+
+function aggregateFixture(args: Case, source: ReturnType<typeof rows>) {
   const start = performance.now();
   const result = aggregateGrid({ kind: 'xy', crs, points: source }, args.settings);
   const aggregateMs = performance.now() - start;
   verify(
-    distribution !== 'unique' || result.stats.cellCount === size,
+    args.distribution !== 'unique' || result.stats.cellCount === args.size,
     'Unique fixture does not produce one cell per point'
   );
+  return { result, aggregateMs };
+}
+
+async function runGridBenchmark({ size, distribution, dpr, strokeWidth = 0 }: BenchmarkCase) {
+  const args = distributionOptions(size, distribution);
+  const source = rows(size, distribution);
+  const { result, aggregateMs } = aggregateFixture(args, source);
   const scene = setup(dpr);
   try {
+    await scene.layer.setStyle({ strokeWidth, strokeOpacity: Number(strokeWidth > 0) });
     const precomputed = await isolated(scene, result);
     const checksum = check(scene, size, result);
-    const bounds = scene.layer.getGridBounds();
-    verify(bounds, 'Benchmark needs a non-empty grid');
-    const frames = [];
-    for (const zone of [0, 1, 2]) {
-      for (let repeat = 0; repeat < 3; repeat++)
-        frames.push(await steady(scene, result, zone, repeat));
-    }
+    const frames = await sampleFrames(scene, result, strokeWidth);
     const pickMs = pickSamples(scene, source);
     const changes = await interact(scene);
-    const worker = dpr === 1 ? await throughWorker(scene, args, result, checksum) : [];
-    const gl = scene.probe.context;
-    const debug = gl?.getExtension('WEBGL_debug_renderer_info');
-    const backend = gl?.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
-    const beforeRelease = scene.probe.total();
-    scene.close();
-    const afterRelease = scene.probe.total();
-    verify(
-      !afterRelease.liveBuffers && !afterRelease.liveVaos,
-      'Grid GPU resources did not return to baseline'
-    );
+    const worker =
+      dpr === 1 && !strokeWidth ? await throughWorker(scene, args, result, checksum) : [];
+    const resources = releaseCase(scene);
+    const flags = strokeWidth === 0 ? await measureFlags(result) : null;
     return {
       size,
       distribution,
       dpr,
+      strokeWidth,
+      strokeOpacity: Number(strokeWidth > 0),
       width: viewport[0],
       height: viewport[1],
       inputCount: result.stats.inputCount,
@@ -389,17 +383,15 @@ async function runGridBenchmark({
       membership: false,
       aggregateMs,
       checksum,
-      backend,
       precomputed,
       frames,
       pickMs,
       changes,
       worker,
-      geometryBytes: result.stats.cellCount * 32,
-      paletteBytes: result.stats.cellCount * 8,
-      beforeRelease,
-      afterRelease,
-      peakBytes: scene.probe.peakBytes,
+      geometryBytes: result.stats.cellCount * GEOMETRY_STRIDE,
+      paletteBytes: result.stats.cellCount * PALETTE_STRIDE,
+      flags,
+      ...resources,
     };
   } finally {
     scene.close();

@@ -1,0 +1,287 @@
+{
+  "workflowVersion": "2.2.0",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "id": "GS-00",
+      "title": "原始宽度和描边基线",
+      "objective": "复现 2w；实测硬件描边对照",
+      "dependsOn": [],
+      "acIds": ["AC-00"],
+      "designIds": ["D-00"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        { "id": "TA-00", "description": "复现 2w；实测硬件描边对照", "acIds": ["AC-00"] }
+      ],
+      "checks": [
+        {
+          "id": "TC-00",
+          "kind": "verification",
+          "required": true,
+          "method": "WebGL2 readPixels；benchmark-runner.mjs --stroke-matrix",
+          "cwd": ".",
+          "expected": "复现 2w；实测硬件描边对照",
+          "acceptanceIds": ["TA-00"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "GS-01",
+      "title": "Palette 和全局邻接",
+      "objective": "验证 E01–E12、完整 12B、跨 Chunk 与分片取消",
+      "dependsOn": ["GS-00"],
+      "acIds": ["AC-01"],
+      "designIds": ["D-01"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-01",
+          "description": "验证 E01–E12、完整 12B、跨 Chunk 与分片取消",
+          "acIds": ["AC-01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-01",
+          "kind": "verification",
+          "required": true,
+          "method": "Vitest grid-edges；严格 ESLint；TypeScript",
+          "cwd": ".",
+          "expected": "验证 E01–E12、完整 12B、跨 Chunk 与分片取消",
+          "acceptanceIds": ["TA-01"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "GS-02",
+      "title": "VAO 与描边像素",
+      "objective": "验证不同线宽、DPR、旋转、过滤、接头与剪裁",
+      "dependsOn": ["GS-01"],
+      "acIds": ["AC-02"],
+      "designIds": ["D-02"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-02",
+          "description": "验证不同线宽、DPR、旋转、过滤、接头与剪裁",
+          "acIds": ["AC-02"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02",
+          "kind": "verification",
+          "required": true,
+          "method": "生产 WebGL2 readPixels；上传和 draw 记录",
+          "cwd": ".",
+          "expected": "验证不同线宽、DPR、旋转、过滤、接头与剪裁",
+          "acceptanceIds": ["TA-02"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "GS-03",
+      "title": "仅描边的 CPU 拾取",
+      "objective": "验证 P01–P08，名义半宽、暴露边全宽及半开区间",
+      "dependsOn": ["GS-01", "GS-02"],
+      "acIds": ["AC-03"],
+      "designIds": ["D-03"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-03",
+          "description": "验证 P01–P08，名义半宽、暴露边全宽及半开区间",
+          "acIds": ["AC-03"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03",
+          "kind": "verification",
+          "required": true,
+          "method": "Vitest grid-layout；生产浏览器原生拾取",
+          "cwd": ".",
+          "expected": "验证 P01–P08，名义半宽、暴露边全宽及半开区间",
+          "acceptanceIds": ["TA-03"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "GS-04",
+      "title": "事务与 Runtime",
+      "objective": "验证取消、回滚、恢复、20 轮资源和生产 Vue",
+      "dependsOn": ["GS-02", "GS-03"],
+      "acIds": ["AC-04"],
+      "designIds": ["D-04"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-04",
+          "description": "验证取消、回滚、恢复、20 轮资源和生产 Vue",
+          "acIds": ["AC-04"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-04",
+          "kind": "verification",
+          "required": true,
+          "method": "两个生产浏览器 runner；资源回归",
+          "cwd": ".",
+          "expected": "验证取消、回滚、恢复、20 轮资源和生产 Vue",
+          "acceptanceIds": ["TA-04"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "GS-05",
+      "title": "真实性能矩阵",
+      "objective": "1/10/50 万，描边开/关、每格 44 B、实际绘制和 GPU A/B",
+      "dependsOn": ["GS-04"],
+      "acIds": ["AC-05"],
+      "designIds": ["D-05"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        {
+          "id": "TA-05",
+          "description": "1/10/50 万，描边开/关、每格 44 B、实际绘制和 GPU A/B",
+          "acIds": ["AC-05"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-05",
+          "kind": "verification",
+          "required": true,
+          "method": "benchmark-runner.mjs 全矩阵及 --stroke-matrix",
+          "cwd": ".",
+          "expected": "1/10/50 万，描边开/关、每格 44 B、实际绘制和 GPU A/B",
+          "acceptanceIds": ["TA-05"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    },
+    {
+      "id": "GS-06",
+      "title": "质量门禁与交付",
+      "objective": "全仓 check、独立终审、完整文档和证据",
+      "dependsOn": ["GS-05"],
+      "acIds": ["AC-06"],
+      "designIds": ["D-06"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid",
+        "packages/ol-extensions/test",
+        "packages/ol-extensions/doc",
+        "examples/grid-webgl",
+        "examples/basic-vue/test",
+        "doc/runtime-api.md",
+        "doc/gis-kit-grid-webgl-layer-design.md",
+        ".workflow/runs/006-grid-webgl-stroke/"
+      ],
+      "outOfScope": [
+        "Core、Adapter、Spatial Analysis SDK、独立 Pass/图层和新增 Draw Call",
+        "无关重构、依赖、质量规则、Git 提交和推送"
+      ],
+      "acceptance": [
+        { "id": "TA-06", "description": "全仓 check、独立终审、完整文档和证据", "acIds": ["AC-06"] }
+      ],
+      "checks": [
+        {
+          "id": "TC-06",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check；独立审查；交付记录",
+          "cwd": ".",
+          "expected": "全仓 check、独立终审、完整文档和证据",
+          "acceptanceIds": ["TA-06"]
+        }
+      ],
+      "standards": ["TEST-001", "C07", "C11"]
+    }
+  ]
+}
