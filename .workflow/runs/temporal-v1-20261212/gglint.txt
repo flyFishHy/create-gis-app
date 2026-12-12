@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-12-12T14:54:29.3492287Z",
+  "summary": "gglint.log ",
+  "status": "PASS",
+  "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/src/temporal*.ts",
+  "exitCode": 0,
+  "startedAt": "2026-12-12T14:54:27.1993904Z",
+  "reason": null
+}

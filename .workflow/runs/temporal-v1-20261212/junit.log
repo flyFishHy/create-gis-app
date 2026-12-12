@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  10 passed (10)
+      Tests  76 passed (76)
+   Start at  23:19:46
+   Duration  1.85s (tests 67%, import 16%, transform 13%, worker 4%)
+

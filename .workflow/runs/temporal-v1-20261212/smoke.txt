@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-12-12T14:57:19.3957394Z",
+  "summary": "smoke.log \r\nError: Error: commit reentry / 已更新\r\n    at check (<anonymous>:49:23)\r\n    at races (<anonymous>:17:3)\r\n    at Object.evaluate (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:104:15)\r\n    at async run (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/temporal-browser.mjs:43:22)\r\n    at async withChrome (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:152:12)\r\n    at async file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/temporal-browser.mjs:49:3\r\n\r\nNode.js v24.21.0",
+  "status": "FAIL",
+  "reason": ".workflow/runs/temporal-v1-20261212/smoke.log",
+  "startedAt": "2026-12-12T14:57:17.0171180Z",
+  "method": "node examples/grid-webgl/test/temporal-browser.mjs",
+  "exitCode": 1
+}

@@ -1,0 +1,285 @@
+{
+  "taskId": "TG-07",
+  "attempt": 3,
+  "timestamp": "2026-12-12T14:58:46.417Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "examples/grid-webgl/vite.config.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-demo.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-fixture.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-view.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal.css",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/temporal.html",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-browser.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-checks.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-client.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "finishedAt": "2026-12-12T14:57:59.8960179Z",
+      "summary": "g3build.log dist/assets/probe-AsPkzLpy.js                       2.18 kB │ gzip:  1.11 kB\r\ndist/assets/demo-Myht1vr_.js                        4.27 kB │ gzip:  2.05 kB\r\ndist/assets/aggregate-7eJyaMnX.js                   4.98 kB │ gzip:  2.14 kB\r\ndist/assets/benchmark-B5-HHIOl.js                   9.18 kB │ gzip:  4.03 kB\r\ndist/assets/fixture-CPscnFhJ.js                    11.72 kB │ gzip:  4.81 kB\r\ndist/assets/temporal-DSCZAKT2.js                   12.34 kB │ gzip:  5.63 kB\r\ndist/assets/renderer-BTFDBz1r.js                   19.85 kB │ gzip:  7.39 kB\r\ndist/assets/dist-C1LQoxjM.js                      221.56 kB │ gzip: 67.52 kB\r\n\r\n✓ built in 310ms",
+      "method": "pnpm --filter @gis-kit/example-grid-webgl build",
+      "startedAt": "2026-12-12T14:57:58.9983276Z",
+      "exitCode": 0,
+      "reason": null,
+      "status": "PASS",
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["g3build.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "finishedAt": "2026-12-12T14:58:02.7684125Z",
+      "summary": "g3type.log ",
+      "method": "node node_modules/typescript/bin/tsc -p examples/grid-webgl",
+      "startedAt": "2026-12-12T14:57:59.9175055Z",
+      "exitCode": 0,
+      "reason": null,
+      "status": "PASS",
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["g3type.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "finishedAt": "2026-12-12T14:58:05.1822795Z",
+      "summary": "g3lint.log ",
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/src/temporal*.ts examples/grid-webgl/test/temporal*.mjs",
+      "startedAt": "2026-12-12T14:58:02.7710280Z",
+      "exitCode": 0,
+      "reason": null,
+      "status": "PASS",
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["g3lint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "startedAt": "2026-12-12T14:58:21.5934238Z",
+      "status": "PASS",
+      "summary": "g3preview.log {\"initial\":{\"stats\":{\"sourceCount\":5052,\"validTimeCount\":5052,\"missingTimeCount\":0,\"invalidTimeCount\":0,\"indexBytes\":60624,\"timeExtent\":{\"start\":1795014000000,\"endExclusive\":1795033512001}},\"message\":\"已更新\",\"frame\":{\"inputCount\":3472,\"acceptedCount\":3472,\"outsideExtentCount\":0,\"invalidPointCount\":0,\"cellCount\":420},\"grid\":{\"load\":{\"validationMs\":5.300000071525574,\"layoutMs\":2.600000023841858,\"paletteMs\":2.1999999284744263,\"uploadMs\":2.100000023841858},\"firstDrawMs\":4.899999976158142,\"renderMs\":2,\"drawCalls\":1,\"submittedInstances\":420,\"geometryBytes\":13440,\"paletteBytes\":5040},\"ua\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"viewport\":[1256,841],\"dpr\":1},\"downl",
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T14:58:25.6091340Z",
+      "method": "node examples/grid-webgl/test/temporal-browser.mjs",
+      "reason": null,
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["g3preview.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:58:46.417Z",
+      "finishedAt": "2026-12-12T14:58:46.417Z",
+      "summary": "新增 temporal 独立入口、fixture、视图和 Chrome 测试，修复 reentry。生产 5052 一次下载与创建，100次 seek 仅两次发送，像素红绿、映射、清空恢复、播放和竞态通过。probe active 跨销毁未扣除待命消息，TG08 校准资源统计，CORS 需补真正跨域。",
+      "evidence": ["g3build.txt", "g3type.txt", "g3lint.txt", "g3preview.txt"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-07",
+      "status": "PASS",
+      "checkIds": ["TC-07"],
+      "expected": "B01–07；AC-07",
+      "actual": "新增 temporal 独立入口、fixture、视图和 Chrome 测试，修复 reentry。生产 5052 一次下载与创建，100次 seek 仅两次发送，像素红绿、映射、清空恢复、播放和竞态通过。probe active 跨销毁未扣除待命消息，TG08 校准资源统计，CORS 需补真正跨域。",
+      "evidence": ["g3build.txt", "g3type.txt", "g3lint.txt", "g3preview.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": {
+    "failureKey": "results/TG-07/attempt-002.json",
+    "hypothesis": "Chrome 沙箱 crash，外部生产首屏通过。smoke 暴露 change 先注册的监听器可在快照提交前重入。修正为页面初始化即注册 change，使用 load 标识单槽。测试断言缩减可选链满足复杂度。",
+    "change": "新增 temporal 独立入口、fixture、视图和 Chrome 测试，修复 reentry。生产 5052 一次下载与创建，100次 seek 仅两次发送，像素红绿、映射、清空恢复、播放和竞态通过。probe active 跨销毁未扣除待命消息，TG08 校准资源统计，CORS 需补真正跨域。"
+  }
+}

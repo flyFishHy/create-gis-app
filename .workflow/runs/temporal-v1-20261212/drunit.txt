@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:43:17.0167573Z",
+  "finishedAt": "2026-12-12T14:43:19.5947099Z",
+  "status": "PASS",
+  "reason": null,
+  "exitCode": 0,
+  "summary": "drunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  8 passed (8)\r\n      Tests  61 passed (61)\r\n   Start at  22:43:17\r\n   Duration  1.70s (tests 61%, transform 19%, import 17%, worker 3%)\r\n",
+  "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test"
+}

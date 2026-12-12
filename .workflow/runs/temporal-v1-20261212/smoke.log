@@ -1,0 +1,16 @@
+{"initial":{"stats":{"sourceCount":5052,"validTimeCount":5052,"missingTimeCount":0,"invalidTimeCount":0,"indexBytes":60624,"timeExtent":{"start":1795014000000,"endExclusive":1795033512001}},"message":"已更新","frame":{"inputCount":3472,"acceptedCount":3472,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":420},"grid":{"load":{"validationMs":4.299999952316284,"layoutMs":2.8000000715255737,"paletteMs":3.299999952316284,"uploadMs":1.2999999523162842},"firstDrawMs":5.899999976158142,"renderMs":2.5,"drawCalls":1,"submittedInstances":420,"geometryBytes":13440,"paletteBytes":5040},"ua":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","viewport":[1256,841],"dpr":1},"downloads":1}
+{"navigation":{"created":1,"terminated":0,"queries":28,"opens":1,"active":0,"peak":1}}
+{"verifyCells":{"red":[220,38,38,255],"green":[34,197,94,255],"empty":{"inputCount":0,"acceptedCount":0,"outsideExtentCount":0,"invalidPointCount":0,"cellCount":0}}}
+file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:104
+        throw new Error(
+              ^
+
+Error: Error: commit reentry / 已更新
+    at check (<anonymous>:49:23)
+    at races (<anonymous>:17:3)
+    at Object.evaluate (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:104:15)
+    at async run (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/temporal-browser.mjs:43:22)
+    at async withChrome (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:152:12)
+    at async file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/temporal-browser.mjs:49:3
+
+Node.js v24.21.0

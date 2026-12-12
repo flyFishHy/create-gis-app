@@ -186,7 +186,7 @@ function objectReader(rows: readonly unknown[], readPoint: typeof readXY): Input
   };
 }
 
-function packedValue(column: PackedNumericColumn | undefined, row: number): unknown {
+export function packedValue(column: PackedNumericColumn | undefined, row: number): unknown {
   if (!column) {
     return undefined;
   }

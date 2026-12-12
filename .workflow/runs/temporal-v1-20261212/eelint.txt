@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:48:21.9888526Z",
+  "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts",
+  "summary": "eelint.log ",
+  "status": "PASS",
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T14:48:24.2957546Z",
+  "reason": null
+}

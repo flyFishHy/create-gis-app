@@ -2,6 +2,7 @@ export type SpatialErrorCode =
   | 'INVALID_INPUT'
   | 'INVALID_OPTIONS'
   | 'UNSUPPORTED_CRS'
+  | 'INVALID_TIME'
   | 'INVALID_POINT'
   | 'GRID_PRECISION'
   | 'LIMIT_EXCEEDED'

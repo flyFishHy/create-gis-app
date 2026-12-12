@@ -1,0 +1,9 @@
+{
+  "method": "node examples/grid-webgl/test/temporal-browser.mjs",
+  "startedAt": "2026-12-12T15:06:36.1266799Z",
+  "summary": "hpreview.log     at WebSocket.<anonymous> (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:78:58)\r\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)\r\n    at WebSocket.dispatchEvent (node:internal/event_target:789:26)\r\n    at fireEvent (node:internal/deps/undici/undici:14438:14)\r\n    at #onSocketClose (node:internal/deps/undici/undici:15790:9)\r\n    at Socket.onSocketClose (node:internal/deps/undici/undici:15484:72)\r\n    at Socket.emit (node:events:526:24)\r\n    at TCP.<anonymous> (node:net:362:12)\r\n\r\nNode.js v24.21.0",
+  "finishedAt": "2026-12-12T15:09:04.4670001Z",
+  "exitCode": 1,
+  "status": "FAIL",
+  "reason": ".workflow/runs/temporal-v1-20261212/hpreview.log"
+}

@@ -1,0 +1,166 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "temporal-v1-20261212",
+  "mode": "autonomous",
+  "status": "partial",
+  "phase": "deliver",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "gates": {
+    "G1": {
+      "status": "pass",
+      "checkpointSeq": 1
+    },
+    "G2": {
+      "status": "pass",
+      "checkpointSeq": 2
+    },
+    "G3": {
+      "status": "pass",
+      "checkpointSeq": 3
+    },
+    "G4": {
+      "status": "blocked",
+      "checkpointSeq": null
+    },
+    "G5": {
+      "status": "blocked",
+      "checkpointSeq": null
+    },
+    "G6": {
+      "status": "blocked",
+      "checkpointSeq": null
+    },
+    "G7": {
+      "status": "blocked",
+      "checkpointSeq": null
+    }
+  },
+  "tasks": {
+    "TG-00": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 5,
+      "checkpointSeq": 4,
+      "attemptRef": "results/TG-00/attempt-001.json",
+      "blockedReason": null
+    },
+    "TG-01": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 7,
+      "checkpointSeq": 5,
+      "attemptRef": "results/TG-01/attempt-001.json",
+      "blockedReason": null
+    },
+    "TG-02": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 9,
+      "checkpointSeq": 6,
+      "attemptRef": "results/TG-02/attempt-001.json",
+      "blockedReason": null
+    },
+    "TG-03": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 11,
+      "checkpointSeq": 7,
+      "attemptRef": "results/TG-03/attempt-001.json",
+      "blockedReason": null
+    },
+    "TG-04": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 13,
+      "checkpointSeq": 8,
+      "attemptRef": "results/TG-04/attempt-001.json",
+      "blockedReason": null
+    },
+    "TG-05": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 15,
+      "checkpointSeq": 9,
+      "attemptRef": "results/TG-05/attempt-002.json",
+      "blockedReason": null
+    },
+    "TG-06": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 19,
+      "checkpointSeq": 10,
+      "attemptRef": "results/TG-06/attempt-002.json",
+      "blockedReason": null
+    },
+    "TG-07": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 3,
+      "retryCount": 2,
+      "startEventSeq": 23,
+      "checkpointSeq": 11,
+      "attemptRef": "results/TG-07/attempt-003.json",
+      "blockedReason": null
+    },
+    "TG-08": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 3,
+      "retryCount": 2,
+      "startEventSeq": 29,
+      "checkpointSeq": 12,
+      "attemptRef": "results/TG-08/attempt-003.json",
+      "blockedReason": null
+    },
+    "TG-09": {
+      "status": "blocked",
+      "gate": "blocked",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 35,
+      "checkpointSeq": null,
+      "attemptRef": "results/TG-09/attempt-002.json",
+      "blockedReason": "Historical format:check failure in five run 005 files"
+    },
+    "TG-10": {
+      "status": "blocked",
+      "gate": "pending",
+      "attemptCount": 0,
+      "retryCount": 0,
+      "startEventSeq": null,
+      "checkpointSeq": null,
+      "attemptRef": null,
+      "blockedReason": "Dependency TG-09. Partial report delivered."
+    }
+  },
+  "currentTask": "TG-09",
+  "checkpointSeq": 12,
+  "nextAction": "Stop V1. Separate authorization needed to reformat archived evidence.",
+  "blockedReason": "Historical format:check failure in five run 005 files",
+  "size": "Full",
+  "budgets": {
+    "designRevisions": 0,
+    "convergenceRounds": 0
+  },
+  "approvalRef": {
+    "path": "plan.md",
+    "anchor": "approval"
+  },
+  "baselineEventSeq": 1
+}

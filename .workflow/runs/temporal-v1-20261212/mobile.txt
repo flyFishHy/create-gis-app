@@ -1,0 +1,9 @@
+{
+  "summary": "mobile.log     focus: true,\r\n    width: 390,\r\n    scroll: 390,\r\n    aside: 390,\r\n    actual: 390,\r\n    map: [ 390, 354 ],\r\n    start: 1795017600000\r\n  },\r\n  exceptions: []\r\n}",
+  "status": "PASS",
+  "exitCode": 0,
+  "startedAt": "2026-12-12T15:16:58.3871492Z",
+  "finishedAt": "2026-12-12T15:17:03.0694956Z",
+  "method": "node -e \"require('./.workflow/runs/temporal-v1-20261212/mobile.cjs.txt')\"",
+  "reason": null
+}

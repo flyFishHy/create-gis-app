@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T15:00:09.4729079Z",
+  "summary": "oldbuild.log examples/basic-vue build: dist/assets/index-5eVV8Mky.css           207.27 kB │ gzip:  28.47 kB\r\nexamples/basic-vue build: dist/assets/index-vu1bFBM0.js          1,368.17 kB │ gzip: 418.65 kB\r\nexamples/basic-vue build: \r\nexamples/basic-vue build: ✓ built in 2.92s\r\nexamples/basic-vue build: [plugin builtin:vite-reporter] \r\nexamples/basic-vue build: (!) Some chunks are larger than 500 kB after minification. Consider:\r\nexamples/basic-vue build: - Using dynamic import() to code-split the application\r\nexamples/basic-vue build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\r\nexamples/basic-vue build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\r\nexamples/basic-vue build: Done",
+  "method": "pnpm --filter @gis-kit/example-basic-vue... build",
+  "startedAt": "2026-12-12T14:59:18.4980223Z",
+  "reason": null,
+  "status": "PASS"
+}

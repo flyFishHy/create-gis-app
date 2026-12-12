@@ -1,0 +1,145 @@
+{
+  "taskId": "TG-01",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:36:26.422Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "finishedAt": "2026-12-12T14:36:01.3188975Z",
+      "status": "PASS",
+      "summary": "alint.log ",
+      "startedAt": "2026-12-12T14:35:58.7878852Z",
+      "exitCode": 0,
+      "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts  packages/spatial-analysis/src/index.ts packages/spatial-analysis/src/errors.ts packages/spatial-analysis/src/worker/protocol.ts packages/spatial-analysis/src/grid/input-reader.ts",
+      "reason": null,
+      "id": "TC-01",
+      "scope": "新类型、错误码、严格 timestamp/time range 及 time-source 设计和测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["alint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "finishedAt": "2026-12-12T14:36:07.5746475Z",
+      "status": "PASS",
+      "summary": "atype.log ",
+      "startedAt": "2026-12-12T14:36:01.3409505Z",
+      "exitCode": 0,
+      "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+      "reason": null,
+      "id": "TC-01",
+      "scope": "新类型、错误码、严格 timestamp/time range 及 time-source 设计和测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["atype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "finishedAt": "2026-12-12T14:36:10.5210757Z",
+      "status": "PASS",
+      "summary": "aunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  6 passed (6)\r\n      Tests  50 passed (50)\r\n   Start at  22:36:08\r\n   Duration  1.86s (tests 40%, transform 35%, import 24%, worker 2%)\r\n",
+      "startedAt": "2026-12-12T14:36:07.5794506Z",
+      "exitCode": 0,
+      "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+      "reason": null,
+      "id": "TC-01",
+      "scope": "新类型、错误码、严格 timestamp/time range 及 time-source 设计和测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["aunit.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-01",
+      "scope": "新类型、错误码、严格 timestamp/time range 及 time-source 设计和测试",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:36:26.422Z",
+      "finishedAt": "2026-12-12T14:36:26.422Z",
+      "summary": "时间类型、错误码及严格解析。50 passed，own 属性和掩码独立于几何，年份、DST、秒溢出及 max+1 验证通过，旧接口未变。",
+      "evidence": ["alint.txt", "atype.txt", "aunit.txt"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-01",
+      "status": "PASS",
+      "checkIds": ["TC-01"],
+      "expected": "T01–04、T08；AC-01",
+      "actual": "时间类型、错误码及严格解析。50 passed，own 属性和掩码独立于几何，年份、DST、秒溢出及 max+1 验证通过，旧接口未变。",
+      "evidence": ["alint.txt", "atype.txt", "aunit.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": null
+}

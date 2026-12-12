@@ -1,0 +1,155 @@
+{
+  "taskId": "TG-02",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:37:19.038Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "startedAt": "2026-12-12T14:36:55.4007544Z",
+      "finishedAt": "2026-12-12T14:36:57.7634315Z",
+      "reason": null,
+      "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts",
+      "summary": "blint.log ",
+      "exitCode": 0,
+      "id": "TC-02",
+      "scope": "构建 TimeIndex、lowerBound、容量预算、原序行映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["blint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "status": "PASS",
+      "startedAt": "2026-12-12T14:36:57.7970043Z",
+      "finishedAt": "2026-12-12T14:37:00.9526364Z",
+      "reason": null,
+      "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+      "summary": "btype.log ",
+      "exitCode": 0,
+      "id": "TC-02",
+      "scope": "构建 TimeIndex、lowerBound、容量预算、原序行映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["btype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "status": "PASS",
+      "startedAt": "2026-12-12T14:37:00.9562792Z",
+      "finishedAt": "2026-12-12T14:37:03.1048694Z",
+      "reason": null,
+      "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+      "summary": "bunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  7 passed (7)\r\n      Tests  53 passed (53)\r\n   Start at  22:37:01\r\n   Duration  1.32s (tests 58%, import 19%, transform 18%, worker 5%)\r\n",
+      "exitCode": 0,
+      "id": "TC-02",
+      "scope": "构建 TimeIndex、lowerBound、容量预算、原序行映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["bunit.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-02",
+      "scope": "构建 TimeIndex、lowerBound、容量预算、原序行映射",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:37:19.038Z",
+      "finishedAt": "2026-12-12T14:37:19.038Z",
+      "summary": "仅增加 temporal/time-index 和测试，24N 分配前检查，12V 精确常驻，240 个窗口及五十万同刻通过，二分只访问索引。53 passed。",
+      "evidence": ["blint.txt", "btype.txt", "bunit.txt"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-02",
+      "status": "PASS",
+      "checkIds": ["TC-02"],
+      "expected": "T05–06、T14；AC-02",
+      "actual": "仅增加 temporal/time-index 和测试，24N 分配前检查，12V 精确常驻，240 个窗口及五十万同刻通过，二分只访问索引。53 passed。",
+      "evidence": ["blint.txt", "btype.txt", "bunit.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": null
+}

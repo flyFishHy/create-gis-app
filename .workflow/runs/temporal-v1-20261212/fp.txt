@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "method": "pnpm format:check",
+  "reason": ".workflow/runs/temporal-v1-20261212/fp.log",
+  "status": "FAIL",
+  "summary": "fp.log $ prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" --check\r\nChecking formatting...\r\n[warn] .workflow/runs/005-grid-webgl-layer/correctness-preview.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-final.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview.json\r\n[warn] Code style issues found in 5 files. Run Prettier with --write to fix.\r\n[ELIFECYCLE] Command failed with exit code 1.",
+  "startedAt": "2026-12-12T15:15:42.7196759Z",
+  "finishedAt": "2026-12-12T15:15:55.1116778Z"
+}

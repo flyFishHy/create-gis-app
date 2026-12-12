@@ -1,0 +1,7 @@
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\examples\grid-webgl\test\temporal-performance.mjs
+  155:1  error  Async function 'runCase' has a complexity of 12. Maximum allowed is 10  complexity
+  196:9  error  Blocks are nested too deeply (4). Maximum allowed is 3                  max-depth
+
+✖ 2 problems (2 errors, 0 warnings)
+

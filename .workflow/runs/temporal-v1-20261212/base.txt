@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "summary": "base.log \r\n Test Files  13 passed (13)\r\n      Tests  106 passed (106)\r\n   Start at  22:33:56\r\n   Duration  23.95s (environment 88%, transform 5%, tests 3%, import 2%, worker 1%)\r\n\r\nEnvironment  jsdom was created 13 times · 82.24s total, 88% of tracked time\r\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\r\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\r\n",
+  "exitCode": 0,
+  "startedAt": "2026-12-12T14:33:48.4548663Z",
+  "method": "pnpm exec vitest run packages/spatial-analysis/test packages/ol-extensions/test",
+  "finishedAt": "2026-12-12T14:34:20.2507514Z",
+  "reason": null
+}

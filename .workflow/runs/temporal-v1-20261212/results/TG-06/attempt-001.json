@@ -1,0 +1,241 @@
+{
+  "taskId": "TG-06",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:50:15.799Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-client.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "reason": ".workflow/runs/temporal-v1-20261212/flint.log",
+      "startedAt": "2026-12-12T14:49:57.0630481Z",
+      "finishedAt": "2026-12-12T14:49:59.4735047Z",
+      "exitCode": 1,
+      "summary": "flint.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\packages\\spatial-analysis\\src\\worker\\temporal-client.ts\r\n  215:23  error  Identifier name 'createTemporalGridWorkerDataset' is too long (> 30)  id-length\r\n\r\n✖ 1 problem (1 error, 0 warnings)\r\n",
+      "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts packages/spatial-analysis/src/worker/index.ts",
+      "status": "FAIL",
+      "id": "TC-06",
+      "scope": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["flint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": null,
+      "startedAt": "2026-12-12T14:49:59.4957583Z",
+      "finishedAt": "2026-12-12T14:50:02.9611319Z",
+      "exitCode": 0,
+      "summary": "ftype.log ",
+      "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+      "status": "PASS",
+      "id": "TC-06",
+      "scope": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["ftype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": null,
+      "startedAt": "2026-12-12T14:50:02.9635888Z",
+      "finishedAt": "2026-12-12T14:50:05.3184861Z",
+      "exitCode": 0,
+      "summary": "funit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  10 passed (10)\r\n      Tests  75 passed (75)\r\n   Start at  22:50:03\r\n   Duration  1.58s (tests 60%, import 19%, transform 17%, worker 3%)\r\n",
+      "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+      "status": "PASS",
+      "id": "TC-06",
+      "scope": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["funit.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": ".workflow/runs/temporal-v1-20261212/fs.log",
+      "startedAt": "2026-12-12T14:50:05.3206780Z",
+      "finishedAt": "2026-12-12T14:50:07.5741913Z",
+      "exitCode": 1,
+      "summary": "fs.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\packages\\spatial-analysis\\src\\worker\\temporal-client.ts\r\n  215:8   error  Async function 'createTemporalGridWorkerDataset' has too many lines (73). Maximum allowed is 50  max-lines-per-function\r\n  222:22  error  Arrow function has too many lines (65). Maximum allowed is 50                                    max-lines-per-function\r\n\r\n✖ 2 problems (2 errors, 0 warnings)\r\n",
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts",
+      "status": "FAIL",
+      "id": "TC-06",
+      "scope": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["fs.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-06",
+      "scope": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "status": "FAIL",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:50:15.799Z",
+      "finishedAt": "2026-12-12T14:50:15.799Z",
+      "summary": "内部函数标识符31字符且 open 超50行，改用短内部名和公共 export 别名，抽取 open 解码和启动。",
+      "evidence": ["flint.txt", "ftype.txt", "funit.txt", "fs.txt"],
+      "reason": "内部函数标识符31字符且 open 超50行，改用短内部名和公共 export 别名，抽取 open 解码和启动。",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-06",
+      "status": "FAIL",
+      "checkIds": ["TC-06"],
+      "expected": "W02–07/11；AC-06",
+      "actual": "内部函数标识符31字符且 open 超50行，改用短内部名和公共 export 别名，抽取 open 解码和启动。",
+      "evidence": ["flint.txt", "ftype.txt", "funit.txt", "fs.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "FAIL",
+  "retry": null
+}

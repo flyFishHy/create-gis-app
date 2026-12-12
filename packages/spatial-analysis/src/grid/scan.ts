@@ -2,7 +2,7 @@ import { SpatialAnalysisError } from '../errors.js';
 import type { GridBounds, GridInput } from '../types.js';
 import { Accumulator } from './accumulator.js';
 import { locateAxis } from './grid-spec.js';
-import { createInputReader } from './input-reader.js';
+import { createInputReader, type InputReader } from './input-reader.js';
 import type { GridPlan } from './metric-plan.js';
 
 function outside(px: number, py: number, extent: GridBounds | undefined): boolean {
@@ -26,7 +26,9 @@ function invalid(
 }
 
 export function scanPoints(input: GridInput, plan: GridPlan) {
-  const reader = createInputReader(input, plan.grid.crs, plan.maxPoints);
+  return scanReader(createInputReader(input, plan.grid.crs, plan.maxPoints), plan);
+}
+export function scanReader(reader: InputReader, plan: GridPlan) {
   const accumulator = new Accumulator(plan, reader.length);
   const { origin, cellSize } = plan.grid;
   let outsideExtentCount = 0;

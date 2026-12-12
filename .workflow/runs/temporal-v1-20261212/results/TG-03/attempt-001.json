@@ -1,0 +1,170 @@
+{
+  "taskId": "TG-03",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:38:43.359Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "reason": null,
+      "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts packages/spatial-analysis/src/grid/scan.ts packages/spatial-analysis/src/index.ts",
+      "status": "PASS",
+      "summary": "clint.log ",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T14:38:15.3706996Z",
+      "finishedAt": "2026-12-12T14:38:17.8155461Z",
+      "id": "TC-03",
+      "scope": "scanReader 最小抽取、indexed reader、同步 temporal dataset、CSR 映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["clint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": null,
+      "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+      "status": "PASS",
+      "summary": "ctype.log ",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T14:38:17.8399980Z",
+      "finishedAt": "2026-12-12T14:38:21.4805166Z",
+      "id": "TC-03",
+      "scope": "scanReader 最小抽取、indexed reader、同步 temporal dataset、CSR 映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["ctype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": null,
+      "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test packages/ol-extensions/test/grid-result.test.ts",
+      "status": "PASS",
+      "summary": "cunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  9 passed (9)\r\n      Tests  69 passed (69)\r\n   Start at  22:38:22\r\n   Duration  2.01s (tests 52%, transform 25%, import 20%, worker 3%)\r\n",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T14:38:21.4833593Z",
+      "finishedAt": "2026-12-12T14:38:24.2817910Z",
+      "id": "TC-03",
+      "scope": "scanReader 最小抽取、indexed reader、同步 temporal dataset、CSR 映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["cunit.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-03",
+      "scope": "scanReader 最小抽取、indexed reader、同步 temporal dataset、CSR 映射",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:38:43.359Z",
+      "finishedAt": "2026-12-12T14:38:43.359Z",
+      "summary": "增加 dataset + root 导出和 scanReader，旧循环未变。69 passed，630 窗逐列相等，K 读取且一次 mask，错误原行号及配置隔离复查通过。dispose 清唯一 source 引用。",
+      "evidence": ["clint.txt", "ctype.txt", "cunit.txt"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-03",
+      "status": "PASS",
+      "checkIds": ["TC-03"],
+      "expected": "T07–16、旧静态测试；AC-03/04",
+      "actual": "增加 dataset + root 导出和 scanReader，旧循环未变。69 passed，630 窗逐列相等，K 读取且一次 mask，错误原行号及配置隔离复查通过。dispose 清唯一 source 引用。",
+      "evidence": ["clint.txt", "ctype.txt", "cunit.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": null
+}

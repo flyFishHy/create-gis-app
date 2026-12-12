@@ -1,0 +1,9 @@
+{
+  "reason": ".workflow/runs/temporal-v1-20261212/hlint.log",
+  "status": "FAIL",
+  "finishedAt": "2026-12-12T15:00:35.9359129Z",
+  "summary": "hlint.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\examples\\grid-webgl\\test\\temporal-performance.mjs\r\n  155:1  error  Async function 'runCase' has a complexity of 12. Maximum allowed is 10  complexity\r\n  196:9  error  Blocks are nested too deeply (4). Maximum allowed is 3                  max-depth\r\n\r\n✖ 2 problems (2 errors, 0 warnings)\r\n",
+  "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/test/temporal*.mjs",
+  "startedAt": "2026-12-12T15:00:33.4085856Z",
+  "exitCode": 1
+}

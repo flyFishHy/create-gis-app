@@ -95,3 +95,52 @@ pnpm --filter @gis-kit/example-spatial-analysis benchmark
 ```
 
 Node 基准按场景隔离进程。浏览器基准通过 Chromium、生产构建和本地 fixture 服务运行。浏览器路径可用 `CHROME_PATH` 指定，也可向脚本传入 `--chrome <path>`。基准输出为 JSON Lines，含样本、环境、校验值、时延、RSS 或主线程指标。浏览器脚本和复跑说明见[独立示例](../../examples/spatial-analysis/README.md)。
+
+## Temporal Grid V1
+
+```ts
+import { createTemporalGridDataset } from '@gis-kit/spatial-analysis';
+import { createTemporalGridWorkerDataset } from '@gis-kit/spatial-analysis/worker';
+
+const options = {
+  grid: { crs: 'EPSG:3857', cellSize: 100 },
+  metrics: [{ id: 'meanRsrp', field: 'rsrpDbm', operation: 'avg' }],
+  membership: 'indices',
+  time: { field: 'measuredAt', format: 'iso8601', invalidTimePolicy: 'skip' },
+} as const;
+const range = { start: Date.UTC(2026, 10, 18, 15), endExclusive: Date.UTC(2026, 10, 18, 16) };
+const data = createTemporalGridDataset({
+  kind: 'xy', crs: 'EPSG:3857',
+  points: [{ x: 100, y: 50, properties: { measuredAt: '2026-11-18T15:10:00Z', rsrpDbm: -91 } }],
+}, options);
+try {
+  const { result, sourceRowIndices } = data.query(range);
+  const local = result.membership?.indices[0];
+  if (local !== undefined) console.log(sourceRowIndices?.[local]);
+} finally {
+  data.dispose();
+}
+
+// 浏览器。gridLayer 为已创建的 GridWebGLLayer。每次换窗复用同一 session。
+const session = await createTemporalGridWorkerDataset(
+  { kind: 'geojson-url', url: './data/denver-drive-test.geojson' }, options
+);
+try {
+  console.log(session.getStats(), session.openTimings);
+  const frame = await session.query(range, { timeoutMs: 30000 });
+  await gridLayer.setResult(frame.result);
+  console.log(frame.range, frame.timings);
+} finally {
+  session.dispose();
+}
+```
+
+- 时间为 UTC 安全整数毫秒，范围左右边界分别包含和排除。允许 ±8640000000000000，结束值额外允许最大值加一。起点须小于终点，非法范围报 `INVALID_OPTIONS`。范围外查询正常返回空网格，仍应提交以清除上一帧。
+- `time.field` 读取 properties 自有直接属性。格式固定为 `iso8601`、`epoch-ms` 或 `epoch-s`。ISO 要求四位年、有效公历日期、T、时分秒、可选 1–3 位小数和 Z 或 ±HH:MM。数字格式仅接受安全整数 number。Packed 只接受数字列且列必须存在，掩码 0/1/2 表示缺失/数值/非法，无掩码 NaN 为缺失。对象 null 和 undefined 为缺失，空字符串非法。
+- 默认 skip，`sourceCount = validTimeCount + missingTimeCount + invalidTimeCount`。全无有效时刻时 `timeExtent=null`。error 策略遇到缺失或非法时间抛 `INVALID_TIME`，details 含原行号与字段。坐标合法性在命中后判断。查询按原序聚合，GridResult.stats.inputCount 为命中行数 K，包含坐标非法及范围外点。仅 membership 为 indices 时提供 sourceRowIndices，须用它将查询局部 CSR 行号映射回原输入。
+- 同步实例借用输入直到 dispose，不可修改或分离其 Buffer。配置在创建时确定，结果列独立，图层使用期间保持只读。dispose 幂等，之后访问报 DISPOSED。根入口无需 DOM。
+- Worker 支持页面相对 HTTP(S) URL、内联 GeoJSON、XY、Packed。URL 禁用凭据，必须符合 CORS。JSON 解析在记录数检查前，maxPoints 不能防止超大响应耗尽内存。内联默认复制，只有完整普通 Buffer 的 Packed 可显式 transferInput，发送后即使 open 失败也可能已分离。每个 session 独占一个 Worker，不自动回退或重开。
+- open 和 query 均接受 signal 和 timeoutMs，默认 120000 / 30000，上限 2147483647。最新合法请求取代之前请求，至多一个计算和一个排队请求。cancel 或中止立即拒绝用户 Promise（ABORTED），无法打断 Worker 已开始的同步计算。排队计入总时限，排队超时只影响该请求。运行超时、协议错误或崩溃终止整个 session，之后只能读原统计，需重新打开。普通业务错误可继续查询。dispose 物理终止并清理等待者。打开中通过 signal 终止。
+- 设 V 为有效时间行数，C 为非空格数。一次建索引 O(N log N)，常驻列 12V 字节。64 MiB 独立预算按 24N 预检。两次二分定位 O(log V)，按原行排序小窗使用 TypedArray.sort，K≥8192 使用两趟 11 位稳定基数排序（预检保证行号 <2²²）。显式行号工作区分别为 4K 或 8K+8192 字节。随后仍需空间扫描、C 格排序与指标输出。聚合既有列预算另计，对象、引擎临时区、GPU 与进程内存不在上述限制内。无结果缓存、预聚合或增量 GPU 更新。
+
+先运行 `pnpm --filter @gis-kit/spatial-analysis build`，再从根目录运行 `node packages/spatial-analysis/test/temporal-performance.mjs` 输出 JSONL。参见[实测结果](../../.workflow/runs/temporal-v1-20261212/node.md)和[动态示例](../../examples/grid-webgl/README.md)。

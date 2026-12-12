@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:43:10.4267232Z",
+  "finishedAt": "2026-12-12T14:43:13.0556079Z",
+  "status": "PASS",
+  "reason": null,
+  "exitCode": 0,
+  "summary": "drlint.log ",
+  "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts"
+}

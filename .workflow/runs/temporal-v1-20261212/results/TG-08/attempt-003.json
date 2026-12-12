@@ -1,0 +1,359 @@
+{
+  "taskId": "TG-08",
+  "attempt": 3,
+  "timestamp": "2026-12-12T15:11:42.385Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "examples/grid-webgl/vite.config.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-demo.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-fixture.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-view.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal.css",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/temporal.html",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-browser.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-checks.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-resources.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-client.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "reason": null,
+      "finishedAt": "2026-12-12T15:11:01.8744765Z",
+      "startedAt": "2026-12-12T15:10:36.3514585Z",
+      "exitCode": 0,
+      "summary": "hverify.log {\"initial\":{\"stats\":{\"sourceCount\":5052,\"validTimeCount\":5052,\"missingTimeCount\":0,\"invalidTimeCount\":0,\"indexBytes\":60624,\"timeExtent\":{\"start\":1795014000000,\"endExclusive\":1795033512001}},\"message\":\"已更新\",\"frame\":{\"inputCount\":3472,\"acceptedCount\":3472,\"outsideExtentCount\":0,\"invalidPointCount\":0,\"cellCount\":420},\"grid\":{\"load\":{\"validationMs\":7.100000023841858,\"layoutMs\":4.799999952316284,\"paletteMs\":3,\"uploadMs\":166.89999997615814},\"firstDrawMs\":6.399999976158142,\"renderMs\":2.5999999046325684,\"drawCalls\":1,\"submittedInstances\":420,\"geometryBytes\":13440,\"paletteBytes\":5040},\"ua\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"viewport\":[1256,841],\"dpr\":1},\"downlo",
+      "method": "node examples/grid-webgl/test/temporal-browser.mjs",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["hverify.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "status": "PASS",
+      "reason": null,
+      "method": "node node_modules/typescript/bin/tsc -p examples/grid-webgl",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:07:07.9829810Z",
+      "finishedAt": "2026-12-12T15:07:12.9953471Z",
+      "summary": "htype.log ",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["htype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "status": "PASS",
+      "reason": null,
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/src/temporal*.ts examples/grid-webgl/test/temporal*.mjs",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:07:02.9045887Z",
+      "finishedAt": "2026-12-12T15:07:07.9244453Z",
+      "summary": "hfinal.log ",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["hfinal.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T14:59:18.4637972Z",
+      "summary": "oldgrid.log       \"vaos\": 0,\r\n      \"workers\": 0\r\n    },\r\n    {\r\n      \"buffers\": 0,\r\n      \"vaos\": 0,\r\n      \"workers\": 0\r\n    }\r\n  ]\r\n}",
+      "method": "pnpm --filter @gis-kit/example-grid-webgl verify",
+      "startedAt": "2026-12-12T14:59:02.2728290Z",
+      "reason": null,
+      "status": "PASS",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["oldgrid.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T15:00:09.4729079Z",
+      "summary": "oldbuild.log examples/basic-vue build: dist/assets/index-5eVV8Mky.css           207.27 kB │ gzip:  28.47 kB\r\nexamples/basic-vue build: dist/assets/index-vu1bFBM0.js          1,368.17 kB │ gzip: 418.65 kB\r\nexamples/basic-vue build: \r\nexamples/basic-vue build: ✓ built in 2.92s\r\nexamples/basic-vue build: [plugin builtin:vite-reporter] \r\nexamples/basic-vue build: (!) Some chunks are larger than 500 kB after minification. Consider:\r\nexamples/basic-vue build: - Using dynamic import() to code-split the application\r\nexamples/basic-vue build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\r\nexamples/basic-vue build: - Adjust chunk size limit for this warning via build.chunkSizeWar",
+      "method": "pnpm --filter @gis-kit/example-basic-vue... build",
+      "startedAt": "2026-12-12T14:59:18.4980223Z",
+      "reason": null,
+      "status": "PASS",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["oldbuild.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T15:00:16.4621576Z",
+      "summary": "oldvue.log     \"data/denver-drive-test.geojson\",\r\n    \"index.html\",\r\n    \"assets/index-5eVV8Mky.css\",\r\n    \"assets/index-vu1bFBM0.js\",\r\n    \"assets/sector.worker-DsTnlDJM.js\",\r\n    \"data/cells.geojson\",\r\n    \"assets/grid.worker-DYOxw7bZ.js\",\r\n    \"data/denver-drive-test.geojson\"\r\n  ]\r\n}",
+      "method": "node examples/basic-vue/test/grid-browser.mjs",
+      "startedAt": "2026-12-12T15:00:09.4764297Z",
+      "reason": null,
+      "status": "PASS",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["oldvue.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "summary": "matrix2.log {\"settings\":{\"n\":500000,\"time\":\"uniform\",\"space\":\"clustered\",\"dpr\":1,\"mode\":\"inline\"},\"stats\":{\"sourceCount\":500000,\"validTimeCount\":498987,\"missingTimeCount\":505,\"invalidTimeCount\":508,\"indexBytes\":5987844,\"timeExtent\":{\"start\":1795014000077,\"endExclusive\":1795100399929}},\"open\":{\"totalMs\":3002,\"indexMs\":608.6000000238419,\"postMessageMs\":802},\"openTasks\":{\"longCount\":0,\"longMax\":0,\"longSum\":0},\"view\":[902,841],\"style\":{\"fillColor\":\"#2563eb\",\"strokeColor\":\"#e0f2fe\",\"fillOpacity\":1,\"strokeOpacity\":0.55,\"strokeWidth\":1}}\r\n{\"settings\":{\"n\":500000,\"time\":\"uniform\",\"space\":\"clustered\",\"dpr\":1,\"mode\":\"inline\"},\"hours\":0.25,\"expected\":{\"hash\":447386464,\"bytes\":276800,\"inputCount\":5175,\"acceptedCount\":5167,\"outsideExtentCount\":0,\"invalidPointCoun",
+      "startedAt": "2026-12-12T15:02:17.6386529Z",
+      "method": "node examples/grid-webgl/test/temporal-browser.mjs --matrix",
+      "reason": null,
+      "finishedAt": "2026-12-12T15:05:46.0135818Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["matrix2.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T15:11:42.385Z",
+      "finishedAt": "2026-12-12T15:11:42.385Z",
+      "summary": "生产 Chrome 80 组 480 轮通过，见 browser.md 与 matrix2.log。修正 null 语义、跨会话计数及恢复时序；hverify.log 20窗和20轮切换，32 Worker 全释放，跨 Chunk 4px 描边误差<0.55。旧例通过。常规窗口已达目标，完整切片结果约50MB，未启用 LRU。",
+      "evidence": [
+        "hverify.txt",
+        "htype.txt",
+        "hfinal.txt",
+        "oldgrid.txt",
+        "oldbuild.txt",
+        "oldvue.txt",
+        "matrix2.txt"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-08",
+      "status": "PASS",
+      "checkIds": ["TC-08"],
+      "expected": "B08–10、矩阵 JSONL、预算；AC-08/09",
+      "actual": "生产 Chrome 80 组 480 轮通过，见 browser.md 与 matrix2.log。修正 null 语义、跨会话计数及恢复时序；hverify.log 20窗和20轮切换，32 Worker 全释放，跨 Chunk 4px 描边误差<0.55。旧例通过。常规窗口已达目标，完整切片结果约50MB，未启用 LRU。",
+      "evidence": [
+        "hverify.txt",
+        "htype.txt",
+        "hfinal.txt",
+        "oldgrid.txt",
+        "oldbuild.txt",
+        "oldvue.txt",
+        "matrix2.txt"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": {
+    "failureKey": "results/TG-08/attempt-002.json",
+    "hypothesis": "matrix2 完成全部 80 配置。上下文恢复在 lost 分发尚未结束时请求导致无事件，关闭本测试专用 Chrome，改在下一帧请求并设置 8 秒失败超时。",
+    "change": "生产 Chrome 80 组 480 轮通过，见 browser.md 与 matrix2.log。修正 null 语义、跨会话计数及恢复时序；hverify.log 20窗和20轮切换，32 Worker 全释放，跨 Chunk 4px 描边误差<0.55。旧例通过。常规窗口已达目标，完整切片结果约50MB，未启用 LRU。"
+  }
+}

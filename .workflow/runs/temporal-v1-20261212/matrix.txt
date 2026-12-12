@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T15:01:16.0824784Z",
+  "summary": "matrix.log     acceptedCount: 107,\r\n    outsideExtentCount: 0,\r\n    invalidPointCount: 0,\r\n    cellCount: 107\r\n  },\r\n  operator: 'deepStrictEqual',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v24.21.0",
+  "method": "node examples/grid-webgl/test/temporal-browser.mjs --matrix",
+  "exitCode": 1,
+  "reason": ".workflow/runs/temporal-v1-20261212/matrix.log",
+  "status": "FAIL",
+  "finishedAt": "2026-12-12T15:01:24.2644393Z"
+}

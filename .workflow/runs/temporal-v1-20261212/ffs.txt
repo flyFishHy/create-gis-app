@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:50:40.7884673Z",
+  "reason": null,
+  "summary": "ffs.log ",
+  "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts",
+  "status": "PASS",
+  "finishedAt": "2026-12-12T14:50:43.1039915Z",
+  "exitCode": 0
+}

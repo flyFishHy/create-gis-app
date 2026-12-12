@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-12-12T14:40:07.7776819Z",
+  "startedAt": "2026-12-12T14:40:05.7251623Z",
+  "reason": null,
+  "summary": "dl2.log ",
+  "exitCode": 0,
+  "status": "PASS",
+  "method": "node node_modules/eslint/bin/eslint.js packages/spatial-analysis/test/temporal-performance.mjs"
+}

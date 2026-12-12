@@ -1,0 +1,226 @@
+{
+  "taskId": "TG-05",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:48:09.045Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "reason": null,
+      "status": "PASS",
+      "summary": "elint.log ",
+      "startedAt": "2026-12-12T14:47:45.2636881Z",
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T14:47:47.5305929Z",
+      "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts packages/spatial-analysis/src/worker/protocol.ts packages/spatial-analysis/src/worker/grid.worker.ts packages/spatial-analysis/src/worker/fetch.ts",
+      "id": "TC-05",
+      "scope": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["elint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": null,
+      "status": "PASS",
+      "summary": "etype.log ",
+      "startedAt": "2026-12-12T14:47:47.5518634Z",
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T14:47:51.0633064Z",
+      "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+      "id": "TC-05",
+      "scope": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["etype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": null,
+      "status": "PASS",
+      "summary": "eunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  9 passed (9)\r\n      Tests  63 passed (63)\r\n   Start at  22:47:51\r\n   Duration  1.54s (tests 61%, transform 19%, import 17%, worker 3%)\r\n",
+      "startedAt": "2026-12-12T14:47:51.0656108Z",
+      "exitCode": 0,
+      "finishedAt": "2026-12-12T14:47:53.3860989Z",
+      "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+      "id": "TC-05",
+      "scope": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["eunit.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "reason": ".workflow/runs/temporal-v1-20261212/estrict.log",
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts",
+      "status": "FAIL",
+      "startedAt": "2026-12-12T14:47:59.9950032Z",
+      "finishedAt": "2026-12-12T14:48:02.0715855Z",
+      "summary": "estrict.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\packages\\spatial-analysis\\src\\worker\\temporal-grid.worker.ts\r\n  11:1  error  Async function 'handle' has a complexity of 15. Maximum allowed is 10  complexity\r\n\r\n✖ 1 problem (1 error, 0 warnings)\r\n",
+      "exitCode": 1,
+      "id": "TC-05",
+      "scope": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["estrict.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-05",
+      "scope": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "status": "FAIL",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:48:09.045Z",
+      "finishedAt": "2026-12-12T14:48:09.045Z",
+      "summary": "handle 圈复杂度15，分离 transfer 与 open 响应构建。",
+      "evidence": ["elint.txt", "etype.txt", "eunit.txt", "estrict.txt"],
+      "reason": "handle 圈复杂度15，分离 transfer 与 open 响应构建。",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-05",
+      "status": "FAIL",
+      "checkIds": ["TC-05"],
+      "expected": "W01/08/09/10/12/13；AC-05",
+      "actual": "handle 圈复杂度15，分离 transfer 与 open 响应构建。",
+      "evidence": ["elint.txt", "etype.txt", "eunit.txt", "estrict.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "FAIL",
+  "retry": null
+}

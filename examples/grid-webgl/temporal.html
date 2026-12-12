@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head
+    ><meta charset="UTF-8" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    /><title>丹佛路测 · 时段网格</title></head
+  >
+  <body>
+    <main>
+      <section id="map" aria-label="覆盖网格地图" tabindex="0"></section>
+      <aside>
+        <header><small>DENVER　/　100 m</small><h1>路测时段网格</h1></header>
+        <form id="open"
+          ><label
+            >样本<select id="size"
+              ><option value="5052">丹佛 · 5,052 点</option
+              ><option value="10000">模拟 · 1 万点</option
+              ><option value="100000">模拟 · 10 万点</option
+              ><option value="500000">模拟 · 50 万点</option></select
+            ></label
+          >
+          <div id="synthetic" hidden
+            ><label
+              >时间<select id="time"
+                ><option value="uniform">均匀</option
+                ><option value="skewed">高峰集中</option
+                ><option value="missing">无有效时间</option></select
+              ></label
+            >
+            <label
+              >空间<select id="space"
+                ><option value="clustered">聚集</option
+                ><option value="uniform">均匀</option
+                ><option value="unique">独立格</option></select
+              ></label
+            ></div
+          >
+          <button class="primary" id="load">打开数据集</button></form
+        >
+        <div id="status" role="status">准备中</div>
+        <label
+          >步长<select id="step"
+            ><option value="5">5 分钟</option
+            ><option value="15">15 分钟</option
+            ><option value="60" selected>1 小时</option
+            ><option value="360">6 小时</option></select
+          ></label
+        >
+        <label
+          >时区<select id="zone"
+            ><option>UTC</option
+            ><option>America/Denver</option
+            ><option>Asia/Shanghai</option></select
+          ></label
+        >
+        <fieldset id="navigation" disabled>
+          <input type="range" id="seek" min="0" value="0" aria-label="时间窗口" />
+          <div class="row"
+            ><button id="prev">上一步</button><button id="play" class="primary">播放</button
+            ><button id="next">下一步</button></div
+          >
+        </fieldset>
+        <div class="row"
+          ><button id="cancel">取消请求</button><button id="fit">定位网格</button></div
+        >
+        <section class="summary"
+          ><small>请求时段</small><output id="desired"></output><small>画面时段</small
+          ><output id="committed"></output><strong id="counts"></strong
+        ></section>
+        <fieldset id="style"
+          ><label
+            >指标<select id="metric"
+              ><option value="meanRsrp">平均 RSRP · dBm</option
+              ><option value="meanSinr">平均 SINR · dB</option
+              ><option value="meanDownlinkMbps">平均下行速率 · Mbps</option
+              ><option value="pointCount">采样点数</option></select
+            ></label
+          >
+          <div id="legend"></div
+        ></fieldset>
+        <pre id="cell">单击网格查看指标和原始行号</pre>
+        <details><summary>查询与渲染诊断</summary><pre id="timing"></pre></details> </aside></main
+    ><script type="module" src="./src/temporal-demo.ts"></script
+  ></body>
+</html>

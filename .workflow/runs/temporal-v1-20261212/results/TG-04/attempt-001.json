@@ -1,0 +1,291 @@
+{
+  "taskId": "TG-04",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:46:53.270Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "startedAt": "2026-12-12T14:39:17.3348118Z",
+      "method": "node node_modules/eslint/bin/eslint.js packages/spatial-analysis/test/temporal-performance.mjs",
+      "reason": null,
+      "status": "PASS",
+      "finishedAt": "2026-12-12T14:39:19.1583353Z",
+      "exitCode": 0,
+      "summary": "dlint.log ",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["dlint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "startedAt": "2026-12-12T14:39:19.1928267Z",
+      "method": "node packages/spatial-analysis/test/temporal-performance.mjs",
+      "reason": null,
+      "status": "PASS",
+      "finishedAt": "2026-12-12T14:41:49.9800430Z",
+      "exitCode": 0,
+      "summary": "dbench.log {\"n\":500000,\"space\":\"unique\",\"time\":\"all-same\",\"from\":0,\"to\":6,\"openMs\":87.56949999999779,\"sourceCount\":500000,\"validTimeCount\":500000,\"missingTimeCount\":0,\"invalidTimeCount\":0,\"indexBytes\":6000000,\"timeExtent\":{\"start\":0,\"endExclusive\":1},\"peakIndex\":12000000,\"cold\":{\"scanMs\":511.28740000000107,\"queryMs\":536.9421000000002,\"locateMs\":0.0031000000017229468,\"orderMs\":5.652399999991758,\"aggregateMs\":531.2790000000095,\"checksum\":\"b060769cf38e56dcddd3d488f400b5e79432930b105e1becec60640827632ea8\",\"bytes\":43957836,\"inputCount\":500000,\"acceptedCount\":499498,\"outsideExtentCount\":0,\"invalidPointCount\":502,\"cellCount\":499498},\"samples\":[{\"scanMs\":525.0809000000008,\"queryMs\":495.4478999999992,\"locateMs\":0.0028000000020256266,\"orderMs\":5.16289999999571",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["dbench.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "finishedAt": "2026-12-12T14:40:07.7776819Z",
+      "startedAt": "2026-12-12T14:40:05.7251623Z",
+      "reason": null,
+      "summary": "dl2.log ",
+      "exitCode": 0,
+      "status": "PASS",
+      "method": "node node_modules/eslint/bin/eslint.js packages/spatial-analysis/test/temporal-performance.mjs",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["dl2.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "finishedAt": "2026-12-12T14:44:21.2991865Z",
+      "startedAt": "2026-12-12T14:41:50.2148097Z",
+      "reason": null,
+      "summary": "d2.log {\"n\":500000,\"space\":\"unique\",\"time\":\"all-same\",\"from\":0,\"to\":6,\"openMs\":108.39710000000196,\"sourceCount\":500000,\"validTimeCount\":500000,\"missingTimeCount\":0,\"invalidTimeCount\":0,\"indexBytes\":6000000,\"timeExtent\":{\"start\":0,\"endExclusive\":1},\"peakIndex\":12000000,\"cold\":{\"scanMs\":541.6881999999896,\"queryMs\":554.3850000000093,\"locateMs\":0.003200000006472692,\"orderMs\":5.383499999996275,\"aggregateMs\":548.9902000000002,\"checksum\":\"b060769cf38e56dcddd3d488f400b5e79432930b105e1becec60640827632ea8\",\"bytes\":43957836,\"inputCount\":500000,\"acceptedCount\":499498,\"outsideExtentCount\":0,\"invalidPointCount\":502,\"cellCount\":499498},\"samples\":[{\"scanMs\":486.4496000000072,\"queryMs\":521.0411999999924,\"locateMs\":0.0028000000020256266,\"orderMs\":5.005400000009104,\"ag",
+      "exitCode": 0,
+      "status": "PASS",
+      "method": "node packages/spatial-analysis/test/temporal-performance.mjs",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["d2.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "startedAt": "2026-12-12T14:43:10.4267232Z",
+      "finishedAt": "2026-12-12T14:43:13.0556079Z",
+      "status": "PASS",
+      "reason": null,
+      "exitCode": 0,
+      "summary": "drlint.log ",
+      "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["drlint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "startedAt": "2026-12-12T14:43:13.0812949Z",
+      "finishedAt": "2026-12-12T14:43:17.0133191Z",
+      "status": "PASS",
+      "reason": null,
+      "exitCode": 0,
+      "summary": "drtype.log ",
+      "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["drtype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "startedAt": "2026-12-12T14:43:17.0167573Z",
+      "finishedAt": "2026-12-12T14:43:19.5947099Z",
+      "status": "PASS",
+      "reason": null,
+      "exitCode": 0,
+      "summary": "drunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  8 passed (8)\r\n      Tests  61 passed (61)\r\n   Start at  22:43:17\r\n   Duration  1.70s (tests 61%, transform 19%, import 17%, worker 3%)\r\n",
+      "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["drunit.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "startedAt": "2026-12-12T14:45:43.5516703Z",
+      "reason": null,
+      "exitCode": 0,
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts packages/spatial-analysis/test/temporal-performance.mjs",
+      "status": "PASS",
+      "summary": "dstrict.log ",
+      "finishedAt": "2026-12-12T14:45:46.3315826Z",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["dstrict.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "summary": "d3.log {\"n\":500000,\"space\":\"unique\",\"time\":\"all-same\",\"from\":0,\"to\":6,\"openMs\":79.5633000000089,\"sourceCount\":500000,\"validTimeCount\":500000,\"missingTimeCount\":0,\"invalidTimeCount\":0,\"indexBytes\":6000000,\"timeExtent\":{\"start\":0,\"endExclusive\":1},\"peakIndex\":12000000,\"cold\":{\"scanMs\":503.47699999999895,\"queryMs\":499.82279999999446,\"locateMs\":0.002299999992828816,\"orderMs\":12.60580000000482,\"aggregateMs\":487.2069000000047,\"checksum\":\"b060769cf38e56dcddd3d488f400b5e79432930b105e1becec60640827632ea8\",\"bytes\":43957836,\"inputCount\":500000,\"acceptedCount\":499498,\"outsideExtentCount\":0,\"invalidPointCount\":502,\"cellCount\":499498},\"samples\":[{\"scanMs\":502.80620000000636,\"queryMs\":507.5014999999985,\"locateMs\":0.0028999999922234565,\"orderMs\":11.966300000000047,\"",
+      "status": "PASS",
+      "startedAt": "2026-12-12T14:44:21.8205994Z",
+      "finishedAt": "2026-12-12T14:46:46.0636290Z",
+      "exitCode": 0,
+      "reason": null,
+      "method": "node packages/spatial-analysis/test/temporal-performance.mjs",
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["d3.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-04",
+      "scope": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:46:53.270Z",
+      "finishedAt": "2026-12-12T14:46:53.270Z",
+      "summary": "增加 Node 脚本，初探同种子后分离种子。见 node.md，109 配置各 6 轮 SHA 完全相等，含 CSR。按 §13.1 优化大 K 行号排序，两趟 11 位依赖 24N 限制，新增临时 4K+8192B。重验 61 passed，严格阈值通过。1h 未稳定提速，15min 有收益。",
+      "evidence": [
+        "dlint.txt",
+        "dbench.txt",
+        "dl2.txt",
+        "d2.txt",
+        "drlint.txt",
+        "drtype.txt",
+        "drunit.txt",
+        "dstrict.txt",
+        "d3.txt"
+      ],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-04",
+      "status": "PASS",
+      "checkIds": ["TC-04"],
+      "expected": "正确性 checksum、原始数据及索引/查询报告；AC-08",
+      "actual": "增加 Node 脚本，初探同种子后分离种子。见 node.md，109 配置各 6 轮 SHA 完全相等，含 CSR。按 §13.1 优化大 K 行号排序，两趟 11 位依赖 24N 限制，新增临时 4K+8192B。重验 61 passed，严格阈值通过。1h 未稳定提速，15min 有收益。",
+      "evidence": [
+        "dlint.txt",
+        "dbench.txt",
+        "dl2.txt",
+        "d2.txt",
+        "drlint.txt",
+        "drtype.txt",
+        "drunit.txt",
+        "dstrict.txt",
+        "d3.txt"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": null
+}

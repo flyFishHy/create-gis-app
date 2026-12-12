@@ -1,0 +1,401 @@
+{
+  "taskId": "TG-09",
+  "attempt": 1,
+  "timestamp": "2026-12-12T15:19:19.715Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "codex/temporal-grid-v1",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "examples/grid-webgl/README.md",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "examples/grid-webgl/vite.config.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/README.md",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-demo.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-fixture.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-view.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal.css",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/temporal.html",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-browser.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-checks.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-resources.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-client.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "exitCode": 1,
+      "startedAt": "2026-12-12T15:12:44.4581241Z",
+      "finishedAt": "2026-12-12T15:13:16.9725154Z",
+      "reason": ".workflow/runs/temporal-v1-20261212/finalcheck.log",
+      "summary": "finalcheck.log $ prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" --check\r\nChecking formatting...\r\n[warn] .workflow/runs/005-grid-webgl-layer/correctness-preview.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-final.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview.json\r\n[warn] Code style issues found in 5 files. Run Prettier with --write to fix.\r\n[ELIFECYCLE] Command failed with exit code 1.\r\n[ELIFECYCLE] Command failed with exit code 1.",
+      "status": "FAIL",
+      "method": "pnpm check",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["finalcheck.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:13:16.9970093Z",
+      "finishedAt": "2026-12-12T15:13:46.8375363Z",
+      "reason": null,
+      "summary": "finaltype.log $ tsc -b tsconfig.json --pretty false\r\n$ tsc -b tsconfig.json --pretty false && tsc -p tsconfig.core.json\r\n$ tsc -b tsconfig.json --pretty false\r\n$ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json\r\n$ tsc --noEmit -p tsconfig.json\r\n$ tsc -b tsconfig.json --pretty false\r\n$ vue-tsc --noEmit -p tsconfig.json\r\n$ tsc --noEmit -p tsconfig.json\r\n$ tsc -b tsconfig.json --pretty false\r\n$ vue-tsc --noEmit -p tsconfig.json",
+      "status": "PASS",
+      "method": "pnpm typecheck",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["finaltype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:13:46.8398457Z",
+      "finishedAt": "2026-12-12T15:14:55.0463640Z",
+      "reason": null,
+      "summary": "finaltest.log \r\n Test Files  78 passed (78)\r\n      Tests  496 passed | 3 skipped (499)\r\n   Start at  23:13:49\r\n   Duration  65.67s (environment 40%, import 37%, tests 13%, transform 9%)\r\n\r\nEnvironment  jsdom was created 78 times · 167.08s total, 40% of tracked time\r\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\r\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\r\n",
+      "status": "PASS",
+      "method": "pnpm test",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["finaltest.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:14:55.0482140Z",
+      "finishedAt": "2026-12-12T15:15:21.8138520Z",
+      "reason": null,
+      "summary": "finalbuild.log examples/basic-vue build: Done\r\npackages/ol-vue build: vite v8.3.8 building client environment for production...\r\npackages/ol-vue build: transforming...\r\npackages/ol-vue build: ✓ 3 modules transformed.\r\npackages/ol-vue build: rendering chunks...\r\npackages/ol-vue build: computing gzip size...\r\npackages/ol-vue build: dist/index.js  1.11 kB │ gzip: 0.61 kB\r\npackages/ol-vue build: \r\npackages/ol-vue build: ✓ built in 39ms\r\npackages/ol-vue build: Done",
+      "status": "PASS",
+      "method": "pnpm build",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["finalbuild.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "method": "pnpm lint",
+      "reason": null,
+      "status": "PASS",
+      "summary": "fl.log $ eslint . --max-warnings 0",
+      "startedAt": "2026-12-12T15:15:19.8125126Z",
+      "finishedAt": "2026-12-12T15:15:34.9521565Z",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["fl.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 0,
+      "method": "pnpm lint:quality:check",
+      "reason": null,
+      "status": "PASS",
+      "summary": "fq.log $ node scripts/check-quality.mjs\r\nQuality lint found 265 errors and 59 warnings.",
+      "startedAt": "2026-12-12T15:15:34.9792415Z",
+      "finishedAt": "2026-12-12T15:15:42.7042587Z",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["fq.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "exitCode": 1,
+      "method": "pnpm format:check",
+      "reason": ".workflow/runs/temporal-v1-20261212/fp.log",
+      "status": "FAIL",
+      "summary": "fp.log $ prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" --check\r\nChecking formatting...\r\n[warn] .workflow/runs/005-grid-webgl-layer/correctness-preview.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-final.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview.json\r\n[warn] Code style issues found in 5 files. Run Prettier with --write to fix.\r\n[ELIFECYCLE] Command failed with exit code 1.",
+      "startedAt": "2026-12-12T15:15:42.7196759Z",
+      "finishedAt": "2026-12-12T15:15:55.1116778Z",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["fp.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "summary": "jlint.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\examples\\grid-webgl\\test\\temporal-browser.mjs\r\n  38:1  error  Async function 'run' has too many lines (54). Maximum allowed is 50  max-lines-per-function\r\n  84:7  error  'slowFrame' is not defined                                           no-undef\r\n\r\n✖ 2 problems (2 errors, 0 warnings)\r\n",
+      "exitCode": 1,
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/test/temporal*.mjs",
+      "reason": ".workflow/runs/temporal-v1-20261212/jlint.log",
+      "finishedAt": "2026-12-12T15:18:12.6308805Z",
+      "status": "FAIL",
+      "startedAt": "2026-12-12T15:18:10.3935102Z",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["jlint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/test/temporal*.mjs",
+      "startedAt": "2026-12-12T15:18:50.7395597Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "reason": null,
+      "summary": "jlint2.log ",
+      "finishedAt": "2026-12-12T15:18:52.9848849Z",
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["jlint2.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-09",
+      "scope": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "status": "FAIL",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T15:19:19.715Z",
+      "finishedAt": "2026-12-12T15:19:19.715Z",
+      "summary": "独立审查发现无类型非法 signal 可导致清理失败，补 client 预检与单测；补慢帧与 visibilitychange，jlint 暴露漏导入及函数行数，已分离 journeys。全仓仅旧005格式失败。",
+      "evidence": [
+        "finalcheck.txt",
+        "finaltype.txt",
+        "finaltest.txt",
+        "finalbuild.txt",
+        "fl.txt",
+        "fq.txt",
+        "fp.txt",
+        "jlint.txt",
+        "jlint2.txt"
+      ],
+      "reason": "独立审查发现无类型非法 signal 可导致清理失败，补 client 预检与单测；补慢帧与 visibilitychange，jlint 暴露漏导入及函数行数，已分离 journeys。全仓仅旧005格式失败。",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-09",
+      "status": "FAIL",
+      "checkIds": ["TC-09"],
+      "expected": "受影响测试、pnpm check、G5/G6 证据；AC-10",
+      "actual": "独立审查发现无类型非法 signal 可导致清理失败，补 client 预检与单测；补慢帧与 visibilitychange，jlint 暴露漏导入及函数行数，已分离 journeys。全仓仅旧005格式失败。",
+      "evidence": [
+        "finalcheck.txt",
+        "finaltype.txt",
+        "finaltest.txt",
+        "finalbuild.txt",
+        "fl.txt",
+        "fq.txt",
+        "fp.txt",
+        "jlint.txt",
+        "jlint2.txt"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "FAIL",
+  "retry": null
+}

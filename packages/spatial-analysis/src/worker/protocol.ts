@@ -39,6 +39,7 @@ const codes = new Set<string>([
   'INVALID_INPUT',
   'INVALID_OPTIONS',
   'UNSUPPORTED_CRS',
+  'INVALID_TIME',
   'INVALID_POINT',
   'GRID_PRECISION',
   'LIMIT_EXCEEDED',
@@ -54,7 +55,7 @@ const codes = new Set<string>([
   'DISPOSED',
 ]);
 
-function isWorkerError(value: unknown): value is SpatialErrorDTO {
+export function isWorkerError(value: unknown): value is SpatialErrorDTO {
   return (
     record(value) &&
     typeof value.code === 'string' &&
@@ -64,7 +65,7 @@ function isWorkerError(value: unknown): value is SpatialErrorDTO {
   );
 }
 
-function duration(value: unknown): boolean {
+export function duration(value: unknown): boolean {
   return finiteNumber(value) && value >= 0;
 }
 
@@ -124,7 +125,7 @@ function resultHeader(value: Record<string, unknown>): value is Record<string, u
   );
 }
 
-function resultShape(value: unknown): boolean {
+export function resultShape(value: unknown): value is GridResult {
   if (!record(value) || !resultHeader(value)) {
     return false;
   }

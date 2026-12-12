@@ -1,0 +1,255 @@
+{
+  "taskId": "TG-07",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:54:09.250Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "examples/grid-webgl/vite.config.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-demo.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-fixture.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-view.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal.css",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/temporal.html",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-client.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "method": "pnpm --filter @gis-kit/example-grid-webgl... build",
+      "exitCode": 0,
+      "summary": "gbuild.log examples/grid-webgl build: dist/assets/demo-Myht1vr_.js                        4.27 kB │ gzip:  2.05 kB\r\nexamples/grid-webgl build: dist/assets/aggregate-7eJyaMnX.js                   4.98 kB │ gzip:  2.14 kB\r\nexamples/grid-webgl build: dist/assets/benchmark-B5-HHIOl.js                   9.18 kB │ gzip:  4.03 kB\r\nexamples/grid-webgl build: dist/assets/fixture-CPscnFhJ.js                    11.72 kB │ gzip:  4.81 kB\r\nexamples/grid-webgl build: dist/assets/temporal-BJLJ0c3p.js                   12.28 kB │ gzip:  5.61 kB\r\nexamples/grid-webgl build: dist/assets/renderer-BTFDBz1r.js                   19.85 kB │ gzip:  7.39 kB\r\nexamples/grid-webgl build: dist/assets/dist-C1LQoxjM.js                      221.56 kB │ gzip: 67.52 kB\r\nexamples/grid-",
+      "finishedAt": "2026-12-12T14:53:54.5436902Z",
+      "status": "PASS",
+      "startedAt": "2026-12-12T14:53:47.8792371Z",
+      "reason": null,
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["gbuild.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "method": "node node_modules/typescript/bin/tsc -p examples/grid-webgl",
+      "exitCode": 0,
+      "summary": "gtype.log ",
+      "finishedAt": "2026-12-12T14:53:57.3862878Z",
+      "status": "PASS",
+      "startedAt": "2026-12-12T14:53:54.5787597Z",
+      "reason": null,
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["gtype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/src/temporal*.ts",
+      "exitCode": 1,
+      "summary": "glint.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\examples\\grid-webgl\\src\\temporal-fixture.ts\r\n  23:8  error  Function 'generate' has a complexity of 11. Maximum allowed is 10  complexity\r\n\r\n✖ 1 problem (1 error, 0 warnings)\r\n",
+      "finishedAt": "2026-12-12T14:53:59.5704464Z",
+      "status": "FAIL",
+      "startedAt": "2026-12-12T14:53:57.3888222Z",
+      "reason": ".workflow/runs/temporal-v1-20261212/glint.log",
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["glint.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-07",
+      "scope": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "status": "FAIL",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:54:09.250Z",
+      "finishedAt": "2026-12-12T14:54:09.250Z",
+      "summary": "fixture generate 复杂度11，独立时刻生成以保持时空分布职责分离。",
+      "evidence": ["gbuild.txt", "gtype.txt", "glint.txt"],
+      "reason": "fixture generate 复杂度11，独立时刻生成以保持时空分布职责分离。",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-07",
+      "status": "FAIL",
+      "checkIds": ["TC-07"],
+      "expected": "B01–07；AC-07",
+      "actual": "fixture generate 复杂度11，独立时刻生成以保持时空分布职责分离。",
+      "evidence": ["gbuild.txt", "gtype.txt", "glint.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "FAIL",
+  "retry": null
+}

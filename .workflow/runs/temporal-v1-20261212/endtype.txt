@@ -1,0 +1,9 @@
+{
+  "method": "pnpm typecheck",
+  "summary": "endtype.log $ tsc -b tsconfig.json --pretty false\r\n$ tsc -b tsconfig.json --pretty false && tsc -p tsconfig.core.json\r\n$ tsc -b tsconfig.json --pretty false\r\n$ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json\r\n$ tsc --noEmit -p tsconfig.json\r\n$ tsc -b tsconfig.json --pretty false\r\n$ vue-tsc --noEmit -p tsconfig.json\r\n$ tsc --noEmit -p tsconfig.json\r\n$ tsc -b tsconfig.json --pretty false\r\n$ vue-tsc --noEmit -p tsconfig.json",
+  "status": "PASS",
+  "reason": null,
+  "startedAt": "2026-12-12T15:20:38.3130286Z",
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T15:21:03.7402202Z"
+}

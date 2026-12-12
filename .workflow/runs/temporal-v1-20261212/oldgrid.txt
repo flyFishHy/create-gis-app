@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T14:59:18.4637972Z",
+  "summary": "oldgrid.log       \"vaos\": 0,\r\n      \"workers\": 0\r\n    },\r\n    {\r\n      \"buffers\": 0,\r\n      \"vaos\": 0,\r\n      \"workers\": 0\r\n    }\r\n  ]\r\n}",
+  "method": "pnpm --filter @gis-kit/example-grid-webgl verify",
+  "startedAt": "2026-12-12T14:59:02.2728290Z",
+  "reason": null,
+  "status": "PASS"
+}

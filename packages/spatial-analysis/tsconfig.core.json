@@ -7,5 +7,11 @@
     "types": [],
     "noEmit": true
   },
-  "include": ["src/index.ts", "src/errors.ts", "src/types.ts", "src/grid/**/*.ts"]
+  "include": [
+    "src/index.ts",
+    "src/errors.ts",
+    "src/types.ts",
+    "src/grid/**/*.ts",
+    "src/temporal/**/*.ts"
+  ]
 }

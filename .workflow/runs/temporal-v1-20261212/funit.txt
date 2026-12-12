@@ -1,0 +1,9 @@
+{
+  "reason": null,
+  "startedAt": "2026-12-12T14:50:02.9635888Z",
+  "finishedAt": "2026-12-12T14:50:05.3184861Z",
+  "exitCode": 0,
+  "summary": "funit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  10 passed (10)\r\n      Tests  75 passed (75)\r\n   Start at  22:50:03\r\n   Duration  1.58s (tests 60%, import 19%, transform 17%, worker 3%)\r\n",
+  "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+  "status": "PASS"
+}

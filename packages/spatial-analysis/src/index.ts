@@ -9,3 +9,5 @@ export {
   getGridMetricObservations,
   readGridCell,
 } from './grid/result-reader.js';
+export type * from './temporal/types.js';
+export { createTemporalGridDataset } from './temporal/dataset.js';

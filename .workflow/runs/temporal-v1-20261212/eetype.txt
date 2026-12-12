@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:48:24.3214575Z",
+  "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+  "summary": "eetype.log ",
+  "status": "PASS",
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T14:48:27.1269453Z",
+  "reason": null
+}

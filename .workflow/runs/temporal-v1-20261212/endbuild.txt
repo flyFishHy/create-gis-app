@@ -1,0 +1,9 @@
+{
+  "method": "pnpm build",
+  "summary": "endbuild.log examples/basic-vue build: Done\r\npackages/ol-vue build: vite v8.3.8 building client environment for production...\r\npackages/ol-vue build: transforming...\r\npackages/ol-vue build: ✓ 3 modules transformed.\r\npackages/ol-vue build: rendering chunks...\r\npackages/ol-vue build: computing gzip size...\r\npackages/ol-vue build: dist/index.js  1.11 kB │ gzip: 0.61 kB\r\npackages/ol-vue build: \r\npackages/ol-vue build: ✓ built in 33ms\r\npackages/ol-vue build: Done",
+  "status": "PASS",
+  "reason": null,
+  "startedAt": "2026-12-12T15:21:56.3837972Z",
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T15:22:21.9903748Z"
+}

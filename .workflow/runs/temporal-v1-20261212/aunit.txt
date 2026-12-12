@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-12-12T14:36:10.5210757Z",
+  "status": "PASS",
+  "summary": "aunit.log \r\n RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\r\n\r\n\r\n Test Files  6 passed (6)\r\n      Tests  50 passed (50)\r\n   Start at  22:36:08\r\n   Duration  1.86s (tests 40%, transform 35%, import 24%, worker 2%)\r\n",
+  "startedAt": "2026-12-12T14:36:07.5794506Z",
+  "exitCode": 0,
+  "method": "node node_modules/vitest/vitest.mjs run packages/spatial-analysis/test",
+  "reason": null
+}

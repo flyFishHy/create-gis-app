@@ -1,0 +1,114 @@
+$ pnpm -r --if-present build
+packages/spatial-analysis build$ tsc -b tsconfig.json
+packages/core build$ tsc -b tsconfig.json
+packages/geojson-style-kit build$ tsc -b tsconfig.json
+packages/geojson-style-kit build: Done
+packages/core build: Done
+packages/adapter-ol build$ tsc -b tsconfig.json
+packages/ui-vue build$ pnpm typecheck && pnpm build:types && vite build
+packages/spatial-analysis build: Done
+packages/ol-extensions build$ tsc -b tsconfig.json
+examples/spatial-analysis build$ vite build
+packages/ui-vue build: $ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+packages/adapter-ol build: Done
+packages/ol-extensions build: Done
+examples/sector-webgl build$ pnpm generate:sample && vite build
+examples/grid-webgl build$ vite build
+examples/sector-webgl build: $ node scripts/generate-sample.mjs
+examples/spatial-analysis build: vite v8.3.8 building client environment for production...
+examples/spatial-analysis build: transforming...
+examples/spatial-analysis build: ✓ 37 modules transformed.
+examples/spatial-analysis build: rendering chunks...
+examples/spatial-analysis build: computing gzip size...
+examples/spatial-analysis build: dist/index.html                         2.16 kB │ gzip:  0.92 kB
+examples/spatial-analysis build: dist/assets/grid.worker-DYOxw7bZ.js    12.61 kB
+examples/spatial-analysis build: dist/assets/index-BpM4_PPg.css          0.95 kB │ gzip:  0.51 kB
+examples/spatial-analysis build: dist/assets/index-BZpMLxbG.js           3.83 kB │ gzip:  1.85 kB
+examples/spatial-analysis build: dist/assets/browser-cases-DpzZJWeQ.js   7.75 kB │ gzip:  3.42 kB
+examples/spatial-analysis build: dist/assets/theme-CT9JSOGD.js          29.60 kB │ gzip: 11.02 kB
+examples/spatial-analysis build: 
+examples/spatial-analysis build: ✓ built in 263ms
+examples/spatial-analysis build: Done
+packages/ol-extensions-plugins build$ tsc -b tsconfig.json
+examples/grid-webgl build: vite v8.3.8 building client environment for production...
+examples/grid-webgl build: transforming...
+examples/grid-webgl build: ✓ 199 modules transformed.
+examples/grid-webgl build: rendering chunks...
+examples/sector-webgl build: vite v8.3.8 building client environment for production...
+examples/sector-webgl build: transforming...
+packages/ol-extensions-plugins build: Done
+examples/grid-webgl build: computing gzip size...
+examples/grid-webgl build: dist/renderer.html                                  0.47 kB │ gzip:  0.25 kB
+examples/grid-webgl build: dist/benchmark.html                                 0.55 kB │ gzip:  0.28 kB
+examples/grid-webgl build: dist/temporal.html                                  3.70 kB │ gzip:  1.39 kB
+examples/grid-webgl build: dist/index.html                                     5.33 kB │ gzip:  1.69 kB
+examples/grid-webgl build: dist/assets/grid.worker-DYOxw7bZ.js                12.61 kB
+examples/grid-webgl build: dist/assets/temporal-grid.worker-CTppTvxG.js       17.38 kB
+examples/grid-webgl build: dist/assets/denver-drive-test-BWRb3k3_.geojson  1,419.65 kB
+examples/grid-webgl build: dist/assets/temporal-BMVgyBBf.css                   1.63 kB │ gzip:  0.83 kB
+examples/grid-webgl build: dist/assets/demo-COh1jgEK.css                       3.00 kB │ gzip:  1.23 kB
+examples/grid-webgl build: dist/assets/ol-c_1sG1-7.css                         5.26 kB │ gzip:  1.35 kB
+examples/grid-webgl build: dist/assets/probe-AsPkzLpy.js                       2.18 kB │ gzip:  1.11 kB
+examples/grid-webgl build: dist/assets/demo-Myht1vr_.js                        4.27 kB │ gzip:  2.05 kB
+examples/grid-webgl build: dist/assets/aggregate-7eJyaMnX.js                   4.98 kB │ gzip:  2.14 kB
+examples/grid-webgl build: dist/assets/benchmark-B5-HHIOl.js                   9.18 kB │ gzip:  4.03 kB
+examples/grid-webgl build: dist/assets/fixture-CPscnFhJ.js                    11.72 kB │ gzip:  4.81 kB
+examples/grid-webgl build: dist/assets/temporal-BKKFHE48.js                   12.65 kB │ gzip:  5.74 kB
+examples/grid-webgl build: dist/assets/renderer-BTFDBz1r.js                   19.85 kB │ gzip:  7.39 kB
+examples/grid-webgl build: dist/assets/dist-C1LQoxjM.js                      221.56 kB │ gzip: 67.52 kB
+examples/grid-webgl build: 
+examples/grid-webgl build: ✓ built in 573ms
+examples/grid-webgl build: Done
+examples/sector-webgl build: ✓ 183 modules transformed.
+examples/sector-webgl build: rendering chunks...
+examples/sector-webgl build: computing gzip size...
+examples/sector-webgl build: dist/benchmark.html                      0.47 kB │ gzip:  0.33 kB
+examples/sector-webgl build: dist/index.html                          1.49 kB │ gzip:  0.83 kB
+examples/sector-webgl build: dist/assets/sector.worker-DsTnlDJM.js   15.18 kB
+examples/sector-webgl build: dist/assets/dist-c_1sG1-7.css            5.26 kB │ gzip:  1.35 kB
+examples/sector-webgl build: dist/assets/demo-BFnbFCMq.js             2.37 kB │ gzip:  1.27 kB
+examples/sector-webgl build: dist/assets/benchmark-BJ3mj18J.js       12.90 kB │ gzip:  5.90 kB
+examples/sector-webgl build: dist/assets/dist-DVJpTQOq.js           207.42 kB │ gzip: 62.21 kB
+examples/sector-webgl build: 
+examples/sector-webgl build: ✓ built in 651ms
+examples/sector-webgl build: Done
+packages/ui-vue build: $ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.app.json
+packages/ui-vue build: vite v8.3.8 building client environment for production...
+packages/ui-vue build: transforming...
+packages/ui-vue build: ✓ 1613 modules transformed.
+packages/ui-vue build: rendering chunks...
+packages/ui-vue build: computing gzip size...
+packages/ui-vue build: dist/style.css  201.27 kB │ gzip:  27.21 kB
+packages/ui-vue build: dist/index.js   813.17 kB │ gzip: 212.92 kB
+packages/ui-vue build: 
+packages/ui-vue build: ✓ built in 1.87s
+packages/ui-vue build: Done
+examples/basic-vue build$ vite build
+packages/ol-vue build$ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.json && vite build
+examples/basic-vue build: vite v8.3.8 building client environment for production...
+examples/basic-vue build: transforming...
+examples/basic-vue build: ✓ 350 modules transformed.
+examples/basic-vue build: rendering chunks...
+examples/basic-vue build: computing gzip size...
+examples/basic-vue build: dist/index.html                            0.40 kB │ gzip:   0.28 kB
+examples/basic-vue build: dist/assets/grid.worker-DYOxw7bZ.js       12.61 kB
+examples/basic-vue build: dist/assets/sector.worker-DsTnlDJM.js     15.18 kB
+examples/basic-vue build: dist/assets/index-5eVV8Mky.css           207.27 kB │ gzip:  28.47 kB
+examples/basic-vue build: dist/assets/index-vu1bFBM0.js          1,368.17 kB │ gzip: 418.65 kB
+examples/basic-vue build: 
+examples/basic-vue build: [plugin builtin:vite-reporter] 
+examples/basic-vue build: (!) Some chunks are larger than 500 kB after minification. Consider:
+examples/basic-vue build: - Using dynamic import() to code-split the application
+examples/basic-vue build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+examples/basic-vue build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+examples/basic-vue build: ✓ built in 1.64s
+examples/basic-vue build: Done
+packages/ol-vue build: vite v8.3.8 building client environment for production...
+packages/ol-vue build: transforming...
+packages/ol-vue build: ✓ 3 modules transformed.
+packages/ol-vue build: rendering chunks...
+packages/ol-vue build: computing gzip size...
+packages/ol-vue build: dist/index.js  1.11 kB │ gzip: 0.61 kB
+packages/ol-vue build: 
+packages/ol-vue build: ✓ built in 33ms
+packages/ol-vue build: Done

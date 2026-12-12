@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-12-12T14:36:01.3188975Z",
+  "status": "PASS",
+  "summary": "alint.log ",
+  "startedAt": "2026-12-12T14:35:58.7878852Z",
+  "exitCode": 0,
+  "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts  packages/spatial-analysis/src/index.ts packages/spatial-analysis/src/errors.ts packages/spatial-analysis/src/worker/protocol.ts packages/spatial-analysis/src/grid/input-reader.ts",
+  "reason": null
+}

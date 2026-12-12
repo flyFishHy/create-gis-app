@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:45:43.5516703Z",
+  "reason": null,
+  "exitCode": 0,
+  "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts packages/spatial-analysis/test/temporal-performance.mjs",
+  "status": "PASS",
+  "summary": "dstrict.log ",
+  "finishedAt": "2026-12-12T14:45:46.3315826Z"
+}

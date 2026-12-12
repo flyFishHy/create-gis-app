@@ -1,0 +1,9 @@
+{
+  "method": "node node_modules/typescript/bin/tsc -p examples/grid-webgl",
+  "exitCode": 0,
+  "summary": "gtype.log ",
+  "finishedAt": "2026-12-12T14:53:57.3862878Z",
+  "status": "PASS",
+  "startedAt": "2026-12-12T14:53:54.5787597Z",
+  "reason": null
+}

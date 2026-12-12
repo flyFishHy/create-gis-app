@@ -1,0 +1,89 @@
+{
+  "taskId": "TG-00",
+  "attempt": 1,
+  "timestamp": "2026-12-12T14:35:06.117Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "summary": "base.log \r\n Test Files  13 passed (13)\r\n      Tests  106 passed (106)\r\n   Start at  22:33:56\r\n   Duration  23.95s (environment 88%, transform 5%, tests 3%, import 2%, worker 1%)\r\n\r\nEnvironment  jsdom was created 13 times · 82.24s total, 88% of tracked time\r\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\r\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\r\n",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T14:33:48.4548663Z",
+      "method": "pnpm exec vitest run packages/spatial-analysis/test packages/ol-extensions/test",
+      "finishedAt": "2026-12-12T14:34:20.2507514Z",
+      "reason": null,
+      "id": "TC-00",
+      "scope": "核验 HEAD、git status、Skill、现有源契约/门禁、执行相关静态测试；建立 baseline",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["base.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "status": "FAIL",
+      "summary": "baseline.log $ prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" --check\r\nChecking formatting...\r\n[warn] .workflow/runs/005-grid-webgl-layer/correctness-preview.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/native-verify-final.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json\r\n[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview.json\r\n[warn] Code style issues found in 5 files. Run Prettier with --write to fix.\r\n[ELIFECYCLE] Command failed with exit code 1.\r\n[ELIFECYCLE] Command failed with exit code 1.",
+      "exitCode": 1,
+      "startedAt": "2026-12-12T14:34:20.2857516Z",
+      "method": "pnpm check",
+      "finishedAt": "2026-12-12T14:34:57.7444671Z",
+      "reason": ".workflow/runs/temporal-v1-20261212/baseline.log",
+      "id": "TC-00",
+      "scope": "核验 HEAD、git status、Skill、现有源契约/门禁、执行相关静态测试；建立 baseline",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["baseline.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-00",
+      "scope": "核验 HEAD、git status、Skill、现有源契约/门禁、执行相关静态测试；建立 baseline",
+      "status": "PASS",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T14:35:06.117Z",
+      "finishedAt": "2026-12-12T14:35:06.117Z",
+      "summary": "仅新增 run。基线 106 passed，pnpm check 退出1 仅旧005五份 JSON 格式，保持不动。预期相邻窗重复时刻不分裂，原索引按输入升序。",
+      "evidence": ["base.txt", "baseline.txt"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-00",
+      "status": "PASS",
+      "checkIds": ["TC-00"],
+      "expected": "基线 SHA、失败原始日志、受影响文件、计划；AC-10",
+      "actual": "仅新增 run。基线 106 passed，pnpm check 退出1 仅旧005五份 JSON 格式，保持不动。预期相邻窗重复时刻不分裂，原索引按输入升序。",
+      "evidence": ["base.txt", "baseline.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "PASS",
+  "retry": null
+}

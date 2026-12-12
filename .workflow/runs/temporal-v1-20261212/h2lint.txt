@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T15:01:00.5322000Z",
+  "reason": null,
+  "finishedAt": "2026-12-12T15:01:03.5265805Z",
+  "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/test/temporal*.mjs",
+  "exitCode": 0,
+  "status": "PASS",
+  "summary": "h2lint.log "
+}

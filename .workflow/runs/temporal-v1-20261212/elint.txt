@@ -1,0 +1,9 @@
+{
+  "reason": null,
+  "status": "PASS",
+  "summary": "elint.log ",
+  "startedAt": "2026-12-12T14:47:45.2636881Z",
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T14:47:47.5305929Z",
+  "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts packages/spatial-analysis/src/worker/protocol.ts packages/spatial-analysis/src/worker/grid.worker.ts packages/spatial-analysis/src/worker/fetch.ts"
+}

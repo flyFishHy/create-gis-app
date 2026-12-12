@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "startedAt": "2026-12-12T15:13:46.8398457Z",
+  "finishedAt": "2026-12-12T15:14:55.0463640Z",
+  "reason": null,
+  "summary": "finaltest.log \r\n Test Files  78 passed (78)\r\n      Tests  496 passed | 3 skipped (499)\r\n   Start at  23:13:49\r\n   Duration  65.67s (environment 40%, import 37%, tests 13%, transform 9%)\r\n\r\nEnvironment  jsdom was created 78 times · 167.08s total, 40% of tracked time\r\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\r\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\r\n",
+  "status": "PASS",
+  "method": "pnpm test"
+}

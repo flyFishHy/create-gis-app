@@ -1,0 +1,9 @@
+{
+  "reason": null,
+  "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts packages/spatial-analysis/src/grid/scan.ts packages/spatial-analysis/src/index.ts",
+  "status": "PASS",
+  "summary": "clint.log ",
+  "exitCode": 0,
+  "startedAt": "2026-12-12T14:38:15.3706996Z",
+  "finishedAt": "2026-12-12T14:38:17.8155461Z"
+}

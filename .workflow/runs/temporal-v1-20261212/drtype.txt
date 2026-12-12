@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:43:13.0812949Z",
+  "finishedAt": "2026-12-12T14:43:17.0133191Z",
+  "status": "PASS",
+  "reason": null,
+  "exitCode": 0,
+  "summary": "drtype.log ",
+  "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json"
+}

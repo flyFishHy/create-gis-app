@@ -42,3 +42,18 @@ node examples/grid-webgl/test/benchmark-runner.mjs --stroke-matrix
 ```
 
 [描边像素与性能报告](../../.workflow/runs/006-grid-webgl-stroke/delivery.md)
+
+## 时段网格
+
+生产构建并启动上方 preview 后打开 [时段网格](http://127.0.0.1:4181/preview/temporal.html)。相对路径为 `/preview/temporal.html`。原始路测文件由 Vite 打入本例资源，按 measuredAt 索引。模拟数据使用固定种子和 Packed 转移。时间窗从 UTC 步长边界开始，最后一窗截到最大时刻加 1 毫秒。时区仅用于显示。
+
+滑块、前进和后退选择时段。播放等当前帧提交后再等待一秒，暂停保留进行中的查询，手动切换取代它，页面隐藏暂停。失败时以画面时段为准。单击颜色可筛选，再点取消。拾取显示至多 20 个原始行号。空窗清空旧网格，灰色表示有采样但指标无有效值。网格为 100 投影米。
+
+在根目录用 Node 24 和本机 Chrome 运行生产验收。可通过 CHROME_PATH 指定浏览器位置。测试脚本直接读取可擦除类型的 TypeScript fixture 与探针，需支持该能力的 Node。
+
+```powershell
+node examples/grid-webgl/test/temporal-browser.mjs
+node examples/grid-webgl/test/temporal-browser.mjs --matrix
+```
+
+第一条检查生产 Worker、快速切换、真实像素、拾取、回滚、上下文恢复、播放和资源。第二条输出性能 JSONL，覆盖 1 万、10 万、50 万，使用固定图例及描边。可见时间采到 renderSync 后两个 RAF，GPU 单独计时。参见[Chrome 数据](../../.workflow/runs/temporal-v1-20261212/browser.md)和[交付报告](../../.workflow/runs/temporal-v1-20261212/delivery.md)。

@@ -1,0 +1,13 @@
+{
+  initial: 1795014000000,
+  result: {
+    focus: true,
+    width: 390,
+    scroll: 390,
+    aside: 390,
+    actual: 390,
+    map: [ 390, 354 ],
+    start: 1795017600000
+  },
+  exceptions: []
+}

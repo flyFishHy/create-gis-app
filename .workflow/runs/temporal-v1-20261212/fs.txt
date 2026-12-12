@@ -1,0 +1,9 @@
+{
+  "reason": ".workflow/runs/temporal-v1-20261212/fs.log",
+  "startedAt": "2026-12-12T14:50:05.3206780Z",
+  "finishedAt": "2026-12-12T14:50:07.5741913Z",
+  "exitCode": 1,
+  "summary": "fs.log \r\nD:\\Code\\Project\\create-gis-app-v2\\create-gis-app\\packages\\spatial-analysis\\src\\worker\\temporal-client.ts\r\n  215:8   error  Async function 'createTemporalGridWorkerDataset' has too many lines (73). Maximum allowed is 50  max-lines-per-function\r\n  222:22  error  Arrow function has too many lines (65). Maximum allowed is 50                                    max-lines-per-function\r\n\r\n✖ 2 problems (2 errors, 0 warnings)\r\n",
+  "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" packages/spatial-analysis/src/worker/temporal*.ts packages/spatial-analysis/test/temporal-worker*.ts",
+  "status": "FAIL"
+}

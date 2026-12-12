@@ -1,0 +1,7 @@
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\examples\grid-webgl\test\temporal-browser.mjs
+  38:1  error  Async function 'run' has too many lines (54). Maximum allowed is 50  max-lines-per-function
+  84:7  error  'slowFrame' is not defined                                           no-undef
+
+✖ 2 problems (2 errors, 0 warnings)
+

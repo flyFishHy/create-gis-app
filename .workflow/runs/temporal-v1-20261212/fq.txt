@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "method": "pnpm lint:quality:check",
+  "reason": null,
+  "status": "PASS",
+  "summary": "fq.log $ node scripts/check-quality.mjs\r\nQuality lint found 265 errors and 59 warnings.",
+  "startedAt": "2026-12-12T15:15:34.9792415Z",
+  "finishedAt": "2026-12-12T15:15:42.7042587Z"
+}

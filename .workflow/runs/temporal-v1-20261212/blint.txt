@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-12T14:36:55.4007544Z",
+  "finishedAt": "2026-12-12T14:36:57.7634315Z",
+  "reason": null,
+  "method": "node node_modules/eslint/bin/eslint.js -c eslint.quality.config.js --max-warnings 0 packages/spatial-analysis/src/temporal packages/spatial-analysis/test/temporal*.test.ts",
+  "summary": "blint.log ",
+  "exitCode": 0
+}

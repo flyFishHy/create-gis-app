@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T15:00:16.4621576Z",
+  "summary": "oldvue.log     \"data/denver-drive-test.geojson\",\r\n    \"index.html\",\r\n    \"assets/index-5eVV8Mky.css\",\r\n    \"assets/index-vu1bFBM0.js\",\r\n    \"assets/sector.worker-DsTnlDJM.js\",\r\n    \"data/cells.geojson\",\r\n    \"assets/grid.worker-DYOxw7bZ.js\",\r\n    \"data/denver-drive-test.geojson\"\r\n  ]\r\n}",
+  "method": "node examples/basic-vue/test/grid-browser.mjs",
+  "startedAt": "2026-12-12T15:00:09.4764297Z",
+  "reason": null,
+  "status": "PASS"
+}

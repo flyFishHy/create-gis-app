@@ -1,0 +1,9 @@
+{
+  "reason": null,
+  "startedAt": "2026-12-12T14:49:59.4957583Z",
+  "finishedAt": "2026-12-12T14:50:02.9611319Z",
+  "exitCode": 0,
+  "summary": "ftype.log ",
+  "method": "node node_modules/typescript/bin/tsc -b packages/spatial-analysis/tsconfig.json packages/spatial-analysis/tsconfig.core.json packages/spatial-analysis/tsconfig.test.json",
+  "status": "PASS"
+}

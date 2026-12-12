@@ -1,0 +1,295 @@
+{
+  "taskId": "TG-08",
+  "attempt": 2,
+  "timestamp": "2026-12-12T15:10:10.234Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "187c7806d36ecf6ac15933a52156622f8a2a8733",
+    "existingChanges": [
+      {
+        "status": " M",
+        "path": "examples/grid-webgl/vite.config.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/errors.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/input-reader.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/grid/scan.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/client.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/index.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/src/worker/protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": " M",
+        "path": "packages/spatial-analysis/tsconfig.core.json",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "doc/gis-kit-temporal-grid-analysis-design.md",
+        "owner": "user"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-demo.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-fixture.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal-view.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/src/temporal.css",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/temporal.html",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-browser.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-checks.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "examples/grid-webgl/test/temporal-resources.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/dataset.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time-index.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/time.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/temporal/types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/fetch.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-client.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-grid.worker.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-protocol.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/src/worker/temporal-types.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-dataset.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-index.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-performance.mjs",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-time.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker-protocol.test.ts",
+        "owner": "run"
+      },
+      {
+        "status": "??",
+        "path": "packages/spatial-analysis/test/temporal-worker.test.ts",
+        "owner": "run"
+      }
+    ],
+    "fingerprint": null,
+    "scope": "HEAD + short status. No full dependency fingerprint, revalidate on resume."
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "reason": null,
+      "method": "node node_modules/eslint/bin/eslint.js --rule \"complexity:[error,10]\" --rule \"max-depth:[error,3]\" --rule \"max-lines-per-function:[error,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[error,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[error,4]\" --rule \"max-nested-callbacks:[error,3]\" --rule \"no-nested-ternary:error\" examples/grid-webgl/src/temporal*.ts examples/grid-webgl/test/temporal*.mjs",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:07:02.9045887Z",
+      "finishedAt": "2026-12-12T15:07:07.9244453Z",
+      "summary": "hfinal.log ",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["hfinal.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "status": "PASS",
+      "reason": null,
+      "method": "node node_modules/typescript/bin/tsc -p examples/grid-webgl",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T15:07:07.9829810Z",
+      "finishedAt": "2026-12-12T15:07:12.9953471Z",
+      "summary": "htype.log ",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["htype.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "summary": "matrix2.log {\"settings\":{\"n\":500000,\"time\":\"uniform\",\"space\":\"clustered\",\"dpr\":1,\"mode\":\"inline\"},\"stats\":{\"sourceCount\":500000,\"validTimeCount\":498987,\"missingTimeCount\":505,\"invalidTimeCount\":508,\"indexBytes\":5987844,\"timeExtent\":{\"start\":1795014000077,\"endExclusive\":1795100399929}},\"open\":{\"totalMs\":3002,\"indexMs\":608.6000000238419,\"postMessageMs\":802},\"openTasks\":{\"longCount\":0,\"longMax\":0,\"longSum\":0},\"view\":[902,841],\"style\":{\"fillColor\":\"#2563eb\",\"strokeColor\":\"#e0f2fe\",\"fillOpacity\":1,\"strokeOpacity\":0.55,\"strokeWidth\":1}}\r\n{\"settings\":{\"n\":500000,\"time\":\"uniform\",\"space\":\"clustered\",\"dpr\":1,\"mode\":\"inline\"},\"hours\":0.25,\"expected\":{\"hash\":447386464,\"bytes\":276800,\"inputCount\":5175,\"acceptedCount\":5167,\"outsideExtentCount\":0,\"invalidPointCoun",
+      "startedAt": "2026-12-12T15:02:17.6386529Z",
+      "method": "node examples/grid-webgl/test/temporal-browser.mjs --matrix",
+      "reason": null,
+      "finishedAt": "2026-12-12T15:05:46.0135818Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["matrix2.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "method": "node examples/grid-webgl/test/temporal-browser.mjs",
+      "startedAt": "2026-12-12T15:06:36.1266799Z",
+      "summary": "hpreview.log     at WebSocket.<anonymous> (file:///D:/Code/Project/create-gis-app-v2/create-gis-app/examples/grid-webgl/test/chromium.mjs:78:58)\r\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:848:20)\r\n    at WebSocket.dispatchEvent (node:internal/event_target:789:26)\r\n    at fireEvent (node:internal/deps/undici/undici:14438:14)\r\n    at #onSocketClose (node:internal/deps/undici/undici:15790:9)\r\n    at Socket.onSocketClose (node:internal/deps/undici/undici:15484:72)\r\n    at Socket.emit (node:events:526:24)\r\n    at TCP.<anonymous> (node:net:362:12)\r\n\r\nNode.js v24.21.0",
+      "finishedAt": "2026-12-12T15:09:04.4670001Z",
+      "exitCode": 1,
+      "status": "FAIL",
+      "reason": ".workflow/runs/temporal-v1-20261212/hpreview.log",
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "required": true,
+      "cwd": ".",
+      "evidence": ["hpreview.txt"],
+      "reuse": null,
+      "waiver": null
+    },
+    {
+      "id": "TC-08",
+      "scope": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "status": "FAIL",
+      "required": true,
+      "method": "Diff & acceptance review",
+      "cwd": ".",
+      "exitCode": null,
+      "startedAt": "2026-12-12T15:10:10.234Z",
+      "finishedAt": "2026-12-12T15:10:10.234Z",
+      "summary": "matrix2 完成全部 80 配置。上下文恢复在 lost 分发尚未结束时请求导致无事件，关闭本测试专用 Chrome，改在下一帧请求并设置 8 秒失败超时。",
+      "evidence": ["hfinal.txt", "htype.txt", "matrix2.txt", "hpreview.txt"],
+      "reason": "matrix2 完成全部 80 配置。上下文恢复在 lost 分发尚未结束时请求导致无事件，关闭本测试专用 Chrome，改在下一帧请求并设置 8 秒失败超时。",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-08",
+      "status": "FAIL",
+      "checkIds": ["TC-08"],
+      "expected": "B08–10、矩阵 JSONL、预算；AC-08/09",
+      "actual": "matrix2 完成全部 80 配置。上下文恢复在 lost 分发尚未结束时请求导致无事件，关闭本测试专用 Chrome，改在下一帧请求并设置 8 秒失败超时。",
+      "evidence": ["hfinal.txt", "htype.txt", "matrix2.txt", "hpreview.txt"]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": []
+  },
+  "environment": "Win32 Node v24.21.0 pnpm 12.14.0 root",
+  "conclusion": "FAIL",
+  "retry": {
+    "failureKey": "results/TG-08/attempt-001.json",
+    "hypothesis": "inline 107 行统计一致而 hash 不符。Packed 无 mask NaN 表示缺失，inline NaN 会变非法。传 GeoJSON 时维持与 URL 相同的 null 缺失值。拆分基准矩阵层级。",
+    "change": "matrix2 完成全部 80 配置。上下文恢复在 lost 分发尚未结束时请求导致无事件，关闭本测试专用 Chrome，改在下一帧请求并设置 8 秒失败超时。"
+  }
+}

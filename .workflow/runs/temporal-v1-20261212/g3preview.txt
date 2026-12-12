@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-12T14:58:21.5934238Z",
+  "status": "PASS",
+  "summary": "g3preview.log {\"initial\":{\"stats\":{\"sourceCount\":5052,\"validTimeCount\":5052,\"missingTimeCount\":0,\"invalidTimeCount\":0,\"indexBytes\":60624,\"timeExtent\":{\"start\":1795014000000,\"endExclusive\":1795033512001}},\"message\":\"已更新\",\"frame\":{\"inputCount\":3472,\"acceptedCount\":3472,\"outsideExtentCount\":0,\"invalidPointCount\":0,\"cellCount\":420},\"grid\":{\"load\":{\"validationMs\":5.300000071525574,\"layoutMs\":2.600000023841858,\"paletteMs\":2.1999999284744263,\"uploadMs\":2.100000023841858},\"firstDrawMs\":4.899999976158142,\"renderMs\":2,\"drawCalls\":1,\"submittedInstances\":420,\"geometryBytes\":13440,\"paletteBytes\":5040},\"ua\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"viewport\":[1256,841],\"dpr\":1},\"downloads\":1}\r\n{\"navigation\":{\"created\":1,\"terminated\":0,\"queries\":28,\"opens\":1,\"active\":0,\"peak\":1}}\r\n{\"verifyCells\":{\"red\":[220,38,38,255],\"green\":[34,197,94,255],\"empty\":{\"inputCount\":0,\"acceptedCount\":0,\"outsideExtentCount\":0,\"invalidPointCount\":0,\"cellCount\":0}}}\r\n{\"races\":{\"status\":\"未切换至目标时间 · Worker could not fetch the GeoJSON resource\",\"counts\":{\"created\":9,\"terminated\":9,\"queries\":39,\"opens\":9,\"active\":1,\"peak\":2}}}",
+  "exitCode": 0,
+  "finishedAt": "2026-12-12T14:58:25.6091340Z",
+  "method": "node examples/grid-webgl/test/temporal-browser.mjs",
+  "reason": null
+}

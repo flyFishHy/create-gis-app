@@ -1,0 +1,338 @@
+{
+  "runId": "temporal-v1-20261212",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "id": "TG-00",
+      "title": "核验 HEAD、git status、Skill、现有源契约/门禁、执行相关静态测试；建立 baseline",
+      "objective": "核验 HEAD、git status、Skill、现有源契约/门禁、执行相关静态测试；建立 baseline",
+      "dependsOn": [],
+      "acIds": ["AC-10"],
+      "designIds": ["D-10"],
+      "allowedPaths": ["run only", "§13.1 TG-00"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-00",
+          "description": "基线 SHA、失败原始日志、受影响文件、计划；AC-10",
+          "acIds": ["AC-10"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-00",
+          "kind": "verification",
+          "required": true,
+          "method": "vitest spatial-analysis + ol-extensions, pnpm check baseline + Diff Preview & review",
+          "cwd": ".",
+          "expected": "基线 SHA、失败原始日志、受影响文件、计划；AC-10",
+          "acceptanceIds": ["TA-00"]
+        }
+      ]
+    },
+    {
+      "id": "TG-01",
+      "title": "新类型、错误码、严格 timestamp/time range 及 time-source 设计和测试",
+      "objective": "新类型、错误码、严格 timestamp/time range 及 time-source 设计和测试",
+      "dependsOn": ["TG-00"],
+      "acIds": ["AC-01"],
+      "designIds": ["D-01"],
+      "allowedPaths": ["packages/spatial-analysis", "§13.1 TG-01"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-01",
+          "description": "T01–04、T08；AC-01",
+          "acIds": ["AC-01"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-01",
+          "kind": "verification",
+          "required": true,
+          "method": "eslint + tsc + vitest spatial-analysis + Diff Preview & review",
+          "cwd": ".",
+          "expected": "T01–04、T08；AC-01",
+          "acceptanceIds": ["TA-01"]
+        }
+      ]
+    },
+    {
+      "id": "TG-02",
+      "title": "构建 TimeIndex、lowerBound、容量预算、原序行映射",
+      "objective": "构建 TimeIndex、lowerBound、容量预算、原序行映射",
+      "dependsOn": ["TG-01"],
+      "acIds": ["AC-02"],
+      "designIds": ["D-02"],
+      "allowedPaths": ["packages/spatial-analysis", "§13.1 TG-02"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-02",
+          "description": "T05–06、T14；AC-02",
+          "acIds": ["AC-02"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-02",
+          "kind": "verification",
+          "required": true,
+          "method": "eslint + tsc + vitest spatial-analysis + Diff Preview & review",
+          "cwd": ".",
+          "expected": "T05–06、T14；AC-02",
+          "acceptanceIds": ["TA-02"]
+        }
+      ]
+    },
+    {
+      "id": "TG-03",
+      "title": "scanReader 最小抽取、indexed reader、同步 temporal dataset、CSR 映射",
+      "objective": "scanReader 最小抽取、indexed reader、同步 temporal dataset、CSR 映射",
+      "dependsOn": ["TG-02"],
+      "acIds": ["AC-03", "AC-04"],
+      "designIds": ["D-03", "D-04"],
+      "allowedPaths": ["packages/spatial-analysis", "§13.1 TG-03"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-03",
+          "description": "T07–16、旧静态测试；AC-03/04",
+          "acIds": ["AC-03", "AC-04"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-03",
+          "kind": "verification",
+          "required": true,
+          "method": "eslint + tsc + vitest spatial-analysis + Diff Preview & review",
+          "cwd": ".",
+          "expected": "T07–16、旧静态测试；AC-03/04",
+          "acceptanceIds": ["TA-03"]
+        }
+      ]
+    },
+    {
+      "id": "TG-04",
+      "title": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "objective": "Node 性能基准、独立参考 filter+aggregateGrid，1/10/50 万真实测试",
+      "dependsOn": ["TG-03"],
+      "acIds": ["AC-08"],
+      "designIds": ["D-08"],
+      "allowedPaths": ["packages/spatial-analysis", "§13.1 TG-04"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-04",
+          "description": "正确性 checksum、原始数据及索引/查询报告；AC-08",
+          "acIds": ["AC-08"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-04",
+          "kind": "verification",
+          "required": true,
+          "method": "node packages/spatial-analysis/test/temporal-performance.mjs + Diff Preview & review",
+          "cwd": ".",
+          "expected": "正确性 checksum、原始数据及索引/查询报告；AC-08",
+          "acceptanceIds": ["TA-04"]
+        }
+      ]
+    },
+    {
+      "id": "TG-05",
+      "title": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "objective": "Temporal Worker 协议、open/query、transfer、URL、shape 验证",
+      "dependsOn": ["TG-03"],
+      "acIds": ["AC-05"],
+      "designIds": ["D-05"],
+      "allowedPaths": ["packages/spatial-analysis", "§13.1 TG-05"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-05",
+          "description": "W01/08/09/10/12/13；AC-05",
+          "acIds": ["AC-05"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-05",
+          "kind": "verification",
+          "required": true,
+          "method": "eslint + tsc + vitest Worker + Diff Preview & review",
+          "cwd": ".",
+          "expected": "W01/08/09/10/12/13；AC-05",
+          "acceptanceIds": ["TA-05"]
+        }
+      ]
+    },
+    {
+      "id": "TG-06",
+      "title": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "objective": "session 生命周期、active/pending、latest-wins、deadline、失败及销毁",
+      "dependsOn": ["TG-05"],
+      "acIds": ["AC-06"],
+      "designIds": ["D-06"],
+      "allowedPaths": ["packages/spatial-analysis", "§13.1 TG-06"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-06",
+          "description": "W02–07/11；AC-06",
+          "acIds": ["AC-06"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-06",
+          "kind": "verification",
+          "required": true,
+          "method": "eslint + tsc + vitest Worker + Diff Preview & review",
+          "cwd": ".",
+          "expected": "W02–07/11；AC-06",
+          "acceptanceIds": ["TA-06"]
+        }
+      ]
+    },
+    {
+      "id": "TG-07",
+      "title": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "objective": "独立 temporal Grid Demo，播放/seek、固定图例、提交时间及映射",
+      "dependsOn": ["TG-04", "TG-06"],
+      "acIds": ["AC-07"],
+      "designIds": ["D-07"],
+      "allowedPaths": ["examples/grid-webgl", "§13.1 TG-07"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-07",
+          "description": "B01–07；AC-07",
+          "acIds": ["AC-07"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-07",
+          "kind": "verification",
+          "required": true,
+          "method": "vite build + temporal-browser.mjs smoke + Diff Preview & review",
+          "cwd": ".",
+          "expected": "B01–07；AC-07",
+          "acceptanceIds": ["TA-07"]
+        }
+      ]
+    },
+    {
+      "id": "TG-08",
+      "title": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "objective": "真浏览器性能矩阵、描边/资源回归；可选 LRU 实验",
+      "dependsOn": ["TG-07"],
+      "acIds": ["AC-08", "AC-09"],
+      "designIds": ["D-08", "D-09"],
+      "allowedPaths": ["examples/grid-webgl", "§13.1 TG-08"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-08",
+          "description": "B08–10、矩阵 JSONL、预算；AC-08/09",
+          "acIds": ["AC-08", "AC-09"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-08",
+          "kind": "verification",
+          "required": true,
+          "method": "temporal-browser.mjs matrix + static examples + Diff Preview & review",
+          "cwd": ".",
+          "expected": "B08–10、矩阵 JSONL、预算；AC-08/09",
+          "acceptanceIds": ["TA-08"]
+        }
+      ]
+    },
+    {
+      "id": "TG-09",
+      "title": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "objective": "文档、生产构建、全仓质量门禁、独立审查、修复本期缺陷",
+      "dependsOn": ["TG-08"],
+      "acIds": ["AC-10"],
+      "designIds": ["D-10"],
+      "allowedPaths": ["packages/spatial-analysis + examples/grid-webgl", "§13.1 TG-09"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-09",
+          "description": "受影响测试、pnpm check、G5/G6 证据；AC-10",
+          "acIds": ["AC-10"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-09",
+          "kind": "verification",
+          "required": true,
+          "method": "pnpm check + review + Diff Preview & review",
+          "cwd": ".",
+          "expected": "受影响测试、pnpm check、G5/G6 证据；AC-10",
+          "acceptanceIds": ["TA-09"]
+        }
+      ]
+    },
+    {
+      "id": "TG-10",
+      "title": "最终交付，明确 completed/partial 与后续问题，停止本期",
+      "objective": "最终交付，明确 completed/partial 与后续问题，停止本期",
+      "dependsOn": ["TG-09"],
+      "acIds": ["AC-10"],
+      "designIds": ["D-10"],
+      "allowedPaths": ["run only", "§13.1 TG-10"],
+      "outOfScope": ["§2.3", "unrelated changes"],
+      "risk": "§14",
+      "standards": ["C01–16", "CODE-101–107", "TEST-001–004"],
+      "acceptance": [
+        {
+          "id": "TA-10",
+          "description": "delivery.md、证据索引、残留风险；AC-10",
+          "acIds": ["AC-10"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-10",
+          "kind": "verification",
+          "required": true,
+          "method": "AC evidence audit + Diff Preview & review",
+          "cwd": ".",
+          "expected": "delivery.md、证据索引、残留风险；AC-10",
+          "acceptanceIds": ["TA-10"]
+        }
+      ]
+    }
+  ]
+}

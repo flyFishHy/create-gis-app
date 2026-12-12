@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-12-12T14:54:24.2855885Z",
+  "summary": "ggbuild.log dist/assets/probe-AsPkzLpy.js                       2.18 kB │ gzip:  1.11 kB\r\ndist/assets/demo-Myht1vr_.js                        4.27 kB │ gzip:  2.05 kB\r\ndist/assets/aggregate-7eJyaMnX.js                   4.98 kB │ gzip:  2.14 kB\r\ndist/assets/benchmark-B5-HHIOl.js                   9.18 kB │ gzip:  4.03 kB\r\ndist/assets/fixture-CPscnFhJ.js                    11.72 kB │ gzip:  4.81 kB\r\ndist/assets/temporal-BvB8GAdR.js                   12.31 kB │ gzip:  5.61 kB\r\ndist/assets/renderer-BTFDBz1r.js                   19.85 kB │ gzip:  7.39 kB\r\ndist/assets/dist-C1LQoxjM.js                      221.56 kB │ gzip: 67.52 kB\r\n\r\n✓ built in 376ms",
+  "status": "PASS",
+  "method": "pnpm --filter @gis-kit/example-grid-webgl build",
+  "exitCode": 0,
+  "startedAt": "2026-12-12T14:54:23.1415618Z",
+  "reason": null
+}

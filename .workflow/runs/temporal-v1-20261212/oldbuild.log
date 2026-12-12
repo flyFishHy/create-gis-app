@@ -1,0 +1,50 @@
+packages/core build$ tsc -b tsconfig.json
+packages/geojson-style-kit build$ tsc -b tsconfig.json
+packages/spatial-analysis build$ tsc -b tsconfig.json
+packages/spatial-analysis build: Done
+packages/ol-extensions build$ tsc -b tsconfig.json
+packages/geojson-style-kit build: Done
+packages/core build: Done
+packages/adapter-ol build$ tsc -b tsconfig.json
+packages/ui-vue build$ pnpm typecheck && pnpm build:types && vite build
+packages/ui-vue build: $ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+packages/ol-extensions build: Done
+packages/adapter-ol build: Done
+packages/ol-extensions-plugins build$ tsc -b tsconfig.json
+packages/ol-extensions-plugins build: Done
+packages/ui-vue build: $ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.app.json
+packages/ui-vue build: vite v8.3.8 building client environment for production...
+packages/ui-vue build: transforming...
+packages/ui-vue build: ✓ 1613 modules transformed.
+packages/ui-vue build: rendering chunks...
+packages/ui-vue build: computing gzip size...
+packages/ui-vue build: dist/style.css  201.27 kB │ gzip:  27.21 kB
+packages/ui-vue build: dist/index.js   813.17 kB │ gzip: 212.92 kB
+packages/ui-vue build: 
+packages/ui-vue build: ✓ built in 11.20s
+packages/ui-vue build: [PLUGIN_TIMINGS] JavaScript callbacks ran for 3.0s of this 11.2s build (27%).
+packages/ui-vue build: 2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+packages/ui-vue build:   - plugin vite:asset load (52 calls)
+packages/ui-vue build:   - plugin vite:css transform (16 calls)
+packages/ui-vue build: See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+packages/ui-vue build: 
+packages/ui-vue build: Done
+examples/basic-vue build$ vite build
+examples/basic-vue build: vite v8.3.8 building client environment for production...
+examples/basic-vue build: transforming...
+examples/basic-vue build: ✓ 350 modules transformed.
+examples/basic-vue build: rendering chunks...
+examples/basic-vue build: computing gzip size...
+examples/basic-vue build: dist/index.html                            0.40 kB │ gzip:   0.28 kB
+examples/basic-vue build: dist/assets/grid.worker-DYOxw7bZ.js       12.61 kB
+examples/basic-vue build: dist/assets/sector.worker-DsTnlDJM.js     15.18 kB
+examples/basic-vue build: dist/assets/index-5eVV8Mky.css           207.27 kB │ gzip:  28.47 kB
+examples/basic-vue build: dist/assets/index-vu1bFBM0.js          1,368.17 kB │ gzip: 418.65 kB
+examples/basic-vue build: 
+examples/basic-vue build: ✓ built in 2.92s
+examples/basic-vue build: [plugin builtin:vite-reporter] 
+examples/basic-vue build: (!) Some chunks are larger than 500 kB after minification. Consider:
+examples/basic-vue build: - Using dynamic import() to code-split the application
+examples/basic-vue build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+examples/basic-vue build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+examples/basic-vue build: Done

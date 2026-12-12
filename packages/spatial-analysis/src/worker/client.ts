@@ -38,7 +38,7 @@ function resolveURL(raw: string): string {
   return url.href;
 }
 
-function validateRun(run: GridWorkerRunOptions) {
+export function validateRun(run: GridWorkerRunOptions) {
   const { signal, timeoutMs = DEFAULT_TIMEOUT, transferInput = false } = run;
   if (signal?.aborted) {
     throw abortError();
@@ -54,7 +54,7 @@ function validateRun(run: GridWorkerRunOptions) {
   return { timeoutMs, signal, transferInput };
 }
 
-function prepareInput(input: GridWorkerInput, plan: GridPlan, transferInput: boolean) {
+export function prepareInput(input: GridWorkerInput, plan: GridPlan, transferInput: boolean) {
   if (transferInput && input?.kind !== 'packed-xy') {
     throw new SpatialAnalysisError(
       'INVALID_INPUT',
@@ -88,7 +88,7 @@ function prepare(input: GridWorkerInput, options: GridAggregateOptions, run: Gri
 
 type Outcome = GridWorkerResponse | SpatialAnalysisError;
 
-function terminate(worker: Worker | undefined): void {
+export function terminate(worker: Worker | undefined): void {
   if (!worker) {
     return;
   }
