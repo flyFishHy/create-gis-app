@@ -1,0 +1,99 @@
+{
+  "taskId": "T-002",
+  "attempt": 1,
+  "timestamp": "2026-12-23T12:32:08Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "a041b47918060f4d772e89b926e35fef1f7cec1a",
+    "existingChanges": "M examples/grid-webgl/test/browser-runner.mjs\n M examples/grid-webgl/test/renderer.ts\n M examples/grid-webgl/test/stroke-pixels.ts\n M packages/ol-extensions/src/grid/grid-edges.ts\n M packages/ol-extensions/src/grid/grid-palette-format.ts\n M packages/ol-extensions/test/grid-edges.test.ts\n?? doc/gis-kit-temporal-grid-analysis-design.md\n?? doc/grid-webgl-stroke-alignment.md\n?? examples/grid-webgl/test/stroke-alignment.ts\n?? examples/grid-webgl/test/stroke-fixture.ts\n?? packages/ol-extensions/src/grid/grid-stroke.ts\n?? packages/ol-extensions/test/grid-stroke.test.ts",
+    "scope": "packages,examples,configs,lockfile; user docs see RUN_CREATED",
+    "fingerprint": "251f46efc5ea3f64765013963fd281aa2890a713488691eaff0d2fe1df2a7cef"
+  },
+  "environment": "Node 24.21, pnpm 12.14, production WebGL2 (browser checks), Windows; log details in checks",
+  "checks": [
+    {
+      "id": "TC-005",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm exec vitest run packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts packages/ol-extensions/test/grid-stroke.test.ts",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:31:18Z",
+      "finishedAt": "2026-12-23T12:31:25Z",
+      "exitCode": 0,
+      "scope": "全局八邻接和 CPU 归属",
+      "summary": "3 文件 27 通过，524880 点，196875 非零，与独立最大覆盖率一致。",
+      "evidence": ["checks-2-1.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-006",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm --filter @gis-kit/example-grid-webgl... build | pnpm --filter @gis-kit/example-grid-webgl verify --stroke-only",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:31:14Z",
+      "finishedAt": "2026-12-23T12:31:58Z",
+      "exitCode": null,
+      "scope": "全局八邻接和 CPU 归属",
+      "summary": "旧 shader 保持预期偏心，首窗中心 [2,0,2,2,2]，专项退出 1。",
+      "evidence": ["checks-2-1.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-007",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm exec eslint --max-warnings 0 examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-fixture.ts packages/ol-extensions/src/grid/grid-stroke.ts packages/ol-extensions/test/grid-stroke.test.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts packages/ol-extensions/src/grid/grid-edges.ts packages/ol-extensions/src/grid/grid-palette-format.ts packages/ol-extensions/test/grid-edges.test.ts | pnpm exec eslint --rule 'complexity: [error, 10]' --rule 'max-depth: [error, 3]' --rule 'max-lines-per-function: [error, {max: 50, skipBlankLines: true, skipComments: true}]' --rule 'max-lines: [error, {max: 400, skipBlankLines: true, skipComments: true}]' --rule 'max-params: [error, 4]' --rule 'max-nested-callbacks: [error, 3]' --rule 'no-nested-ternary: error' examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-fixture.ts packages/ol-extensions/src/grid/grid-stroke.ts packages/ol-extensions/test/grid-stroke.test.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts packages/ol-extensions/src/grid/grid-edges.ts packages/ol-extensions/src/grid/grid-palette-format.ts packages/ol-extensions/test/grid-edges.test.ts | pnpm typecheck | pnpm exec prettier --check examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-fixture.ts packages/ol-extensions/src/grid/grid-stroke.ts packages/ol-extensions/test/grid-stroke.test.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts packages/ol-extensions/src/grid/grid-edges.ts packages/ol-extensions/src/grid/grid-palette-format.ts packages/ol-extensions/test/grid-edges.test.ts",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:30:31Z",
+      "finishedAt": "2026-12-23T12:30:39Z",
+      "exitCode": null,
+      "scope": "全局八邻接和 CPU 归属",
+      "summary": "类型、格式、lint 通过，严格仅 T1 既有 renderer 99 行。",
+      "evidence": ["checks-2-1.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-008",
+      "required": true,
+      "status": "PASS",
+      "method": "git diff --check | git diff --stat",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:30:31Z",
+      "finishedAt": "2026-12-23T12:30:35Z",
+      "exitCode": null,
+      "scope": "全局八邻接和 CPU 归属",
+      "summary": "改 grid-edges、grid-palette-format 和 grid-edges.test，新增 grid-stroke 与测试。低八位不变，按全局实例写掩码，取消保留。无新依赖和公开接口",
+      "evidence": ["checks-2-1.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-002",
+      "status": "PASS",
+      "checkIds": ["TC-005", "TC-006", "TC-007", "TC-008"],
+      "evidence": ["checks-2-1.jsonl"],
+      "expected": "双掩码高位正确，方角、等距、同色不同规则、取消、负数、跨块与大数据符合独立参考。",
+      "actual": "八邻接、同规则位和 CPU 唯一归属通过。"
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "conclusion": "PASS",
+  "retry": null
+}

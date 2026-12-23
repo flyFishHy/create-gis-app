@@ -11,6 +11,7 @@ const { values } = parseArgs({
     serve: { type: 'boolean' },
     port: { type: 'string', default: '4181' },
     screenshot: { type: 'string' },
+    'stroke-shot': { type: 'string' },
     'stroke-only': { type: 'boolean' },
   },
 });
@@ -102,6 +103,12 @@ async function verifyDemo() {
     return reports;
   });
 }
+async function captureStroke(client, file) {
+  const { png, rows } = await client.evaluate('verifyExtendedStroke(true)');
+  await writeFile(file, png.split(',')[1], 'base64');
+  console.log(JSON.stringify({ alignment: rows }));
+}
+
 async function verification() {
   const report = await withChrome(
     service.origin + '/preview/renderer.html',
@@ -113,6 +120,7 @@ async function verification() {
       await awaitBrowser(client, 'measureGridStroke');
       const stroke = await client.evaluate('measureGridStroke()');
       const failedStroke = stroke.samples.some(({ pass }) => !pass);
+      if (values['stroke-shot']) await captureStroke(client, values['stroke-shot']);
       const strokeDetails = failedStroke ? null : await client.evaluate('verifyExtendedStroke()');
       if (values['stroke-only'] || failedStroke) {
         process.stdout.write(JSON.stringify({ browser, stroke, strokeDetails }, null, 2) + '\n');

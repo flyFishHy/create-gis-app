@@ -1,0 +1,99 @@
+{
+  "taskId": "T-001",
+  "attempt": 1,
+  "timestamp": "2026-12-23T12:29:02Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "a041b47918060f4d772e89b926e35fef1f7cec1a",
+    "existingChanges": "M examples/grid-webgl/test/browser-runner.mjs\n M examples/grid-webgl/test/renderer.ts\n M examples/grid-webgl/test/stroke-pixels.ts\n?? doc/gis-kit-temporal-grid-analysis-design.md\n?? doc/grid-webgl-stroke-alignment.md\n?? examples/grid-webgl/test/stroke-alignment.ts\n?? examples/grid-webgl/test/stroke-fixture.ts",
+    "scope": "packages,examples,configs,lockfile; user docs see RUN_CREATED",
+    "fingerprint": "8f6bfad855b41cd79b0dd18967889d20b829365ee80a4072e3f88cae567d293b"
+  },
+  "environment": "Node 24.21, pnpm 12.14, production WebGL2 (browser checks), Windows; log details in checks",
+  "checks": [
+    {
+      "id": "TC-001",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm --filter @gis-kit/example-grid-webgl... build | pnpm --filter @gis-kit/example-grid-webgl verify --stroke-only --stroke-shot ../../.workflow/runs/008-grid-stroke-alignment/before.png",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:27:56Z",
+      "finishedAt": "2026-12-23T12:28:10Z",
+      "exitCode": null,
+      "scope": "七格复现与同机基准",
+      "summary": "Chrome 159，320²，原画布，六行 60 段。新断言按预期退出 1，4px 上段 [2,0,2,2,2]。",
+      "evidence": ["checks-1-1.jsonl", "before.jsonl", "before-segments.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-002",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm --filter @gis-kit/example-grid-webgl... build | pnpm --filter @gis-kit/example-grid-webgl benchmark --stroke-matrix | pnpm --filter @gis-kit/example-grid-webgl benchmark --size 500000 --distribution unique --dpr 2 --stroke-width 0",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:22:20Z",
+      "finishedAt": "2026-12-23T12:27:28Z",
+      "exitCode": null,
+      "scope": "七格复现与同机基准",
+      "summary": "同机 50 万生产基准，12 组原矩阵与零宽对照。",
+      "evidence": ["checks-1-1.jsonl", "before.jsonl", "before-segments.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-003",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm exec eslint --rule 'complexity: [error, 10]' --rule 'max-depth: [error, 3]' --rule 'max-lines-per-function: [error, {max: 50, skipBlankLines: true, skipComments: true}]' --rule 'max-lines: [error, {max: 400, skipBlankLines: true, skipComments: true}]' --rule 'max-params: [error, 4]' --rule 'max-nested-callbacks: [error, 3]' --rule 'no-nested-ternary: error' packages/ol-extensions/src/grid examples/grid-webgl/test packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts | pnpm exec eslint --max-warnings 0 examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-fixture.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts | pnpm exec eslint --rule 'complexity: [error, 10]' --rule 'max-depth: [error, 3]' --rule 'max-lines-per-function: [error, {max: 50, skipBlankLines: true, skipComments: true}]' --rule 'max-lines: [error, {max: 400, skipBlankLines: true, skipComments: true}]' --rule 'max-params: [error, 4]' --rule 'max-nested-callbacks: [error, 3]' --rule 'no-nested-ternary: error' examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-fixture.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts | pnpm typecheck | pnpm exec prettier --check examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-fixture.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:22:20Z",
+      "finishedAt": "2026-12-23T12:24:56Z",
+      "exitCode": null,
+      "scope": "七格复现与同机基准",
+      "summary": "常规与类型通过，严格基线 6 处，关联 renderer.ts 原 verifyGridRenderer 99 行未加重。",
+      "evidence": ["checks-1-1.jsonl", "before.jsonl", "before-segments.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-004",
+      "required": true,
+      "status": "PASS",
+      "method": "git diff --check | git diff --stat",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:24:48Z",
+      "finishedAt": "2026-12-23T12:24:55Z",
+      "exitCode": null,
+      "scope": "七格复现与同机基准",
+      "summary": "增加 stroke-alignment、stroke-fixture，修改 renderer、stroke-pixels、browser-runner。复用一次读回采十段，旧版原样，无接口和依赖变化",
+      "evidence": ["checks-1-1.jsonl", "before.jsonl", "before-segments.jsonl"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-001",
+      "status": "PASS",
+      "checkIds": ["TC-001", "TC-002", "TC-003", "TC-004"],
+      "evidence": ["checks-1-1.jsonl", "before.jsonl", "before-segments.jsonl"],
+      "expected": "改生产代码前取得七格原图和分段质心、宽度、峰值。4/8/12px 新中线断言在老版出现约 2/4/6px 偏差，记录故障和真实退出码。",
+      "actual": "旧版两方向均复现 2/4/6px 偏移，保留 before.png。"
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "conclusion": "PASS",
+  "retry": null
+}

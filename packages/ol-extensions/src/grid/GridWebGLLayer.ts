@@ -11,7 +11,7 @@ import type {
   GridResult,
 } from '@gis-kit/spatial-analysis';
 import type { GridWorkerInput, GridWorkerRunOptions } from '@gis-kit/spatial-analysis/worker';
-import { intersectsWorld, readGridFrame, strokeVisible } from './grid-frame.js';
+import { expandBounds, gridStroke, intersectsWorld, readGridFrame } from './grid-frame.js';
 import type { GridFrame } from './grid-frame.js';
 import { cellPaint, gridFeatureKey, pickGrid } from './grid-picking.js';
 import { gridCell, gridCellMembers, metricFields, observations } from './grid-result.js';
@@ -229,13 +229,18 @@ export class GridWebGLLayer extends Layer {
       return false;
     }
     const bounds = rowBounds(snapshot.result, row);
-    if (!cellInLayer(map, this, bounds)) {
-      return false;
-    }
     const { fill, stroke } = cellPaint(snapshot, row);
     const scale = 1 / map.getView().getState().resolution;
+    const cssUnits = [scale, scale] as const;
+    const pixelRatio = Math.min(map.getPixelRatio(), this.#maxPixelRatio);
+    const { radius } = gridStroke(
+      snapshot.layout.cellSize,
+      { cssUnits, pixelRatio },
+      snapshot.style
+    );
     return (
-      fill || (stroke && strokeVisible(bounds, [scale, scale], snapshot.style.base.strokeWidth))
+      (fill || (stroke && radius > 0)) &&
+      cellInLayer(map, this, expandBounds(bounds, cssUnits, radius))
     );
   }
 
@@ -297,7 +302,7 @@ export class GridWebGLLayer extends Layer {
       return undefined;
     }
     const { fill, stroke } = cellPaint(snapshot, row);
-    const wide = strokeVisible(highlight.bounds, frame.cssUnits, snapshot.style.base.strokeWidth);
+    const wide = gridStroke(snapshot.layout.cellSize, frame, snapshot.style).radius > 0;
     return fill || (stroke && wide) ? highlight.bounds : undefined;
   }
 

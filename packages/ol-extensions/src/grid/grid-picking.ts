@@ -1,16 +1,12 @@
 import { findGridCell, locateGridCell, readGridCell } from '@gis-kit/spatial-analysis';
-import type { GridBounds, GridCellIndex, GridResult } from '@gis-kit/spatial-analysis';
+import type { GridCellIndex, GridResult } from '@gis-kit/spatial-analysis';
 import type { Pixel } from 'ol/pixel.js';
-import { edgeWidth, sharedEdgeMask } from './grid-edges.js';
-import { containsWorld, gridWorldPoint, strokeVisible } from './grid-frame.js';
+import { ownsSample } from './grid-stroke.js';
+import { containsWorld, gridWorldPoint, gridStroke, edgeDistance } from './grid-frame.js';
 import type { GridFrame } from './grid-frame.js';
 import {
   ALPHA_OFFSET,
-  EDGE_BOTTOM,
   EDGE_FLAGS_WORD,
-  EDGE_LEFT,
-  EDGE_RIGHT,
-  EDGE_TOP,
   PALETTE_STRIDE,
   PALETTE_WORDS,
   RULE_WORD,
@@ -62,73 +58,94 @@ export function cellPaint(state: PickGridState, row: number): { fill: boolean; s
   };
 }
 
-function locateInResult(
-  result: GridResult,
-  point: readonly [number, number]
-): GridCellIndex | undefined {
+type Point = readonly [number, number];
+
+function locateInResult(result: GridResult, point: Point): GridCellIndex {
   try {
     return locateGridCell(result.grid, point);
   } catch {
-    // A valid frame can still point outside the representable grid.
-    return undefined;
+    // At an outermost representable boundary only the search seed may need clamping.
+    const { origin, cellSize } = result.grid;
+    const seed = (axis: number) =>
+      Math.min(
+        Number.MAX_SAFE_INTEGER - 1,
+        Math.max(Number.MIN_SAFE_INTEGER, Math.floor((point[axis] - origin[axis]) / cellSize))
+      );
+    return { ix: seed(0), iy: seed(1) };
   }
 }
 
-function pickRow(state: PickGridState, frame: GridFrame, pixel: Pixel): number | undefined {
+interface Sample {
+  point: Point;
+  scale: Point;
+  half: number;
+}
+
+function hitStroke(
+  state: PickGridState,
+  row: number,
+  { scale: [sx, sy], point: [xx, yy], half }: Sample
+) {
+  const [left, bottom, right, top] = rowBounds(state.result, row);
+  const edges = [(xx - left) * sx, (yy - bottom) * sy, (right - xx) * sx, (top - yy) * sy] as const;
+  if (Math.abs(Math.min(...edges)) > half) {
+    return false;
+  }
+  const instance = state.layout.instances[row];
+  const flags = new Uint32Array(state.palette)[instance * PALETTE_WORDS + EDGE_FLAGS_WORD];
+  return ownsSample(edges, flags, state.filter);
+}
+
+function neighborRow(state: PickGridState, { ix, iy }: GridCellIndex, sample: Sample) {
+  for (let dy = -1; dy <= 1; dy++) {
+    if (!Number.isSafeInteger(iy + dy)) {
+      continue;
+    }
+    for (let dx = -1; dx <= 1; dx++) {
+      if (!(dx || dy) || !Number.isSafeInteger(ix + dx)) {
+        continue;
+      }
+      const row = findGridCell(state.result, { ix: ix + dx, iy: iy + dy });
+      if (row === undefined || !cellPaint(state, row).stroke) {
+        continue;
+      }
+      if (hitStroke(state, row, sample)) {
+        return row;
+      }
+    }
+  }
+  return undefined;
+}
+
+function ownerRow(state: PickGridState, sample: Sample) {
+  const index = locateInResult(state.result, sample.point);
+  const row = findGridCell(state.result, index);
+  if (row !== undefined) {
+    const paint = cellPaint(state, row);
+    if (paint.fill && containsWorld(rowBounds(state.result, row), sample.point)) {
+      return row;
+    }
+    if (paint.stroke && sample.half > 0) {
+      return hitStroke(state, row, sample) ? row : undefined;
+    }
+  }
+  return sample.half > 0 ? neighborRow(state, index, sample) : undefined;
+}
+
+function pickRow(state: PickGridState, frame: GridFrame, pixel: Pixel) {
   const point = gridWorldPoint(frame, pixel);
-  const { result } = state;
-  if (!point || !result.bounds || !containsWorld(result.bounds, point)) {
+  const { bounds } = state.result;
+  if (!point || !bounds || !point.every(Number.isFinite)) {
     return undefined;
   }
   if (frame.clip && !containsWorld(frame.clip, point)) {
     return undefined;
   }
-  const index = locateInResult(result, point);
-  const row = index && findGridCell(result, index);
-  if (row === undefined) {
+  const { half, radius } = gridStroke(state.layout.cellSize, frame, state.style);
+  if (edgeDistance(bounds, point, frame.cssUnits) < -radius) {
     return undefined;
   }
-  return hitPaint(state, row, frame, point) ? row : undefined;
-}
-
-function hitPaint(
-  state: PickGridState,
-  row: number,
-  frame: GridFrame,
-  point: readonly [number, number]
-): boolean {
-  const color = cellPaint(state, row);
-  if (color.fill) {
-    return true;
-  }
-  if (!color.stroke) {
-    return false;
-  }
-  const bounds = rowBounds(state.result, row);
-  const width = state.style.base.strokeWidth;
-  if (!strokeVisible(bounds, frame.cssUnits, width)) {
-    return false;
-  }
-  const instance = state.layout.instances[row];
-  const flags = new Uint32Array(state.palette)[instance * PALETTE_WORDS + EDGE_FLAGS_WORD];
-  return hitStroke(bounds, point, frame.cssUnits, {
-    width,
-    mask: sharedEdgeMask(flags, state.filter),
-  });
-}
-
-function hitStroke(
-  [left, bottom, right, top]: GridBounds,
-  [xx, yy]: readonly [number, number],
-  [sx, sy]: readonly [number, number],
-  { width, mask }: { width: number; mask: number }
-): boolean {
-  return (
-    (xx - left) * sx <= edgeWidth(width, mask, EDGE_LEFT) ||
-    (yy - bottom) * sy <= edgeWidth(width, mask, EDGE_BOTTOM) ||
-    (right - xx) * sx <= edgeWidth(width, mask, EDGE_RIGHT) ||
-    (top - yy) * sy <= edgeWidth(width, mask, EDGE_TOP)
-  );
+  return ownerRow(state, { point, scale: frame.cssUnits, half });
 }
 
 export function pickGrid(

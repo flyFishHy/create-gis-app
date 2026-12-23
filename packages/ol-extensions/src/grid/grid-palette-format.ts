@@ -13,3 +13,7 @@ export const EDGE_RIGHT = 4;
 export const EDGE_TOP = 8;
 export const EDGE_MASK = 0x0f;
 export const SAME_RULE_SHIFT = 4;
+export const EDGE_LB = 1 << 8;
+export const EDGE_RB = 1 << 9;
+export const EDGE_RT = 1 << 10;
+export const EDGE_LT = 1 << 11;

@@ -90,7 +90,7 @@ it.each<{ title: string; points: Point[]; flags: number[] }>([
       [0, 1],
       [1, 1],
     ],
-    flags: [0xcc, 0x99, 0x66, 0x33],
+    flags: [0x44cc, 0x8899, 0x2266, 0x1133],
   },
   {
     title: 'L and diagonal',
@@ -100,7 +100,7 @@ it.each<{ title: string; points: Point[]; flags: number[] }>([
       [0, 1],
       [2, 1],
     ],
-    flags: [0xcc, 0x11, 0x22, 0],
+    flags: [0xcc, 0xcc11, 0x2222, 0x1100],
   },
   {
     title: 'sparse and safe integers',
@@ -149,6 +149,10 @@ it('writes both edges across an actual chunk boundary and tile boundary', async 
   expect(chunk(127)).not.toBe(chunk(128));
   expect(flags[127] & 0x44).toBe(0x44);
   expect(flags[128] & 0x11).toBe(0x11);
+  expect(flags[south] & 0x4400).toBe(0x4400);
+  expect(flags[north + 1] & 0x1100).toBe(0x1100);
+  expect(flags[128] & 0x8800).toBe(0x8800);
+  expect(flags[127 + 129] & 0x2200).toBe(0x2200);
 });
 
 it('matches a fixed-seed independent coordinate lookup, including holes and T junctions', async () => {
@@ -167,6 +171,10 @@ it('matches a fixed-seed independent coordinate lookup, including holes and T ju
     [0, -1, 2],
     [1, 0, 4],
     [0, 1, 8],
+    [-1, -1, 256],
+    [1, -1, 512],
+    [1, 1, 1024],
+    [-1, 1, 2048],
   ];
   const expected = points.map(([x, y], row) => {
     let value = 0;
@@ -192,6 +200,16 @@ it('reclassifies mask rules without mutating an already packed palette or layout
   expect(new Uint32Array(packed)[EDGE_FLAGS_WORD]).toBe(4);
   expect(new Uint32Array(next)[EDGE_FLAGS_WORD]).toBe(0x44);
   expect(layout.geometry).toBe(geometry);
+});
+
+it('reclassifies diagonals without equating equal colors or mutating the old palette', async () => {
+  const { result, layout, flags } = await palette([
+    [-1, -1, 1],
+    [0, 0, 2],
+  ]);
+  const next = await packPalette(result, layout, compileGridPalette(normalizeGridStyle()));
+  expect(flags).toEqual([0x400, 0x100]);
+  expect(new Uint32Array(next)[layout.instances[0] * PALETTE_WORDS + EDGE_FLAGS_WORD]).toBe(0x4400);
 });
 
 it('aborts before or during sliced scanning and can rebuild a fresh 500k palette', async () => {

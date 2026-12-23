@@ -1,6 +1,6 @@
 import { aggregateGrid } from '@gis-kit/spatial-analysis';
-import type { GridBounds } from '@gis-kit/spatial-analysis';
-import { affineInverse } from '../../../packages/ol-extensions/dist/grid/grid-frame.js';
+
+import { makeFrame, assert } from './stroke-fixture.js';
 import type { GridFrame } from '../../../packages/ol-extensions/dist/grid/grid-frame.js';
 import { GridRenderer } from '../../../packages/ol-extensions/dist/grid/grid-renderer.js';
 import { PALETTE_STRIDE } from '../../../packages/ol-extensions/dist/grid/grid-palette-format.js';
@@ -12,10 +12,7 @@ import {
 } from '../../../packages/ol-extensions/dist/grid/palette.js';
 import { probeWebGL } from '../../sector-webgl/src/benchmark/probe.js';
 import { verifyStrokePixels } from './stroke-pixels.js';
-
-function assert(value: unknown, message: string): asserts value {
-  if (!value) throw new Error(message);
-}
+import { captureAlignment } from './stroke-alignment.js';
 
 function data() {
   const crs = 'EPSG:3857';
@@ -31,29 +28,6 @@ function data() {
     },
     { grid: { crs, cellSize: 10 }, metrics: [{ id: 'color', field: 'color', operation: 'avg' }] }
   );
-}
-
-function makeFrame(rotation: number, ratio: number, clip?: GridBounds): GridFrame {
-  const cos = Math.cos(rotation) * 4,
-    sin = Math.sin(rotation) * 4;
-  const linear = [cos, sin, sin, -cos] as const;
-  const inverse = affineInverse(linear);
-  assert(inverse, 'Frame is singular');
-  return {
-    mapId: 'fixture',
-    center: [0, 0],
-    size: [160, 160],
-    pixelRatio: ratio,
-    rotation,
-    resolution: 0.25,
-    opacity: 1,
-    linear,
-    inverse,
-    anchorPixel: [80, 80],
-    cssUnits: [4, 4],
-    extent: [-60, -60, 60, 60],
-    clip,
-  };
 }
 
 function rgba(gl: WebGL2RenderingContext, frame: GridFrame, [xx, yy]: readonly [number, number]) {
@@ -223,14 +197,102 @@ async function verifyFineGrid(renderer: GridRenderer, gl: WebGL2RenderingContext
       strokeWidth: 4,
     });
     renderer.draw(frame, stroke, 0);
-    for (const dx of [0.00095, 0.00105, 0.00016]) {
+    for (const dx of [0.00095, 0.00105, 0.00005, -0.00005]) {
       color(rgba(gl, frame, [ox + dx, oy + 0.0005]), [128, 128, 128, 128]);
     }
-    for (const dx of [0.00086, 0.00114]) {
+    for (const dx of [0.00086, 0.00114, 0.00016]) {
       color(rgba(gl, frame, [ox + dx, oy + 0.0005]), [0, 0, 0, 0]);
     }
   }
-  return 16;
+  return 20;
+}
+
+function verifyColors(
+  renderer: GridRenderer,
+  gl: WebGL2RenderingContext,
+  style: ReturnType<typeof normalizeGridStyle>,
+  uploads: ReturnType<typeof observeUploads>
+) {
+  let samples = 0;
+  for (const rotation of [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4]) {
+    for (const ratio of [1, 2]) {
+      const frame = makeFrame(rotation, ratio);
+      const drawn = renderer.draw(frame, style, 0);
+      assert(drawn?.[0], 'No grid chunk drawn');
+      color(rgba(gl, frame, [-5, -5]), [128, 0, 0, 128]);
+      color(rgba(gl, frame, [5, -5]), [0, 128, 0, 128]);
+      color(rgba(gl, frame, [-5, 5]), [0, 0, 128, 128]);
+      color(rgba(gl, frame, [5, 5]), [0, 0, 0, 0]);
+      samples += 4;
+    }
+  }
+  assert(uploads.bytes.length === 2, 'Frame updates re-uploaded per-cell buffers');
+  const stroke = normalizeGridStyle({
+    fillOpacity: 0,
+    strokeColor: '#ffffff',
+    strokeOpacity: 1,
+    strokeWidth: 2,
+  });
+  for (const ratio of [1, 2]) {
+    const frame = makeFrame(Math.PI / 4, ratio);
+    renderer.draw(frame, stroke, 0);
+    color(rgba(gl, frame, [-10, -5]), [255, 255, 255, 255]);
+    color(rgba(gl, frame, [-5, -5]), [0, 0, 0, 0]);
+    samples += 2;
+  }
+  const clipped = makeFrame(0, 1, [-10, -10, 0, 10]);
+  renderer.draw(clipped, style, 0);
+  color(rgba(gl, clipped, [5, -5]), [0, 0, 0, 0]);
+  const flat = makeFrame(0, 1);
+  renderer.draw(flat, style, 2);
+  color(rgba(gl, flat, [-5, -5]), [0, 0, 0, 0]);
+  color(rgba(gl, flat, [5, -5]), [0, 128, 0, 128]);
+
+  return samples;
+}
+
+async function verifyUploads(
+  renderer: GridRenderer,
+  gl: WebGL2RenderingContext,
+  style: ReturnType<typeof normalizeGridStyle>,
+  {
+    layout,
+    packed,
+    uploads,
+  }: {
+    layout: Awaited<ReturnType<typeof layoutGrid>>;
+    packed: ArrayBuffer;
+    uploads: ReturnType<typeof observeUploads>;
+  }
+) {
+  const flat = makeFrame(0, 1);
+  uploads.fail();
+  let rejected = false;
+  try {
+    await renderer.stage(layout, packed);
+  } catch {
+    rejected = true;
+  }
+  assert(rejected, 'Invalid GPU upload unexpectedly succeeded');
+  renderer.draw(flat, style, 0);
+  color(rgba(gl, flat, [-5, -5]), [128, 0, 0, 128]);
+  const before = uploads.bytes.length;
+  renderer.commit(await renderer.stage(layout, packed));
+  assert(
+    uploads.bytes.slice(before).join() === String(3 * PALETTE_STRIDE),
+    'A palette change rebuilt geometry'
+  );
+
+  const rendererInfo = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = gl.getParameter(rendererInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+  const context = await verifyRestore(renderer, gl);
+  if (context === 'restored') {
+    renderer.commit(await renderer.stage(layout, packed));
+    renderer.draw(flat, style, 0);
+    color(rgba(gl, flat, [-5, 5]), [0, 0, 128, 128]);
+  }
+
+  return { gpu, context };
 }
 
 async function verifyGridRenderer() {
@@ -261,65 +323,9 @@ async function verifyGridRenderer() {
       uploads.bytes.join() === [96, 3 * PALETTE_STRIDE].join(),
       'Geometry/palette upload sizes changed'
     );
-    for (const rotation of [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4]) {
-      for (const ratio of [1, 2]) {
-        const frame = makeFrame(rotation, ratio);
-        const drawn = renderer.draw(frame, style, 0);
-        assert(drawn?.[0], 'No grid chunk drawn');
-        color(rgba(gl, frame, [-5, -5]), [128, 0, 0, 128]);
-        color(rgba(gl, frame, [5, -5]), [0, 128, 0, 128]);
-        color(rgba(gl, frame, [-5, 5]), [0, 0, 128, 128]);
-        color(rgba(gl, frame, [5, 5]), [0, 0, 0, 0]);
-        samples += 4;
-      }
-    }
-    assert(uploads.bytes.length === 2, 'Frame updates re-uploaded per-cell buffers');
-    const stroke = normalizeGridStyle({
-      fillOpacity: 0,
-      strokeColor: '#ffffff',
-      strokeOpacity: 1,
-      strokeWidth: 2,
-    });
-    for (const ratio of [1, 2]) {
-      const frame = makeFrame(Math.PI / 4, ratio);
-      renderer.draw(frame, stroke, 0);
-      color(rgba(gl, frame, [-9.8, -5]), [255, 255, 255, 255]);
-      color(rgba(gl, frame, [-5, -5]), [0, 0, 0, 0]);
-      samples += 2;
-    }
-    const clipped = makeFrame(0, 1, [-10, -10, 0, 10]);
-    renderer.draw(clipped, style, 0);
-    color(rgba(gl, clipped, [5, -5]), [0, 0, 0, 0]);
+    samples = verifyColors(renderer, gl, style, uploads);
+    const { gpu, context } = await verifyUploads(renderer, gl, style, { layout, packed, uploads });
     const flat = makeFrame(0, 1);
-    renderer.draw(flat, style, 2);
-    color(rgba(gl, flat, [-5, -5]), [0, 0, 0, 0]);
-    color(rgba(gl, flat, [5, -5]), [0, 128, 0, 128]);
-
-    uploads.fail();
-    let rejected = false;
-    try {
-      await renderer.stage(layout, packed);
-    } catch {
-      rejected = true;
-    }
-    assert(rejected, 'Invalid GPU upload unexpectedly succeeded');
-    renderer.draw(flat, style, 0);
-    color(rgba(gl, flat, [-5, -5]), [128, 0, 0, 128]);
-    const before = uploads.bytes.length;
-    renderer.commit(await renderer.stage(layout, packed));
-    assert(
-      uploads.bytes.slice(before).join() === String(3 * PALETTE_STRIDE),
-      'A palette change rebuilt geometry'
-    );
-
-    const rendererInfo = gl.getExtension('WEBGL_debug_renderer_info');
-    const gpu = gl.getParameter(rendererInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
-    const context = await verifyRestore(renderer, gl);
-    if (context === 'restored') {
-      renderer.commit(await renderer.stage(layout, packed));
-      renderer.draw(flat, style, 0);
-      color(rgba(gl, flat, [-5, 5]), [0, 0, 128, 128]);
-    }
     samples += await verifyFineGrid(renderer, gl);
     assert(errors.length === 0 && gl.getError() === gl.NO_ERROR, 'Unexpected GL or restore error');
     const oversize = { ...flat, size: [65536, 65536] } satisfies GridFrame;
@@ -380,12 +386,13 @@ async function verifyStagedDispose() {
   }
 }
 
-async function verifyExtendedStroke() {
+async function verifyExtendedStroke(capture = false) {
   const renderer = new GridRenderer(() => undefined);
   const gl = renderer.canvas.getContext('webgl2');
   assert(gl, 'Missing native WebGL2 context');
   try {
-    return await verifyStrokePixels({ renderer, gl, frame: makeFrame });
+    const inputs = { renderer, gl, frame: makeFrame };
+    return capture ? await captureAlignment(inputs) : await verifyStrokePixels(inputs);
   } finally {
     renderer.dispose();
   }

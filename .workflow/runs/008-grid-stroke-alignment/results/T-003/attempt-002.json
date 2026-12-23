@@ -1,0 +1,103 @@
+{
+  "taskId": "T-003",
+  "attempt": 2,
+  "timestamp": "2026-12-23T12:46:07Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "snapshot": {
+    "branch": "main",
+    "head": "a041b47918060f4d772e89b926e35fef1f7cec1a",
+    "existingChanges": "M examples/grid-webgl/README.md\n M examples/grid-webgl/test/browser-runner.mjs\n M examples/grid-webgl/test/layer.ts\n M examples/grid-webgl/test/renderer.ts\n M examples/grid-webgl/test/stroke-pixels.ts\n M examples/grid-webgl/test/stroke-transactions.ts\n M packages/ol-extensions/src/grid/GridWebGLLayer.ts\n M packages/ol-extensions/src/grid/grid-edges.ts\n M packages/ol-extensions/src/grid/grid-frame.ts\n M packages/ol-extensions/src/grid/grid-palette-format.ts\n M packages/ol-extensions/src/grid/grid-picking.ts\n M packages/ol-extensions/src/grid/grid-program.ts\n M packages/ol-extensions/src/grid/grid-renderer.ts\n M packages/ol-extensions/src/grid/layout.ts\n M packages/ol-extensions/test/grid-edges.test.ts\n M packages/ol-extensions/test/grid-layout.test.ts\n?? doc/gis-kit-temporal-grid-analysis-design.md\n?? doc/grid-webgl-stroke-alignment.md\n?? examples/grid-webgl/test/stroke-alignment.ts\n?? examples/grid-webgl/test/stroke-corners.ts\n?? examples/grid-webgl/test/stroke-fixture.ts\n?? packages/ol-extensions/src/grid/grid-stroke.ts\n?? packages/ol-extensions/test/grid-stroke.test.ts",
+    "scope": "packages,examples,configs,lockfile; user docs see RUN_CREATED",
+    "fingerprint": "04a71f55591e351949acf91e1e19fe725b2f6418dc1bf69919718ea6573502bb"
+  },
+  "environment": "Node 24.21, pnpm 12.14, production WebGL2 (browser checks), Windows; log details in checks",
+  "checks": [
+    {
+      "id": "TC-009",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm exec vitest run packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts | pnpm exec vitest run packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts packages/ol-extensions/test/grid-stroke.test.ts",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:42:49Z",
+      "finishedAt": "2026-12-23T12:42:37Z",
+      "exitCode": null,
+      "scope": "居中渲染与拾取同步切换",
+      "summary": "指定两文件 28 项，含额外归属测试共 30 项全部通过。",
+      "evidence": ["checks-3-2.jsonl", "browser.jsonl", "after-segments.jsonl", "temporal.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-010",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm --filter @gis-kit/example-grid-webgl... build | pnpm --filter @gis-kit/example-grid-webgl verify --stroke-only --stroke-shot ../../.workflow/runs/008-grid-stroke-alignment/after-d.png | pnpm --filter @gis-kit/example-grid-webgl verify | node examples/grid-webgl/test/temporal-browser.mjs",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:43:25Z",
+      "finishedAt": "2026-12-23T12:45:45Z",
+      "exitCode": null,
+      "scope": "居中渲染与拾取同步切换",
+      "summary": "Chrome 159 /preview/renderer.html，跨批七格、2304 帧、3266465 像素、时段换窗、释放、回滚和上下文通过。见 after-d.png。",
+      "evidence": ["checks-3-2.jsonl", "browser.jsonl", "after-segments.jsonl", "temporal.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-011",
+      "required": true,
+      "status": "PASS",
+      "method": "pnpm exec eslint --max-warnings 0 examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-corners.ts examples/grid-webgl/test/stroke-fixture.ts packages/ol-extensions/src/grid/grid-stroke.ts packages/ol-extensions/test/grid-stroke.test.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/layer.ts examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts examples/grid-webgl/test/stroke-transactions.ts packages/ol-extensions/src/grid/GridWebGLLayer.ts packages/ol-extensions/src/grid/grid-edges.ts packages/ol-extensions/src/grid/grid-frame.ts packages/ol-extensions/src/grid/grid-palette-format.ts packages/ol-extensions/src/grid/grid-picking.ts packages/ol-extensions/src/grid/grid-program.ts packages/ol-extensions/src/grid/grid-renderer.ts packages/ol-extensions/src/grid/layout.ts packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts | pnpm exec eslint --rule 'complexity: [error, 10]' --rule 'max-depth: [error, 3]' --rule 'max-lines-per-function: [error, {max: 50, skipBlankLines: true, skipComments: true}]' --rule 'max-lines: [error, {max: 400, skipBlankLines: true, skipComments: true}]' --rule 'max-params: [error, 4]' --rule 'max-nested-callbacks: [error, 3]' --rule 'no-nested-ternary: error' examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-corners.ts examples/grid-webgl/test/stroke-fixture.ts packages/ol-extensions/src/grid/grid-stroke.ts packages/ol-extensions/test/grid-stroke.test.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/layer.ts examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts examples/grid-webgl/test/stroke-transactions.ts packages/ol-extensions/src/grid/GridWebGLLayer.ts packages/ol-extensions/src/grid/grid-edges.ts packages/ol-extensions/src/grid/grid-frame.ts packages/ol-extensions/src/grid/grid-palette-format.ts packages/ol-extensions/src/grid/grid-picking.ts packages/ol-extensions/src/grid/grid-program.ts packages/ol-extensions/src/grid/grid-renderer.ts packages/ol-extensions/src/grid/layout.ts packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts | pnpm typecheck | pnpm exec tsc --noEmit --skipLibCheck --strict --module ESNext --moduleResolution Bundler --target ES2022 --types 'node,vite/client' examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/layer.ts | pnpm exec prettier --check examples/grid-webgl/test/stroke-alignment.ts examples/grid-webgl/test/stroke-corners.ts examples/grid-webgl/test/stroke-fixture.ts packages/ol-extensions/src/grid/grid-stroke.ts packages/ol-extensions/test/grid-stroke.test.ts examples/grid-webgl/test/browser-runner.mjs examples/grid-webgl/test/layer.ts examples/grid-webgl/test/renderer.ts examples/grid-webgl/test/stroke-pixels.ts examples/grid-webgl/test/stroke-transactions.ts packages/ol-extensions/src/grid/GridWebGLLayer.ts packages/ol-extensions/src/grid/grid-edges.ts packages/ol-extensions/src/grid/grid-frame.ts packages/ol-extensions/src/grid/grid-palette-format.ts packages/ol-extensions/src/grid/grid-picking.ts packages/ol-extensions/src/grid/grid-program.ts packages/ol-extensions/src/grid/grid-renderer.ts packages/ol-extensions/src/grid/layout.ts packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:42:34Z",
+      "finishedAt": "2026-12-23T12:42:54Z",
+      "exitCode": null,
+      "scope": "居中渲染与拾取同步切换",
+      "summary": "常规、严格 lint、全仓及独立示例类型、格式通过，认知复杂度人工复核。",
+      "evidence": ["checks-3-2.jsonl", "browser.jsonl", "after-segments.jsonl", "temporal.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-012",
+      "required": true,
+      "status": "PASS",
+      "method": "git diff --check | git diff --stat | git ls-files -o --exclude-standard -- packages examples",
+      "cwd": ".",
+      "startedAt": "2026-12-23T12:42:34Z",
+      "finishedAt": "2026-12-23T12:42:41Z",
+      "exitCode": null,
+      "scope": "居中渲染与拾取同步切换",
+      "summary": "16 个跟踪文件与 5 个新增，审阅着色、预乘、图层、布局与选中逻辑。无新依赖、公开接口或用户文件变更，补充示例说明与专用测试夹具",
+      "evidence": ["checks-3-2.jsonl", "browser.jsonl", "after-segments.jsonl", "temporal.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-003",
+      "status": "PASS",
+      "checkIds": ["TC-009", "TC-010", "TC-011", "TC-012"],
+      "evidence": ["checks-3-2.jsonl", "browser.jsonl", "after-segments.jsonl", "temporal.log"],
+      "expected": "按设计统一帧参数、扩展、着色、剔除、拾取、选择、高亮和恢复。迁移所有旧规则断言并更新示例说明。",
+      "actual": "普通描边统一居中，新着色、扩界、选择和最多九次查找同步迁移。提取共用帧和上下文验证，复核真实 stale 点击，新增极值及七格跨块实测。"
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "PASS",
+    "findings": []
+  },
+  "conclusion": "PASS",
+  "retry": {
+    "failureKey": "attempt-001",
+    "hypothesis": "复用帧夹具，提取测试输入类型及上下文恢复步骤，使用 99.25 验证过期帧。",
+    "change": "普通描边统一居中，新着色、扩界、选择和最多九次查找同步迁移。提取共用帧和上下文验证，复核真实 stale 点击，新增极值及七格跨块实测。"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "runId": "008-grid-stroke-alignment",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "七格复现与同机基准",
+      "objective": "改生产代码前取得七格原图和分段质心、宽度、峰值。4/8/12px 新中线断言在老版出现约 2/4/6px 偏差，记录故障和真实退出码。",
+      "dependsOn": [],
+      "acIds": ["AC-001", "AC-005"],
+      "designIds": ["D-001", "D-005"],
+      "allowedPaths": [
+        "examples/grid-webgl/test/stroke*.ts",
+        "examples/grid-webgl/test/renderer.ts",
+        "examples/grid-webgl/test/browser-runner.mjs",
+        "examples/grid-webgl/test/benchmark*.ts"
+      ],
+      "outOfScope": ["Core、空间聚合、公开 API、UI、新依赖、历史归档、用户文档、Git 提交与推送"],
+      "acceptance": [
+        {
+          "id": "TA-001",
+          "description": "改生产代码前取得七格原图和分段质心、宽度、峰值。4/8/12px 新中线断言在老版出现约 2/4/6px 偏差，记录故障和真实退出码。",
+          "acIds": ["AC-001", "AC-005"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-001",
+          "kind": "browser",
+          "required": true,
+          "method": "pnpm --filter @gis-kit/example-grid-webgl... build，pnpm --filter @gis-kit/example-grid-webgl verify --stroke-only",
+          "cwd": ".",
+          "expected": "保存分段实测，唯一预期红测为偏心，执行器本身有效",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-002",
+          "kind": "performance",
+          "required": true,
+          "method": "pnpm --filter @gis-kit/example-grid-webgl benchmark --stroke-matrix 及 pnpm --filter @gis-kit/example-grid-webgl benchmark --size 500000 --distribution unique --dpr 2 --stroke-width 0",
+          "cwd": ".",
+          "expected": "保留设备、视口、DPR、帧分位、上传、过滤及建表原始值",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-003",
+          "kind": "static",
+          "required": true,
+          "method": "pnpm exec eslint 和 pnpm exec prettier --check 对变更代码，pnpm typecheck，核对严格复杂度",
+          "cwd": ".",
+          "expected": " lint、格式与类型通过，无新增违规",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-004",
+          "kind": "review",
+          "required": true,
+          "method": "git diff --check、git diff 与 git status --short，逐项阅读新增文件和受影响调用链，核对验收证据",
+          "cwd": ".",
+          "expected": "范围合规，测试有效，无 P0/P1",
+          "acceptanceIds": ["TA-001"]
+        }
+      ],
+      "standards": ["C01", "C06", "C11", "ARCH-001", "TYPE-001", "TEST-001", "TEST-004"]
+    },
+    {
+      "id": "T-002",
+      "title": "全局八邻接和 CPU 归属",
+      "objective": "双掩码高位正确，方角、等距、同色不同规则、取消、负数、跨块与大数据符合独立参考。",
+      "dependsOn": ["T-001"],
+      "acIds": ["AC-002"],
+      "designIds": ["D-002"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid/grid-edges.ts",
+        "packages/ol-extensions/src/grid/grid-palette-format.ts",
+        "packages/ol-extensions/src/grid/grid-stroke*.ts",
+        "packages/ol-extensions/test/grid-edges.test.ts",
+        "packages/ol-extensions/test/grid-stroke*.test.ts"
+      ],
+      "outOfScope": ["Core、空间聚合、公开 API、UI、新依赖、历史归档、用户文档、Git 提交与推送"],
+      "acceptance": [
+        {
+          "id": "TA-002",
+          "description": "双掩码高位正确，方角、等距、同色不同规则、取消、负数、跨块与大数据符合独立参考。",
+          "acIds": ["AC-002"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-005",
+          "kind": "unit",
+          "required": true,
+          "method": "pnpm exec vitest run packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts 和新增归属测试",
+          "cwd": ".",
+          "expected": "附录 A 全点无重复或遗漏，随机对照、50 万与中止通过",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-006",
+          "kind": "browser",
+          "required": true,
+          "method": "pnpm --filter @gis-kit/example-grid-webgl... build，pnpm --filter @gis-kit/example-grid-webgl verify --stroke-only",
+          "cwd": ".",
+          "expected": "旧低位行为保持，仍能重现 T-001 唯一已知偏心",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-007",
+          "kind": "static",
+          "required": true,
+          "method": "pnpm exec eslint 和 pnpm exec prettier --check 对变更代码，pnpm typecheck，核对严格复杂度",
+          "cwd": ".",
+          "expected": " lint、格式与类型通过，无新增违规",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-008",
+          "kind": "review",
+          "required": true,
+          "method": "git diff --check、git diff 与 git status --short，逐项阅读新增文件和受影响调用链，核对验收证据",
+          "cwd": ".",
+          "expected": "范围合规，测试有效，无 P0/P1",
+          "acceptanceIds": ["TA-002"]
+        }
+      ],
+      "standards": ["C01", "C06", "C11", "ARCH-001", "TYPE-001", "TEST-001", "TEST-004"]
+    },
+    {
+      "id": "T-003",
+      "title": "居中渲染与拾取同步切换",
+      "objective": "按设计统一帧参数、扩展、着色、剔除、拾取、选择、高亮和恢复。迁移所有旧规则断言并更新示例说明。",
+      "dependsOn": ["T-002"],
+      "acIds": ["AC-001", "AC-002", "AC-003", "AC-004"],
+      "designIds": ["D-001", "D-002", "D-003", "D-004", "D-005"],
+      "allowedPaths": [
+        "packages/ol-extensions/src/grid/grid-{edges,frame,program,renderer,picking,stroke*}.ts",
+        "packages/ol-extensions/src/grid/layout.ts",
+        "packages/ol-extensions/src/grid/GridWebGLLayer.ts",
+        "packages/ol-extensions/test/grid-*.test.ts",
+        "examples/grid-webgl/test/stroke*.ts",
+        "examples/grid-webgl/test/renderer.ts",
+        "examples/grid-webgl/test/layer.ts",
+        "examples/grid-webgl/test/browser-runner.mjs",
+        "examples/grid-webgl/test/temporal-resources.mjs",
+        "examples/grid-webgl/README.md"
+      ],
+      "outOfScope": ["Core、空间聚合、公开 API、UI、新依赖、历史归档、用户文档、Git 提交与推送"],
+      "acceptance": [
+        {
+          "id": "TA-003",
+          "description": "按设计统一帧参数、扩展、着色、剔除、拾取、选择、高亮和恢复。迁移所有旧规则断言并更新示例说明。",
+          "acIds": ["AC-001", "AC-002", "AC-003", "AC-004"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-009",
+          "kind": "unit",
+          "required": true,
+          "method": "pnpm exec vitest run packages/ol-extensions/test/grid-edges.test.ts packages/ol-extensions/test/grid-layout.test.ts 及新增用例",
+          "cwd": ".",
+          "expected": "§8.2 拾取与 §6 所有边界通过",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-010",
+          "kind": "browser",
+          "required": true,
+          "method": "pnpm --filter @gis-kit/example-grid-webgl... build，pnpm --filter @gis-kit/example-grid-webgl verify --stroke-only，pnpm --filter @gis-kit/example-grid-webgl verify，node examples/grid-webgl/test/temporal-browser.mjs",
+          "cwd": ".",
+          "expected": "§8 矩阵、反序与真实交互、生命周期、动态换窗通过",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-011",
+          "kind": "static",
+          "required": true,
+          "method": "pnpm exec eslint 和 pnpm exec prettier --check 对变更代码，pnpm typecheck，核对严格复杂度",
+          "cwd": ".",
+          "expected": " lint、格式与类型通过，无新增违规",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-012",
+          "kind": "review",
+          "required": true,
+          "method": "git diff --check、git diff 与 git status --short，逐项阅读新增文件和受影响调用链，核对验收证据",
+          "cwd": ".",
+          "expected": "范围合规，测试有效，无 P0/P1",
+          "acceptanceIds": ["TA-003"]
+        }
+      ],
+      "standards": ["C01", "C06", "C11", "ARCH-001", "TYPE-001", "TEST-001", "TEST-004"]
+    },
+    {
+      "id": "T-004",
+      "title": "同机复测与证据整理",
+      "objective": "对照同机性能、功能、ABI 与回归。记录每个超预算原因或测量限制。",
+      "dependsOn": ["T-003"],
+      "acIds": ["AC-005", "AC-006"],
+      "designIds": ["D-005", "D-006"],
+      "allowedPaths": [".workflow/runs/008-grid-stroke-alignment/"],
+      "outOfScope": ["Core、空间聚合、公开 API、UI、新依赖、历史归档、用户文档、Git 提交与推送"],
+      "acceptance": [
+        {
+          "id": "TA-004",
+          "description": "对照同机性能、功能、ABI 与回归。记录每个超预算原因或测量限制。",
+          "acIds": ["AC-005", "AC-006"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-013",
+          "kind": "performance",
+          "required": true,
+          "method": "pnpm --filter @gis-kit/example-grid-webgl benchmark --stroke-matrix 及 pnpm --filter @gis-kit/example-grid-webgl benchmark --size 500000 --distribution unique --dpr 2 --stroke-width 0",
+          "cwd": ".",
+          "expected": "前后同环境与场景，统计 §9 指标并调查 P95 涨幅超 10% 的项",
+          "acceptanceIds": ["TA-004"]
+        },
+        {
+          "id": "TC-014",
+          "kind": "review",
+          "required": true,
+          "method": "git diff --check、git diff 与 git status --short，逐项阅读新增文件和受影响调用链，核对验收证据",
+          "cwd": ".",
+          "expected": "范围合规，测试有效，无 P0/P1",
+          "acceptanceIds": ["TA-004"]
+        }
+      ],
+      "standards": ["C01", "C06", "C11", "ARCH-001", "TYPE-001", "TEST-001", "TEST-004"]
+    }
+  ]
+}

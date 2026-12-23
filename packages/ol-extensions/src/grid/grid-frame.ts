@@ -1,6 +1,7 @@
 import type { FrameState } from 'ol/Map.js';
 import type { GridBounds } from '@gis-kit/spatial-analysis';
 import type { Pixel } from 'ol/pixel.js';
+import type { NormalGridStyle } from './grid-style.js';
 
 type Point = readonly [number, number];
 type Linear = readonly [number, number, number, number];
@@ -102,11 +103,28 @@ export function intersectsWorld(left: GridBounds, right: GridBounds): boolean {
   return left[0] < right[2] && left[2] > right[0] && left[1] < right[3] && left[3] > right[1];
 }
 
-export function strokeVisible(bounds: GridBounds, scale: Point, width: number): boolean {
-  const threshold = Math.max(3, 2 * width + 1);
-  return (
-    (bounds[2] - bounds[0]) * scale[0] > threshold && (bounds[3] - bounds[1]) * scale[1] > threshold
-  );
+export function gridStroke(
+  cellSize: number,
+  { cssUnits, pixelRatio }: Pick<GridFrame, 'cssUnits' | 'pixelRatio'>,
+  { base, stroke }: NormalGridStyle
+) {
+  const size = cellSize * Math.min(...cssUnits);
+  const width = base.strokeWidth;
+  if (stroke[3] * base.strokeOpacity === 0 || width === 0 || size <= Math.max(3, 2 * width + 1)) {
+    return { half: 0, soft: 0, radius: 0 };
+  }
+  // Bound the AA tail even when maxPixelRatio is below one. Only adjacent cells can compete.
+  const soft = Math.min(0.5 / pixelRatio, size / 4);
+  return { half: width / 2, soft, radius: width / 2 + soft };
+}
+
+export function expandBounds(bounds: GridBounds, [sx, sy]: Point, radius: number): GridBounds {
+  if (!radius) {
+    return bounds;
+  }
+  const dx = radius / sx,
+    dy = radius / sy;
+  return [bounds[0] - dx, bounds[1] - dy, bounds[2] + dx, bounds[3] + dy];
 }
 
 export function edgeDistance(bounds: GridBounds, point: Point, scale: Point): number {

@@ -4,6 +4,10 @@ import {
   EDGE_BOTTOM,
   EDGE_FLAGS_WORD,
   EDGE_LEFT,
+  EDGE_LB,
+  EDGE_LT,
+  EDGE_RB,
+  EDGE_RT,
   EDGE_MASK,
   EDGE_RIGHT,
   EDGE_TOP,
@@ -37,7 +41,11 @@ function linkEdge(
 }
 
 const horizontal = [EDGE_RIGHT, EDGE_LEFT] as const;
-const vertical = [EDGE_TOP, EDGE_BOTTOM] as const;
+const northLinks = [
+  [0, [EDGE_TOP, EDGE_BOTTOM]],
+  [1, [EDGE_RT, EDGE_LB]],
+  [-1, [EDGE_LT, EDGE_RB]],
+] as const;
 
 async function linkHorizontal(columns: EdgeColumns, signal?: AbortSignal): Promise<void> {
   const { ix, iy } = columns;
@@ -54,7 +62,11 @@ async function linkHorizontal(columns: EdgeColumns, signal?: AbortSignal): Promi
   }
 }
 
-async function linkVertical(columns: EdgeColumns, signal?: AbortSignal): Promise<void> {
+async function linkNorth(
+  columns: EdgeColumns,
+  [dx, pair]: (typeof northLinks)[number],
+  signal?: AbortSignal
+): Promise<void> {
   const { ix, iy } = columns;
   const slice = gridTimeSlice(signal);
   let lower = 0;
@@ -66,9 +78,9 @@ async function linkVertical(columns: EdgeColumns, signal?: AbortSignal): Promise
     if (pause) {
       await pause;
     }
-    const order = iy[upper] - (iy[lower] + 1) || ix[upper] - ix[lower];
+    const order = iy[upper] - (iy[lower] + 1) || ix[upper] - (ix[lower] + dx);
     if (order === 0) {
-      linkEdge(columns, lower++, upper++, vertical);
+      linkEdge(columns, lower++, upper++, pair);
     } else if (order < 0) {
       upper++;
     } else {
@@ -88,15 +100,13 @@ export async function buildGridEdgeFlags(
   const { ix, iy } = result;
   const columns = { ix, iy, instances, words };
   await linkHorizontal(columns, signal);
-  signal?.throwIfAborted();
-  await linkVertical(columns, signal);
+  for (const link of northLinks) {
+    signal?.throwIfAborted();
+    await linkNorth(columns, link, signal);
+  }
   signal?.throwIfAborted();
 }
 
 export function sharedEdgeMask(flags: number, filter: number): number {
   return (filter === 0 ? flags : flags >>> SAME_RULE_SHIFT) & EDGE_MASK;
-}
-
-export function edgeWidth(width: number, mask: number, side: number): number {
-  return (mask & side) === 0 ? width : width / 2;
 }

@@ -1,7 +1,7 @@
 import type { GridBounds } from '@gis-kit/spatial-analysis';
 import { checkedUpload, createBatch, releaseBatches } from './grid-buffers.js';
 import type { GridBatch } from './grid-buffers.js';
-import { intersectsWorld } from './grid-frame.js';
+import { expandBounds, gridStroke, intersectsWorld } from './grid-frame.js';
 import type { GridFrame } from './grid-frame.js';
 import { bindGridFrame, bindGridStyle, createGridProgram } from './grid-program.js';
 import type { GridProgram } from './grid-program.js';
@@ -70,10 +70,10 @@ function makeBatch(
   });
 }
 
-function visibleChunk(chunk: GridChunk, frame: GridFrame): boolean {
+function visibleChunk(chunk: GridChunk, frame: GridFrame, radius = 0): boolean {
+  const bounds = expandBounds(chunk.bounds, frame.cssUnits, radius);
   return (
-    intersectsWorld(chunk.bounds, frame.extent) &&
-    (!frame.clip || intersectsWorld(chunk.bounds, frame.clip))
+    intersectsWorld(bounds, frame.extent) && (!frame.clip || intersectsWorld(bounds, frame.clip))
   );
 }
 
@@ -248,11 +248,12 @@ export class GridRenderer {
     }
     this.#invalidSize = false;
     this.clear();
-    bindGridFrame(gl, resources.shader, frame);
+    const stroke = gridStroke(state.layout.cellSize, frame, style);
+    bindGridFrame(gl, resources.shader, frame, stroke);
     bindGridStyle(gl, resources.shader, style, filter);
     const drawn = new Uint8Array(state.batches.length);
     for (const [index, batch] of state.batches.entries()) {
-      if (!visibleChunk(batch.chunk, frame)) {
+      if (!visibleChunk(batch.chunk, frame, stroke.radius)) {
         continue;
       }
       gl.bindVertexArray(batch.vao);

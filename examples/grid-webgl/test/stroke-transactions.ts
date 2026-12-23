@@ -16,10 +16,10 @@ export async function rejected(task: Promise<void>, code: string) {
   throw new Error('Expected ' + code);
 }
 
-function strokeProfile(gl: WebGL2RenderingContext): string {
+function strokeProfile(gl: WebGL2RenderingContext, offset = 0): string {
   const bytes = new Uint8Array(32);
   gl.readPixels(
-    gl.drawingBufferWidth / 2 - 4,
+    gl.drawingBufferWidth / 2 - 4 + offset,
     gl.drawingBufferHeight / 2 - 1,
     8,
     1,
@@ -87,30 +87,32 @@ async function waitStrokeRestore(gl: WebGL2RenderingContext, map: Map, expected:
   throw new Error('Restored context did not reproduce the committed stroke');
 }
 
-export async function verifyStrokeTransactions({
-  layer,
-  map,
-  target,
-  probe,
-}: {
+interface TransactionInputs {
   layer: GridWebGLLayer;
   map: Map;
   target: HTMLElement;
   probe: ReturnType<typeof probeWebGL>;
-}) {
+}
+export async function verifyStrokeTransactions({ layer, map, target, probe }: TransactionInputs) {
   const gl = target.querySelector<HTMLCanvasElement>('canvas.ol-layer')?.getContext('webgl2');
   ensure(gl, 'Missing stroke context');
   map.getView().setRotation(0);
   map.renderSync();
   const exposed = strokeProfile(gl);
+  const right = (100 * gl.drawingBufferWidth) / 300;
+  const hidden = strokeProfile(gl, right);
+  ensure(!hidden.split(',').some(Number), 'Hidden far side still drawn');
   const uploads = probe.total().uploads;
   const draws = layer.getDiagnostics().drawCalls;
   layer.setLegendFilter(undefined);
   map.renderSync();
   const shared = strokeProfile(gl);
   ensure(
-    shared !== exposed && layer.getDiagnostics().drawCalls === draws,
-    'Filtering changed draw count or failed to change pixels'
+    shared === exposed &&
+      shared.split(',').some(Number) &&
+      strokeProfile(gl, right) !== hidden &&
+      layer.getDiagnostics().drawCalls === draws,
+    'Filtering moved the seam, left a hidden edge or changed draw count'
   );
   await layer.setStyle({ strokeOpacity: 0.5, strokeWidth: 3 });
   await layer.setStyle({ strokeOpacity: 1, strokeWidth: 2 });

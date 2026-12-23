@@ -2,12 +2,15 @@ import type { GridBounds } from '@gis-kit/spatial-analysis';
 import {
   EDGE_BOTTOM,
   EDGE_LEFT,
-  EDGE_MASK,
+  EDGE_LB,
+  EDGE_RB,
+  EDGE_LT,
+  EDGE_RT,
   EDGE_RIGHT,
   EDGE_TOP,
   SAME_RULE_SHIFT,
 } from './grid-palette-format.js';
-import type { GridFrame } from './grid-frame.js';
+import type { GridFrame, gridStroke } from './grid-frame.js';
 import type { NormalGridStyle } from './grid-style.js';
 import { splitPosition } from './layout.js';
 import { GridRenderError } from './types.js';
@@ -27,20 +30,20 @@ uniform vec2 u_anchorPixel;
 uniform mat2 u_linear;
 uniform vec2 u_size;
 uniform vec2 u_scale;
-out vec2 v_local;
-out vec2 v_world;
-flat out vec2 v_size;
+uniform bool u_highlight;
+uniform vec3 u_band;
+flat out vec4 v_rect;
 flat out vec4 v_color;
 flat out uint v_rule;
 flat out uint v_edgeFlags;
 void main() {
-  vec2 hi = mix(a_boundsHi.xy, a_boundsHi.zw, a_corner);
-  vec2 lo = mix(a_boundsLo.xy, a_boundsLo.zw, a_corner);
-  v_world = (hi-u_anchorHi) + (lo-u_anchorLo);
-  vec2 pixel = u_anchorPixel + u_linear * v_world;
+  vec2 lo = (a_boundsHi.xy-u_anchorHi)+(a_boundsLo.xy-u_anchorLo);
+  vec2 hi = (a_boundsHi.zw-u_anchorHi)+(a_boundsLo.zw-u_anchorLo);
+  v_rect = vec4(lo,hi);
+  vec2 pos = mix(lo,hi,a_corner);
+  if (!u_highlight && u_band.z > 0.0) pos += (2.0*a_corner-1.0)*u_band.z/u_scale;
+  vec2 pixel = u_anchorPixel + u_linear * pos;
   gl_Position = vec4(pixel.x/u_size.x*2.0-1.0, 1.0-pixel.y/u_size.y*2.0, 0.0, 1.0);
-  v_size = ((a_boundsHi.zw-a_boundsHi.xy) + (a_boundsLo.zw-a_boundsLo.xy))*u_scale;
-  v_local = a_corner;
   v_color = a_color;
   v_rule = a_rule;
   v_edgeFlags = a_edgeFlags;
@@ -49,9 +52,7 @@ void main() {
 const fragment = `#version 300 es
 precision highp float;
 precision highp int;
-in vec2 v_local;
-in vec2 v_world;
-flat in vec2 v_size;
+flat in vec4 v_rect;
 flat in vec4 v_color;
 flat in uint v_rule;
 flat in uint v_edgeFlags;
@@ -59,54 +60,78 @@ uniform vec4 u_clip;
 uniform bool u_clipping;
 uniform uint u_filter;
 uniform vec4 u_stroke;
-uniform float u_width;
+uniform vec3 u_band;
+uniform mat2 u_inverse;
+uniform vec2 u_anchorPixel;
+uniform vec2 u_scale;
+uniform vec2 u_size;
+uniform vec2 u_backing;
 uniform float u_fillOpacity;
 uniform bool u_highlight;
 uniform float u_dpr;
 out vec4 outColor;
 
-float sideCoverage(float distance, float width, float soft, uint mask, uint side) {
-  if ((mask & side) == 0u) {
-    return 1.0-smoothstep(width-soft,width+soft,distance);
+bool has(uint mask, uint bit) { return (mask & bit) != 0u; }
+
+// Empty quadrants: X expansion wins ties. Both candidates compare the same two distances.
+bool ownsSample(vec2 lo, vec2 hi) {
+  uint mask = u_filter == 0u ? v_edgeFlags : v_edgeFlags >> ${SAME_RULE_SHIFT}u;
+  bool left = lo.x < 0.0;
+  bool bottom = lo.y < 0.0;
+  bool x = left || hi.x <= 0.0;
+  bool y = bottom || hi.y <= 0.0;
+  if (x && has(mask, left ? ${EDGE_LEFT}u : ${EDGE_RIGHT}u)) return false;
+  if (y && has(mask, bottom ? ${EDGE_BOTTOM}u : ${EDGE_TOP}u)) return false;
+  uint south = left ? ${EDGE_LB}u : ${EDGE_RB}u;
+  uint north = left ? ${EDGE_LT}u : ${EDGE_RT}u;
+  if (x && y) return !has(mask, bottom ? south : north);
+  if (x) {
+    float dx = -min(lo.x,hi.x);
+    return !(has(mask,south) && lo.y < dx) && !(has(mask,north) && hi.y < dx);
   }
-  // The sample covers part of the centered stroke, but the quad owns this fragment.
-  float halfWidth = 0.5*width;
-  float span = 2.0*soft;
-  float high = clamp((halfWidth+soft-distance)/span,0.0,1.0);
-  float low = clamp((-halfWidth+soft-distance)/span,0.0,1.0);
-  return max(0.0,high-low);
+  float dy = -min(lo.y,hi.y);
+  return !(has(mask,bottom ? ${EDGE_LB}u : ${EDGE_LT}u) && lo.x <= dy)
+      && !(has(mask,bottom ? ${EDGE_RB}u : ${EDGE_RT}u) && hi.x <= dy);
 }
 
-float gridCoverage(float width, float soft, uint mask) {
-  vec2 low = v_local*v_size;
-  vec2 high = (vec2(1.0)-v_local)*v_size;
-  float horizontal = max(sideCoverage(low.x,width,soft,mask,${EDGE_LEFT}u),
-                         sideCoverage(high.x,width,soft,mask,${EDGE_RIGHT}u));
-  float vertical = max(sideCoverage(low.y,width,soft,mask,${EDGE_BOTTOM}u),
-                       sideCoverage(high.y,width,soft,mask,${EDGE_TOP}u));
-  return max(horizontal,vertical);
+float band(float d) {
+  float h = u_band.x;
+  float s = u_band.y;
+  return clamp((h+s-d)/(2.0*s),0.0,1.0) - clamp((-h+s-d)/(2.0*s),0.0,1.0);
 }
 
 void main() {
-  if (u_clipping && (any(lessThan(v_world,u_clip.xy)) || any(greaterThanEqual(v_world,u_clip.zw)))) {
-    discard;
+  if (!u_highlight && u_filter!=0u && v_rule!=u_filter) discard;
+  float fill = v_color.a*u_fillOpacity;
+  if (!u_clipping && !u_highlight && u_band.z == 0.0) {
+    outColor = vec4(v_color.rgb*fill,fill);
+    return;
   }
-  if (!u_highlight && u_filter!=0u && v_rule!=u_filter) {
-    discard;
+  vec2 css = vec2(gl_FragCoord.x,u_backing.y-gl_FragCoord.y)*(u_size/u_backing);
+  vec2 p = u_inverse*(css-u_anchorPixel);
+  if (u_clipping && (any(lessThan(p,u_clip.xy)) || any(greaterThanEqual(p,u_clip.zw)))) discard;
+  if (!u_highlight && u_band.z == 0.0) {
+    outColor = vec4(v_color.rgb*fill,fill);
+    return;
   }
-  float fill = u_highlight ? 0.0 : v_color.a*u_fillOpacity;
-  float width = u_highlight ? 2.0 : u_width;
-  vec4 ink = u_highlight ? vec4(0.9843,0.7490,0.1412,1.0) : u_stroke;
-  float suppress = u_highlight ? 0.0 : max(3.0,2.0*width+1.0);
-  float stroke = 0.0;
-  if (ink.a>0.0 && width>0.0 && min(v_size.x,v_size.y)>suppress) {
+  vec2 lo = (p-v_rect.xy)*u_scale;
+  vec2 hi = (v_rect.zw-p)*u_scale;
+  vec2 nearest = min(lo,hi);
+  float d = min(nearest.x,nearest.y);
+  if (u_highlight) {
     float soft = 0.5/u_dpr;
-    uint edges = u_filter==0u ? v_edgeFlags : v_edgeFlags >> ${SAME_RULE_SHIFT}u;
-    uint mask = u_highlight ? 0u : edges & ${EDGE_MASK}u;
-    stroke = ink.a*gridCoverage(width,soft,mask);
+    float alpha = 1.0-smoothstep(2.0-soft,2.0+soft,d);
+    outColor = vec4(0.9843,0.7490,0.1412,1.0)*alpha;
+    return;
   }
+  bool inside = all(greaterThanEqual(lo,vec2(0))) && all(greaterThan(hi,vec2(0)));
+  if (!inside) {
+    if (-d >= u_band.z || !ownsSample(lo,hi)) discard;
+    fill = 0.0;
+  }
+  float stroke = u_stroke.a*band(abs(d));
   float uncovered = fill*(1.0-stroke);
-  outColor = vec4(ink.rgb*stroke+v_color.rgb*uncovered, stroke+uncovered);
+  outColor = vec4(u_stroke.rgb*stroke+v_color.rgb*uncovered, stroke+uncovered);
 }`;
 
 const names = [
@@ -120,7 +145,9 @@ const names = [
   'clipping',
   'filter',
   'stroke',
-  'width',
+  'band',
+  'inverse',
+  'backing',
   'fillOpacity',
   'highlight',
   'dpr',
@@ -192,7 +219,8 @@ function relative(bounds: GridBounds, [xx, yy]: GridFrame['center']): Float32Arr
 export function bindGridFrame(
   gl: WebGL2RenderingContext,
   linked: GridProgram,
-  frame: GridFrame
+  frame: GridFrame,
+  stroke: ReturnType<typeof gridStroke>
 ): void {
   const { program, uniforms } = linked;
   const at = (name: string) => uniforms.get(name) ?? null;
@@ -205,6 +233,9 @@ export function bindGridFrame(
   gl.uniform2f(at('size'), ...frame.size);
   gl.uniform2f(at('scale'), ...frame.cssUnits);
   gl.uniformMatrix2fv(at('linear'), false, Float32Array.from(frame.linear));
+  gl.uniform3f(at('band'), stroke.half, stroke.soft, stroke.radius);
+  gl.uniformMatrix2fv(at('inverse'), false, Float32Array.from(frame.inverse));
+  gl.uniform2f(at('backing'), gl.drawingBufferWidth, gl.drawingBufferHeight);
   gl.uniform1f(at('dpr'), frame.pixelRatio);
   gl.uniform1i(at('clipping'), Number(!!frame.clip));
   if (frame.clip) {
@@ -227,7 +258,7 @@ export function bindGridStyle(
     bb / 255,
     (alpha / 255) * style.base.strokeOpacity
   );
-  gl.uniform1f(at('width'), style.base.strokeWidth);
+
   gl.uniform1f(at('fillOpacity'), style.base.fillOpacity);
   gl.uniform1ui(at('filter'), filter);
   gl.uniform1i(at('highlight'), 0);

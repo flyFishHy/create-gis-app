@@ -39,6 +39,39 @@ function makeMap(layer: GridWebGLLayer) {
   return { target, view, map };
 }
 
+async function verifyPickRestore(
+  layer: GridWebGLLayer,
+  map: Map,
+  target: HTMLElement,
+  rotated: number[]
+) {
+  const canvas = target.querySelector<HTMLCanvasElement>('canvas.ol-layer');
+  const loss = canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+  let restored = false;
+  if (loss && canvas) {
+    const received = new Promise<void>((resolve) =>
+      canvas.addEventListener('webglcontextlost', () => resolve(), { once: true })
+    );
+    loss.loseContext();
+    await received;
+    ensure(layer.pick(map, rotated).hits.length === 0, 'Lost context stayed pickable');
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const recovered = new Promise<void>((resolve) =>
+      canvas.addEventListener('webglcontextrestored', () => resolve(), { once: true })
+    );
+    loss.restoreContext();
+    await recovered;
+    for (let attempt = 0; attempt < 60 && !restored; attempt++) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      map.renderSync();
+      restored = layer.pick(map, rotated).hits.length === 1;
+    }
+    ensure(restored, 'Current grid was not restored');
+  }
+
+  return restored;
+}
+
 async function exerciseMap(layer: GridWebGLLayer) {
   const { target, map, view } = makeMap(layer);
   try {
@@ -72,29 +105,7 @@ async function exerciseMap(layer: GridWebGLLayer) {
     ensure(layer.pick(map, rotated).hits.length === 0, 'Hidden layer stayed pickable');
     layer.setOpacity(1);
     map.renderSync();
-    const canvas = target.querySelector<HTMLCanvasElement>('canvas.ol-layer');
-    const loss = canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context');
-    let restored = false;
-    if (loss && canvas) {
-      const received = new Promise<void>((resolve) =>
-        canvas.addEventListener('webglcontextlost', () => resolve(), { once: true })
-      );
-      loss.loseContext();
-      await received;
-      ensure(layer.pick(map, rotated).hits.length === 0, 'Lost context stayed pickable');
-      await new Promise((resolve) => setTimeout(resolve, 120));
-      const recovered = new Promise<void>((resolve) =>
-        canvas.addEventListener('webglcontextrestored', () => resolve(), { once: true })
-      );
-      loss.restoreContext();
-      await recovered;
-      for (let attempt = 0; attempt < 60 && !restored; attempt++) {
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-        map.renderSync();
-        restored = layer.pick(map, rotated).hits.length === 1;
-      }
-      ensure(restored, 'Current grid was not restored');
-    }
+    const restored = await verifyPickRestore(layer, map, target, rotated);
     return { pick: 'rotation, filter and opacity', restored };
   } finally {
     map.setTarget(undefined);
@@ -147,6 +158,34 @@ async function verifyGridLayer() {
   }
 }
 
+function checkFilteredPick(layer: GridWebGLLayer, map: Map) {
+  const click = (xx: number) => layer.pick(map, map.getPixelFromCoordinate([xx, 50])).hits;
+  ensure(click(99.25)[0]?.cell.id === '0:0', 'Nominal shared half-width did not pick');
+  ensure(click(98.5).length === 0, 'Shared stroke still picked at the full width');
+  ensure(click(100)[0]?.cell.id === '1:0', 'Shared boundary violated half-open cell ownership');
+  layer.setLegendFilter('left');
+  ensure(click(99.25).length === 0, 'A stale frame was used after filtering');
+  map.renderSync();
+  ensure(!click(98.5).length, 'Filtered edge moved into the left cell');
+  ensure(click(100.75)[0]?.cell.id === '0:0', 'Exterior band missed the visible owner');
+}
+function checkOuterSelection(layer: GridWebGLLayer, map: Map) {
+  layer.setExtent([100.25, 20, 120, 80]);
+  map.renderSync();
+  const hit = layer.pick(map, map.getPixelFromCoordinate([100.75, 50])).hits[0];
+  ensure(
+    hit?.cell.id === '0:0' && layer.canSelectCell(hit.cell, hit.featureKey),
+    'Clipped exterior not selectable'
+  );
+  ensure(!layer.canSelectCell(hit.cell, hit.featureKey + '-old'), 'Stale selection key accepted');
+  ensure(
+    !layer.pick(map, map.getPixelFromCoordinate([100, 50])).hits.length,
+    'Picked outside clip'
+  );
+  layer.setExtent(undefined);
+  map.renderSync();
+}
+
 async function verifyStrokePick() {
   const probe = probeWebGL();
   const legend = {
@@ -176,21 +215,14 @@ async function verifyStrokePick() {
     view.setCenter([100, 50]);
     view.setRotation(Math.PI / 4);
     map.renderSync();
-    const click = (xx: number) => layer.pick(map, map.getPixelFromCoordinate([xx, 50])).hits;
-    ensure(click(99.25)[0]?.cell.id === '0:0', 'Nominal shared half-width did not pick');
-    ensure(click(98.5).length === 0, 'Shared stroke still picked at the full width');
-    ensure(click(100)[0]?.cell.id === '1:0', 'Shared boundary violated half-open cell ownership');
-    layer.setLegendFilter('left');
-    ensure(click(98.5).length === 0, 'A stale frame was used after filtering');
-    map.renderSync();
-    ensure(click(98.5)[0]?.cell.id === '0:0', 'Filtered edge did not recover its full width');
-    ensure(click(100.75).length === 0, 'A hidden grid cell was picked');
+    checkFilteredPick(layer, map);
+    checkOuterSelection(layer, map);
     const rotation = view.getRotation();
     const transactions = await verifyStrokeTransactions({ layer, map, target, probe });
     return {
       rotation,
       sharedHalfWidth: 1,
-      exposedWidth: 2,
+      exposedHalfWidth: 1,
       staleFrameIgnored: true,
       transactions,
     };

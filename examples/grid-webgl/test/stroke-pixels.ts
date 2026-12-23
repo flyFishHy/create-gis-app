@@ -1,7 +1,7 @@
-import { aggregateGrid, findGridCell } from '@gis-kit/spatial-analysis';
-import type { GridBounds } from '@gis-kit/spatial-analysis';
+import { findGridCell } from '@gis-kit/spatial-analysis';
+
 import type { GridFrame } from '../../../packages/ol-extensions/dist/grid/grid-frame.js';
-import type { GridRenderer } from '../../../packages/ol-extensions/dist/grid/grid-renderer.js';
+
 import { normalizeGridStyle } from '../../../packages/ol-extensions/dist/grid/grid-style.js';
 import type { NormalGridStyle } from '../../../packages/ol-extensions/dist/grid/grid-style.js';
 import { CHUNK_CAPACITY, layoutGrid } from '../../../packages/ol-extensions/dist/grid/layout.js';
@@ -10,37 +10,10 @@ import {
   packPalette,
 } from '../../../packages/ol-extensions/dist/grid/palette.js';
 
-type Point = readonly [number, number];
-type Frame = (rotation: number, ratio: number, clip?: GridBounds) => GridFrame;
-type Inputs = { renderer: GridRenderer; gl: WebGL2RenderingContext; frame: Frame };
-const crs = 'EPSG:3857';
-
-function assert(value: unknown, message: string): asserts value {
-  if (!value) throw new Error(message);
-}
-
-function fixture(points: readonly (readonly [number, number, number?])[]) {
-  return aggregateGrid(
-    {
-      kind: 'xy',
-      crs,
-      points: points.map(([xx, yy, rule]) => ({
-        x: 10 * xx + 5,
-        y: 10 * yy + 5,
-        properties: { rule },
-      })),
-    },
-    { grid: { crs, cellSize: 10 }, metrics: [{ id: 'rule', field: 'rule', operation: 'avg' }] }
-  );
-}
-
-function readFrame(gl: WebGL2RenderingContext) {
-  const width = gl.drawingBufferWidth;
-  const height = gl.drawingBufferHeight;
-  const data = new Uint8Array(width * height * 4);
-  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, data);
-  return { width, height, data };
-}
+import { assert, fixture, readFrame, strokes } from './stroke-fixture.js';
+import type { Point, Inputs } from './stroke-fixture.js';
+import { verifyAlignment } from './stroke-alignment.js';
+import { verifyCorners } from './stroke-corners.js';
 
 function measureStrip(
   gl: WebGL2RenderingContext,
@@ -82,10 +55,6 @@ function measureStrip(
     maxAlpha,
     centerBins: Array.from(samples),
   };
-}
-
-function strokes(width: number, opacity: number) {
-  return { strokeWidth: width, fillOpacity: 0, strokeColor: '#fff', strokeOpacity: opacity };
 }
 
 function targetWidth(actual: number, expected: number, tolerance: number, label: string) {
@@ -266,6 +235,8 @@ async function verifyJunctions({ renderer, gl, frame }: Inputs) {
 
 export async function verifyStrokePixels(inputs: Inputs) {
   return {
+    alignment: await verifyAlignment(inputs),
+    corners: await verifyCorners(inputs),
     phases: await verifyPhases(inputs),
     filters: await verifyFilters(inputs),
     chunk: await verifyChunk(inputs),

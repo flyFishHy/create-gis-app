@@ -16,6 +16,7 @@ export interface GridChunk {
 }
 
 export interface GridLayout {
+  readonly cellSize: number;
   readonly rows: Uint32Array;
   readonly instances: Uint32Array;
   readonly geometry: Float32Array;
@@ -151,5 +152,5 @@ export async function layoutGrid(result: GridResult, signal?: AbortSignal): Prom
     }
     chunks.push({ first, count, bounds });
   }
-  return { rows, instances, chunks, geometry };
+  return { rows, instances, chunks, geometry, cellSize: result.grid.cellSize };
 }
