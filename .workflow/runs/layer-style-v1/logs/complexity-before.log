@@ -1,0 +1,82 @@
+{"startedAt":"2026-12-24T11:46:38.669Z","finishedAt":"2026-12-24T11:46:49.121Z","method":"pnpm exec eslint --rule \"complexity:[warn,10]\" --rule \"max-depth:[warn,3]\" --rule \"max-lines-per-function:[warn,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[warn,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[warn,4]\" --rule \"no-nested-ternary:warn\" --rule \"max-nested-callbacks:[warn,3]\" packages/adapter-ol/src/tools/*.ts packages/adapter-ol/src/layers/geojson/*.ts packages/adapter-ol/test/tools/tool-result*.ts packages/adapter-ol/test/integration.test.ts","cwd":".","exitCode":0,"scope":"root"}
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\layers\geojson\geojson-layer.ts
+  16:8  warning  Async function 'createGeoJSONLayer' has too many lines (99). Maximum allowed is 50  max-lines-per-function
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\layers\geojson\vector-properties.ts
+   51:8   warning  Function 'createVectorProperties' has too many lines (198). Maximum allowed is 50    max-lines-per-function
+   51:8   warning  Function 'createVectorProperties' has too many parameters (6). Maximum allowed is 4  max-params
+  176:3   warning  Function 'styleGeometry' has a complexity of 13. Maximum allowed is 10               complexity
+  184:9   warning  Do not nest ternary expressions                                                      no-nested-ternary
+  186:13  warning  Do not nest ternary expressions                                                      no-nested-ternary
+  255:1   warning  Function 'timestampValue' has a complexity of 14. Maximum allowed is 10              complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\layers\geojson\vector-search.ts
+  33:8   warning  Function 'registerVectorSearch' has too many lines (57). Maximum allowed is 50     max-lines-per-function
+  33:8   warning  Function 'registerVectorSearch' has too many parameters (5). Maximum allowed is 4  max-params
+  43:5   warning  Async method 'search' has a complexity of 21. Maximum allowed is 10                complexity
+  57:26  warning  Do not nest ternary expressions                                                    no-nested-ternary
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\layers\geojson\vector-styling.ts
+  144:8  warning  Function 'createVectorStyling' has too many lines (92). Maximum allowed is 50  max-lines-per-function
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\install-ol-tools.ts
+   58:8   warning  Function 'installOLTools' has too many lines (616). Maximum allowed is 50    max-lines-per-function
+  383:5   warning  Async method 'importResults' has a complexity of 11. Maximum allowed is 10   complexity
+  383:20  warning  Async method 'importResults' has too many lines (66). Maximum allowed is 50  max-lines-per-function
+  420:1   warning  File has too many lines (670). Maximum allowed is 400                        max-lines
+  485:19  warning  Arrow function has too many lines (126). Maximum allowed is 50               max-lines-per-function
+  492:9   warning  Method 'activate' has too many lines (114). Maximum allowed is 50            max-lines-per-function
+  537:39  warning  Async arrow function has too many lines (66). Maximum allowed is 50          max-lines-per-function
+  537:59  warning  Async arrow function has a complexity of 15. Maximum allowed is 10           complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\measurement-display.ts
+   56:8   warning  Function 'createToolStyles' has too many lines (52). Maximum allowed is 50            max-lines-per-function
+  226:1   warning  Function 'placeLabelNearAnchor' has too many lines (61). Maximum allowed is 50        max-lines-per-function
+  226:1   warning  Function 'placeLabelNearAnchor' has too many parameters (6). Maximum allowed is 4     max-params
+  226:1   warning  Function 'placeLabelNearAnchor' has a complexity of 20. Maximum allowed is 10         complexity
+  288:8   warning  Function 'updateMeasurementLabels' has too many lines (118). Maximum allowed is 50    max-lines-per-function
+  288:8   warning  Function 'updateMeasurementLabels' has too many parameters (6). Maximum allowed is 4  max-params
+  288:8   warning  Function 'updateMeasurementLabels' has a complexity of 34. Maximum allowed is 10      complexity
+  309:9   warning  Blocks are nested too deeply (4). Maximum allowed is 3                                max-depth
+  319:11  warning  Blocks are nested too deeply (5). Maximum allowed is 3                                max-depth
+  375:29  warning  Arrow function has a complexity of 11. Maximum allowed is 10                          complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\tool-data.ts
+  9:8  warning  Function 'writeToolFeatures' has too many parameters (5). Maximum allowed is 4  max-params
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\tool-interaction-session.ts
+  31:5  warning  Method 'start' has too many parameters (5). Maximum allowed is 4  max-params
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\tool-measurement.ts
+  9:8  warning  Function 'calculateToolMetric' has too many lines (56). Maximum allowed is 50  max-lines-per-function
+  9:8  warning  Function 'calculateToolMetric' has a complexity of 20. Maximum allowed is 10   complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\tool-result-index.ts
+  12:8  warning  Function 'createToolResultIndex' has too many lines (65). Maximum allowed is 50  max-lines-per-function
+  27:3  warning  Function 'sync' has a complexity of 13. Maximum allowed is 10                    complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\tool-targets.ts
+  16:8   warning  Function 'toolTargets' has too many lines (137). Maximum allowed is 50  max-lines-per-function
+  20:25  warning  Arrow function has a complexity of 21. Maximum allowed is 10            complexity
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\test\integration.test.ts
+   118:94   warning  Async arrow function has too many lines (84). Maximum allowed is 50   max-lines-per-function
+   242:80   warning  Async arrow function has too many lines (77). Maximum allowed is 50   max-lines-per-function
+   320:93   warning  Async arrow function has too many lines (102). Maximum allowed is 50  max-lines-per-function
+   414:1    warning  File has too many lines (1540). Maximum allowed is 400                max-lines
+   503:123  warning  Async arrow function has too many lines (53). Maximum allowed is 50   max-lines-per-function
+   557:103  warning  Async arrow function has too many lines (71). Maximum allowed is 50   max-lines-per-function
+   630:103  warning  Async arrow function has too many lines (68). Maximum allowed is 50   max-lines-per-function
+   793:117  warning  Async arrow function has a complexity of 18. Maximum allowed is 10    complexity
+   840:75   warning  Async arrow function has too many lines (89). Maximum allowed is 50   max-lines-per-function
+   930:93   warning  Async arrow function has too many lines (71). Maximum allowed is 50   max-lines-per-function
+  1002:105  warning  Async arrow function has too many lines (117). Maximum allowed is 50  max-lines-per-function
+  1120:76   warning  Async arrow function has too many lines (67). Maximum allowed is 50   max-lines-per-function
+  1189:90   warning  Async arrow function has too many lines (66). Maximum allowed is 50   max-lines-per-function
+  1257:105  warning  Async arrow function has too many lines (57). Maximum allowed is 50   max-lines-per-function
+  1340:3    warning  Async arrow function has too many lines (80). Maximum allowed is 50   max-lines-per-function
+  1423:87   warning  Async arrow function has too many lines (108). Maximum allowed is 50  max-lines-per-function
+
+✖ 54 problems (0 errors, 54 warnings)
+

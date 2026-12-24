@@ -1,0 +1,189 @@
+{
+  "taskId": "T-002",
+  "attempt": 2,
+  "timestamp": "2026-12-24T11:53:51.836Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0, Vitest 5.1 jsdom, Chrome 159 1280x800 DPR 1 Vite localhost，见日志",
+  "snapshot": {
+    "head": "14fd1925d90ea452c0c4f90a4281b6e53312af36",
+    "branch": "main",
+    "scope": "packages, examples, scripts, doc, README, TS/JS/JSON/YAML & pnpm config (excludes workflow, skills, ignored outputs)",
+    "existingChanges": [
+      {
+        "path": "packages/adapter-ol/src/layers/common/layer-binding.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-styling.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/install-ol-tools.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/measurement-display.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-index.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      { "path": "packages/adapter-ol/src/tools/tool-targets.ts", "type": " M", "owner": "agent" },
+      { "path": "packages/adapter-ol/test/integration.test.ts", "type": " M", "owner": "agent" },
+      { "path": "doc/layer-style-management-refactor-v1.md", "type": "??", "owner": "user" },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-default-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-fixture.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-style.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-theme.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+        "type": "??",
+        "owner": "agent"
+      }
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "3e63aa41f942af34e7be4eef3844af228c3ef06cf35b88efe10636577ca65c77",
+      "ref": "fingerprints/3e63aa41f942af34e7be4eef3844af228c3ef06cf35b88efe10636577ca65c77.txt"
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-006",
+      "required": true,
+      "method": "pnpm exec vitest run packages/adapter-ol/test/tools packages/adapter-ol/test/integration.test.ts packages/adapter-ol/test/thematic-editor.test.ts --exclude packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:53:07.901Z",
+      "finishedAt": "2026-12-24T11:53:15.622Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\n\n\n Test Files  5 passed (5)\n      Tests  47 passed | 3 skipped (50)\n   Start at  19:53:08\n   Duration  6.76s (environment 49%, import 26%, tests 16%, transform 9%)",
+      "evidence": ["logs/b2-test.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-007",
+      "required": true,
+      "method": "pnpm exec eslint packages/adapter-ol/src/tools/*.ts packages/adapter-ol/src/layers/common/layer-binding.ts packages/adapter-ol/src/layers/geojson/*.ts packages/adapter-ol/test/tools/tool-result*.ts packages/adapter-ol/test/integration.test.ts --max-warnings 0",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:53:32.177Z",
+      "finishedAt": "2026-12-24T11:53:35.391Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/b2-lint.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-008",
+      "required": true,
+      "method": "pnpm --filter @gis-kit/adapter-ol typecheck && pnpm exec tsc --noEmit -p tsconfig.test.json",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:53:21.210Z",
+      "finishedAt": "2026-12-24T11:53:32.176Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "$ tsc -b tsconfig.json --pretty false",
+      "evidence": ["logs/b2-types.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-009",
+      "required": true,
+      "method": "node --input-type=commonjs - body < .workflow/runs/layer-style-v1/browser.cjs.txt",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:53:15.623Z",
+      "finishedAt": "2026-12-24T11:53:21.209Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "http://127.0.0.1:5187/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 body\n{\"viewport\":[1280,800,1],\"webgl2\":true,\"count\":2,\"same\":true,\"width\":5,\"color\":\"#ef4444\",\"overlays\":2,\"listeners\":6,\"writes\":0,\"scans\":0,\"events\":0,\"times\":[],\"disposed\":{\"overlays\":0,\"listeners\":0},\"errors\":[]}",
+      "evidence": ["logs/b2-preview.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-010",
+      "required": true,
+      "method": "git diff、未跟踪清单与逐项自审",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:53:51.836Z",
+      "finishedAt": "2026-12-24T11:53:51.836Z",
+      "exitCode": null,
+      "status": "PASS",
+      "summary": "按符号复核默认色、epoch 回滚、样式释放和并发写顺序。严格增量诊断回到 54，见 logs/b2-strict.log。无新违规，认知复杂度人工复核。",
+      "evidence": ["results/T-002/result.md"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-002",
+      "status": "PASS",
+      "checkIds": ["TC-006", "TC-007", "TC-008", "TC-009", "TC-010"],
+      "expected": "T01–09/17 主体服从图层，测量保留装饰且正确解绑，默认色具备并发和回滚保护",
+      "actual": "47 通过，3 原跳过，Chrome 主线红色 5 px、标签 2，销毁清零",
+      "evidence": [
+        "logs/b2-test.log",
+        "logs/b2-lint.log",
+        "logs/b2-types.log",
+        "logs/b2-preview.log",
+        "results/T-002/result.md"
+      ]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "conclusion": "PASS",
+  "retry": {
+    "failureKey": "CODE-001/004",
+    "hypothesis": "拆开职责以消除新增复杂度",
+    "change": "themeWriter、lastStroke、angleStyle 和 checkAngle"
+  }
+}

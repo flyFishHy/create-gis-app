@@ -1,0 +1,10 @@
+{"startedAt":"2026-12-24T11:57:30.679Z","finishedAt":"2026-12-24T11:57:50.636Z","method":"pnpm exec vitest run packages/ui-vue/test/layer-style-editor.test.ts packages/ui-vue/test/ol-tools-ui.test.ts packages/ui-vue/test/workspace-config.test.ts packages/ol-vue/test/workspace-workflow.test.ts packages/ol-vue/test/tool-workspace.test.ts packages/core/test/layer-updates.test.ts packages/core/test/layer-update-plan.test.ts packages/core/test/app-state.test.ts","cwd":".","exitCode":0,"scope":"root"}
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  8 passed (8)
+      Tests  42 passed (42)
+   Start at  19:57:31
+   Duration  18.90s (import 47%, environment 33%, transform 13%, tests 8%)
+

@@ -1,0 +1,17 @@
+{"startedAt":"2026-12-24T12:28:08.864Z","finishedAt":"2026-12-24T12:28:53.452Z","method":"pnpm check","cwd":".","exitCode":1,"scope":"root"}
+Quality lint found 265 errors and 59 warnings.
+Checking formatting...
+
+$ pnpm lint && pnpm lint:quality:check && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+$ eslint . --max-warnings 0
+$ node scripts/check-quality.mjs
+$ prettier "**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}" --check
+[warn] .workflow/runs/005-grid-webgl-layer/correctness-preview.json
+[warn] .workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json
+[warn] .workflow/runs/005-grid-webgl-layer/native-verify-final.json
+[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json
+[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview.json
+[warn] .workflow/runs/layer-style-v1/preview.html
+[warn] Code style issues found in 6 files. Run Prettier with --write to fix.
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

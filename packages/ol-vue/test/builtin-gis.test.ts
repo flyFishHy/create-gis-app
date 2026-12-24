@@ -4,11 +4,14 @@ import { flushPromises } from '@vue/test-utils';
 import Draw from 'ol/interaction/Draw.js';
 import Modify from 'ol/interaction/Modify.js';
 import Feature from 'ol/Feature.js';
+import { asArray } from 'ol/color.js';
+import MultiPoint from 'ol/geom/MultiPoint.js';
 import LineString from 'ol/geom/LineString.js';
 import Point from 'ol/geom/Point.js';
 import Polygon from 'ol/geom/Polygon.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import CircleStyle from 'ol/style/Circle.js';
+import type Style from 'ol/style/Style.js';
 import type { StyleFunction } from 'ol/style/Style.js';
 import { createGISApp } from '@gis-kit/gis-core';
 import { createOLAdapter, useOLMap, useOLTools } from '../../adapter-ol/src/index.js';
@@ -204,6 +207,59 @@ it('respects tools:false and explicit properties/status configuration without UI
   }
 });
 
+function rgba(color: unknown) {
+  return typeof color === 'string' ? asArray(color) : color;
+}
+
+interface ResultSymbol {
+  feature: Feature;
+  layer: VectorLayer;
+}
+function expectResultColors({ feature, layer }: ResultSymbol, color: number[], resolution: number) {
+  const toolId: string = feature.get('gisToolId');
+  const drawing = toolId.startsWith('draw-');
+  const override = feature.getStyleFunction();
+  expect(Boolean(override)).toBe(!drawing);
+  const resolve = override ?? layer.getStyleFunction();
+  if (!resolve) throw Error('Missing result renderer');
+  const value = resolve(feature, resolution);
+  if (!value) throw Error('Expected visible result');
+  const styles = Array.isArray(value) ? value : [value];
+  const body = styles.find(
+    (style) => style.getGeometryFunction()(feature) === feature.getGeometry()
+  );
+  if (!body) throw Error('Missing result body');
+  const vertex = styles.find((style) => style.getGeometryFunction()(feature) instanceof MultiPoint);
+  expect(Boolean(vertex)).toBe(!drawing);
+  if (drawing) expect(styles).toHaveLength(1);
+  checkResultPaint(body, vertex, feature, color);
+  if (toolId === 'measure-angle') {
+    const arc = styles.find((style) => style.getGeometry() instanceof LineString);
+    expect(rgba(arc?.getStroke()?.getColor())).toEqual(color);
+  }
+}
+function expectMarkerColor(symbol: Style, color: number[]) {
+  const marker = symbol.getImage();
+  if (!(marker instanceof CircleStyle)) throw Error('Missing result marker');
+  expect(rgba(marker.getFill()?.getColor())).toEqual(color);
+  expect(rgba(marker.getStroke()?.getColor())).toEqual(color);
+}
+
+function checkResultPaint(
+  body: Style,
+  vertex: Style | undefined,
+  feature: Feature,
+  color: number[]
+) {
+  const geometry = feature.getGeometry();
+  expect(rgba(body.getStroke()?.getColor())).toEqual(color);
+  if (geometry instanceof Polygon) {
+    expect(rgba(body.getFill()?.getColor())).toEqual([...color.slice(0, 3), 0.16]);
+  }
+  const marker = geometry instanceof Point ? body : vertex;
+  if (marker) expectMarkerColor(marker, color);
+}
+
 it('themes drawing and measurement sketches, results, and edit handles', async () => {
   vi.stubGlobal(
     'ResizeObserver',
@@ -282,7 +338,7 @@ it('themes drawing and measurement sketches, results, and edit handles', async (
         expect(arc?.getStroke()?.getColor()).toEqual(color);
       }
     };
-    const results: Feature[] = [];
+    const results: ResultSymbol[] = [];
     for (const [toolId, geometry] of cases) {
       await app.interactions.activateTool(toolId);
       const draw = map
@@ -306,10 +362,11 @@ it('themes drawing and measurement sketches, results, and edit handles', async (
         .getArray()
         .find((item) => item.get('gisLayerId') === `ol-tools:${toolId}`) as VectorLayer;
       const result = layer.getSource()!.getFeatures()[0]!;
-      expectColors(result.getStyleFunction()!, result, [8, 135, 90, 1], toolId === 'measure-angle');
-      results.push(result);
+      const entry = { feature: result, layer };
+      expectResultColors(entry, [8, 135, 90, 1], map.getView().getResolution()!);
+      results.push(entry);
     }
-    useOLTools(app).select(String(results[0]!.getId()));
+    useOLTools(app).select(String(results[0]!.feature.getId()));
     await app.interactions.activateTool('modify-result');
     const modify = map
       .getInteractions()
@@ -317,12 +374,7 @@ it('themes drawing and measurement sketches, results, and edit handles', async (
       .find((item) => item instanceof Modify)!;
     const expectUpdatedColors = () => {
       for (const result of results) {
-        expectColors(
-          result.getStyleFunction()!,
-          result,
-          [105, 68, 175, 1],
-          result.get('gisToolId') === 'measure-angle'
-        );
+        expectResultColors(result, [105, 68, 175, 1], map.getView().getResolution()!);
       }
       expectColors(modify.getOverlay().getStyleFunction()!, new Feature(point), [105, 68, 175, 1]);
     };

@@ -1,0 +1,35 @@
+{"startedAt":"2026-12-24T12:31:03.252Z","finishedAt":"2026-12-24T12:32:55.815Z","method":"pnpm test","cwd":".","exitCode":1,"scope":"root"}
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+ ❯ packages/ol-vue/test/builtin-gis.test.ts (3 tests | 1 failed) 1796ms
+   × themes drawing and measurement sketches, results, and edit handles 477ms
+
+ Test Files  1 failed | 82 passed (83)
+      Tests  1 failed | 518 passed | 3 skipped (522)
+   Start at  20:31:09
+   Duration  106.15s (import 42%, environment 41%, tests 11%, transform 5%)
+
+Environment  jsdom was created 83 times · 277.84s total, 41% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+$ vitest run
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/ol-vue/test/builtin-gis.test.ts > themes drawing and measurement sketches, results, and edit handles
+TypeError: style is not a function
+ ❯ expectColors packages/ol-vue/test/builtin-gis.test.ts:268:22
+    266|       angle = false
+    267|     ) => {
+    268|       const styles = style(feature, map.getView().getResolution()!);
+       |                      ^
+    269|       expect(Array.isArray(styles)).toBe(true);
+    270|       const [shape, vertex, arc] = Array.isArray(styles) ? styles : [];
+ ❯ packages/ol-vue/test/builtin-gis.test.ts:309:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+[ELIFECYCLE] Test failed. See above for more details.

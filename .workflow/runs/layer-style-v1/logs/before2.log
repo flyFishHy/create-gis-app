@@ -1,0 +1,8 @@
+{"startedAt":"2026-12-24T11:43:31.199Z","finishedAt":"2026-12-24T11:43:58.465Z","method":"node --input-type=commonjs - before < .workflow/runs/layer-style-v1/browser.cjs.txt","cwd":".","exitCode":0,"scope":"root"}
+19:43:35 [vite] (client) Re-optimizing dependencies because lockfile has changed
+19:43:36 [vite] (client) [optimizer] scanning dependencies...
+19:43:45 [vite] (client) [optimizer] bundling dependencies...
+http://127.0.0.1:5187/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 before
+{"viewport":[1280,800,1],"webgl2":true,"count":10001,"same":true,"width":2,"color":[59,130,246,1],"overlays":2,"listeners":6,"writes":0,"scans":0,"events":0,"times":[22.90000009536743,20,28.200000047683716,15.699999809265137,20.300000190734863,14.5,16.399999856948853,15.799999952316284,24.59999990463257,21.100000143051147,19.5,23.5,26.699999809265137,20.40000009536743,31.5,17.59999990463257,16.200000047683716,20.200000047683716,16.90000009536743,15.599999904632568],"median":20.100000023841858,"p95":28.200000047683716,"disposed":{"overlays":0,"listeners":0},"errors":[]}
+
+Failed to load resource: the server responded with a status of 404 (Not Found)

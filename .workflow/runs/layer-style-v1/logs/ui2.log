@@ -1,0 +1,46 @@
+{"startedAt":"2026-12-24T12:28:31.625Z","finishedAt":"2026-12-24T12:28:56.311Z","method":"node --input-type=commonjs - ui2 < .workflow/runs/layer-style-v1/ui-2.cjs.txt","cwd":".","exitCode":1,"scope":"root"}
+http://127.0.0.1:5189/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 ui2
+{ x: 220, y: 101, width: 820, height: 670 }
+Draw point
+No layers
+
+Add layers to manage their order, visibility and opacity here.
+
+Legend
+0
+No legend definitions
+
+Add a legend from Style settings in the layer manager.
+
+No searchable layers
+Choose time
+Zoom in
+Zoom out
+More
+⇧
+Properties
+×
+No Feature Selected
+
+Click any sensor, pipeline, or zone on the map, or use drawing tools above to create new spatial features.
+
+Zoom
+15
+Scale
+1:17,062
+Projection
+EPSG:3857
+Coordinates
+--
+
+locator.click: Timeout 7500ms exceeded.
+Call log:
+  - waiting for locator('button[aria-label="Draw point"]').first()
+
+    at draw ([stdin]:31:22)
+    at async [stdin]:52:49 {
+  log: [
+    `  - waiting for locator('button[aria-label="Draw point"]').first()`
+  ],
+  name: 'TimeoutError'
+}

@@ -1,0 +1,11 @@
+{"startedAt":"2026-12-24T12:29:25.375Z","finishedAt":"2026-12-24T12:29:40.108Z","method":"pnpm format:check","cwd":".","exitCode":1,"scope":"root"}
+Checking formatting...
+
+$ prettier "**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}" --check
+[warn] .workflow/runs/005-grid-webgl-layer/correctness-preview.json
+[warn] .workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json
+[warn] .workflow/runs/005-grid-webgl-layer/native-verify-final.json
+[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json
+[warn] .workflow/runs/005-grid-webgl-layer/runtime-preview.json
+[warn] Code style issues found in 5 files. Run Prettier with --write to fix.
+[ELIFECYCLE] Command failed with exit code 1.

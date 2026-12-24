@@ -1,0 +1,4 @@
+{"startedAt":"2026-12-24T12:01:50.837Z","finishedAt":"2026-12-24T12:02:05.313Z","method":"pnpm exec eslint packages/adapter-ol/src/tools/*.ts packages/adapter-ol/src/layers/common/layer-binding.ts packages/adapter-ol/src/layers/geojson/*.ts packages/adapter-ol/test/tools/tool-result*.ts packages/adapter-ol/test/integration.test.ts --max-warnings 0 && pnpm lint:quality:check","cwd":".","exitCode":0,"scope":"root"}
+Quality lint found 265 errors and 59 warnings.
+
+$ node scripts/check-quality.mjs

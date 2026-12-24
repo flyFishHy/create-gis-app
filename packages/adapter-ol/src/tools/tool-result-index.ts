@@ -1,3 +1,4 @@
+import { runCleanups } from '../lifecycle/run-cleanups.js';
 import type Feature from 'ol/Feature.js';
 import type GeoJSON from 'ol/format/GeoJSON.js';
 import type { WritableVectorTarget } from '../layers/common/layer-binding.js';
@@ -12,16 +13,16 @@ export interface ToolResultEntry {
 export function createToolResultIndex(
   format: GeoJSON,
   callbacks: {
-    updated(entry: ToolResultEntry, changedFeature: boolean): void;
-    removed(id: string): void;
+    updated(entry: ToolResultEntry, previous?: ToolResultEntry): void;
+    removed(entry: ToolResultEntry): void;
     changed(): void;
   }
 ) {
   const results = new Map<string, ToolResultEntry>();
 
-  function remove(id: string) {
-    results.delete(id);
-    callbacks.removed(id);
+  function remove(entry: ToolResultEntry) {
+    results.delete(entry.result.id);
+    callbacks.removed(entry);
   }
 
   function sync(target: WritableVectorTarget, projection: string) {
@@ -50,22 +51,24 @@ export function createToolResultIndex(
       };
       const entry = { target, feature, result };
       results.set(id, entry);
-      callbacks.updated(entry, old?.feature !== feature);
+      callbacks.updated(entry, old);
     }
     for (const [id, entry] of results) {
       if (entry.target.layer === target.layer && !present.has(id)) {
-        remove(id);
+        remove(entry);
       }
     }
     callbacks.changed();
   }
 
-  function removeTarget(target: WritableVectorTarget): void {
-    for (const [id, entry] of results) {
-      if (entry.target === target) {
-        remove(id);
-      }
+  function release(entries: ToolResultEntry[]) {
+    const errors = runCleanups(entries.map((entry) => () => remove(entry)));
+    if (errors.length) {
+      throw new AggregateError(errors, 'Could not release tool results.');
     }
+  }
+  function removeTarget(target: WritableVectorTarget): void {
+    release([...results.values()].filter((entry) => entry.target === target));
     callbacks.changed();
   }
 
@@ -75,6 +78,6 @@ export function createToolResultIndex(
     values: () => results.values(),
     sync,
     removeTarget,
-    clear: () => results.clear(),
+    clear: () => release([...results.values()]),
   };
 }

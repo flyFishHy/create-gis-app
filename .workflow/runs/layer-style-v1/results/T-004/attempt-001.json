@@ -1,0 +1,192 @@
+{
+  "taskId": "T-004",
+  "attempt": 1,
+  "timestamp": "2026-12-24T11:59:51.477Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0, Vitest 5.1 jsdom, Chrome 159 1280x800 DPR 1 Vite localhost，见日志",
+  "snapshot": {
+    "head": "14fd1925d90ea452c0c4f90a4281b6e53312af36",
+    "branch": "main",
+    "scope": "packages, examples, scripts, doc, README, TS/JS/JSON/YAML & pnpm config (excludes workflow, skills, ignored outputs)",
+    "existingChanges": [
+      { "path": "doc/runtime-api.md", "type": " M", "owner": "agent" },
+      {
+        "path": "packages/adapter-ol/src/layers/common/layer-binding.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-styling.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/install-ol-tools.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/measurement-display.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-index.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      { "path": "packages/adapter-ol/src/tools/tool-targets.ts", "type": " M", "owner": "agent" },
+      { "path": "packages/adapter-ol/test/integration.test.ts", "type": " M", "owner": "agent" },
+      { "path": "doc/layer-style-management-refactor-v1.md", "type": "??", "owner": "user" },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-default-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-visibility.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-fixture.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-style.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-theme.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      { "path": "packages/ol-vue/test/tool-workspace.test.ts", "type": "??", "owner": "agent" }
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "f199d48311d3e8e67db1138fee1416bb41d968ad3c37bd7c6391264bd28ccadb",
+      "ref": "fingerprints/f199d48311d3e8e67db1138fee1416bb41d968ad3c37bd7c6391264bd28ccadb.txt"
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-016",
+      "required": true,
+      "method": "pnpm exec vitest run packages/ui-vue/test/layer-style-editor.test.ts packages/ui-vue/test/ol-tools-ui.test.ts packages/ui-vue/test/workspace-config.test.ts packages/ol-vue/test/workspace-workflow.test.ts packages/ol-vue/test/tool-workspace.test.ts packages/core/test/layer-updates.test.ts packages/core/test/layer-update-plan.test.ts packages/core/test/app-state.test.ts",
+      "cwd": ".",
+      "scope": "D 编辑、导出与性能回归",
+      "startedAt": "2026-12-24T11:57:30.679Z",
+      "finishedAt": "2026-12-24T11:57:50.636Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\n\n\n Test Files  8 passed (8)\n      Tests  42 passed (42)\n   Start at  19:57:31\n   Duration  18.90s (import 47%, environment 33%, transform 13%, tests 8%)",
+      "evidence": ["logs/d-test.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-017",
+      "required": true,
+      "method": "pnpm exec eslint packages/ol-vue/test/tool-workspace.test.ts --max-warnings 0",
+      "cwd": ".",
+      "scope": "D 编辑、导出与性能回归",
+      "startedAt": "2026-12-24T11:57:50.637Z",
+      "finishedAt": "2026-12-24T11:57:56.632Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/d-lint.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-018",
+      "required": true,
+      "method": "pnpm exec tsc --noEmit -p tsconfig.test.json",
+      "cwd": ".",
+      "scope": "D 编辑、导出与性能回归",
+      "startedAt": "2026-12-24T11:57:56.633Z",
+      "finishedAt": "2026-12-24T11:58:08.986Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/d-types.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-019",
+      "required": true,
+      "method": "node --input-type=commonjs - after < .workflow/runs/layer-style-v1/browser.cjs.txt",
+      "cwd": ".",
+      "scope": "D 编辑、导出与性能回归",
+      "startedAt": "2026-12-24T11:58:08.987Z",
+      "finishedAt": "2026-12-24T11:58:15.859Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "\":0,\"scans\":0,\"events\":0,\"times\":[28.09999990463257,24.09999990463257,32.80000019073486,13.199999809265137,13.100000143051147,15.599999904632568,22.5,20.5,29,16.200000047683716,15,15,14.700000047683716,13.5,23.09999990463257,15.100000143051147,22.699999809265137,15,15.5,14.100000143051147],\"median\":15.549999952316284,\"p95\":29,\"disposed\":{\"overlays\":0,\"listeners\":0},\"errors\":[]}",
+      "evidence": ["logs/d-preview.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-020",
+      "required": true,
+      "method": "git diff、未跟踪清单与逐项自审",
+      "cwd": ".",
+      "scope": "D 编辑、导出与性能回归",
+      "startedAt": "2026-12-24T11:59:51.477Z",
+      "finishedAt": "2026-12-24T11:59:51.477Z",
+      "exitCode": null,
+      "status": "PASS",
+      "summary": "检查真实 mount、冲突重载与恢复后测量 Feature 样式。文档与公开 API 对齐。",
+      "evidence": ["results/T-004/result.md"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-004",
+      "status": "PASS",
+      "checkIds": ["TC-016", "TC-017", "TC-018", "TC-019", "TC-020"],
+      "expected": "T13/15/16 弹窗影响真实渲染，导出重建符合策略，记录性能及迁移说明",
+      "actual": "下游 42 通过，10001 条预热后中位 15.55 ms、P95 29 ms，无写入、重扫或 Feature 替换",
+      "evidence": [
+        "logs/d-test.log",
+        "logs/d-lint.log",
+        "logs/d-types.log",
+        "logs/d-preview.log",
+        "results/T-004/result.md"
+      ]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "conclusion": "PASS",
+  "retry": null
+}

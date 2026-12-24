@@ -1,0 +1,20 @@
+{"startedAt":"2026-12-24T12:01:42.704Z","finishedAt":"2026-12-24T12:01:45.885Z","method":"pnpm exec eslint --config eslint.quality.config.js --fix packages/adapter-ol/src/layers/geojson/geojson-layer.ts packages/adapter-ol/src/layers/geojson/vector-styling.ts packages/adapter-ol/src/tools/install-ol-tools.ts packages/adapter-ol/src/tools/measurement-display.ts packages/adapter-ol/src/tools/tool-default-style.ts packages/adapter-ol/src/tools/tool-result-index.ts packages/adapter-ol/src/tools/tool-result-style.ts packages/adapter-ol/src/tools/tool-result-visibility.ts packages/adapter-ol/src/tools/tool-targets.ts","cwd":".","exitCode":0,"scope":"root"}
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\install-ol-tools.ts
+   61:8   warning  Function 'installOLTools' has too many lines (636). Maximum allowed is 100  max-lines-per-function
+  499:19  warning  Arrow function has too many lines (131). Maximum allowed is 100             max-lines-per-function
+  506:9   warning  Method 'activate' has too many lines (119). Maximum allowed is 100          max-lines-per-function
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\measurement-display.ts
+  222:1   warning  Function 'placeLabelNearAnchor' has too many parameters (6). Maximum allowed is 5     @typescript-eslint/max-params
+  284:8   warning  Function 'updateMeasurementLabels' has too many lines (118). Maximum allowed is 100   max-lines-per-function
+  284:8   warning  Function 'updateMeasurementLabels' has too many parameters (6). Maximum allowed is 5  @typescript-eslint/max-params
+  284:8   warning  Function 'updateMeasurementLabels' has a complexity of 34. Maximum allowed is 20      complexity
+  315:11  warning  Blocks are nested too deeply (5). Maximum allowed is 4                                max-depth
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\adapter-ol\src\tools\tool-targets.ts
+  18:8   warning  Function 'toolTargets' has too many lines (145). Maximum allowed is 100  max-lines-per-function
+  23:25  warning  Arrow function has a complexity of 21. Maximum allowed is 20             complexity
+
+✖ 10 problems (0 errors, 10 warnings)
+

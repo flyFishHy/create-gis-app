@@ -454,6 +454,29 @@ Write access belongs to the original inline GeoJSON layer, source, and DataSet
 instances. Removing and recreating the DataSet under the same ID or replacing the
 layer's native source does not transfer write access.
 
+**Result appearance.** Completed drawings and measurements use the destination
+layer's current symbol and thematic rules, including for existing features.
+Drawings show control points only during editing. Measurement vertices and
+angle arcs follow the resolved stroke. Labels follow visibility, time and legend
+filters, and disappear at zero layer opacity. Changing a fill or stroke's alpha
+alone keeps labels visible. Selection highlighting remains separate.
+
+Default result layers start with `--gis-map-measurement-color` (fallback
+`#3b82f6`). They follow token changes until the first successful base-style
+write, even a width-only change. Recreating a default layer starts fresh.
+Explicit targets keep their own styles. To retain the former uniform tool
+color, configure it on a dedicated target. A style patch replaces the style
+object. Spread `layer.style` first to keep other resolved settings.
+
+**Saving and restoring.** Default groups are transient and excluded from
+workspace scenes. `exportResults()` transfers geometry and metrics without
+appearance. Imported features use the destination style. For persistent results
+use an explicit writable layer (angle has no configurable target).
+`captureWorkspaceConfig(app, { mode: 'initial-config-only' })` keeps current
+styles on original layers but can retain the initial source data. Use
+`captureWorkspaceConfig(app, { mode: 'runtime-scene', dataPolicy: 'inline-live' })`
+or `app.exportScene({ dataPolicy: 'inline-live' })` to include current inline data.
+
 Cancelling an unfinished Modify gesture restores the original geometry.
 A valid drawing that has reached `drawend` may finish creating its first result
 layer after the user switches tools. `clear()` waits for these pending drawing

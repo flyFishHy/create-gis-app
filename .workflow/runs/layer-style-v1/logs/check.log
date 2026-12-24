@@ -1,0 +1,19 @@
+{"startedAt":"2026-12-24T12:00:03.278Z","finishedAt":"2026-12-24T12:00:27.532Z","method":"pnpm check","cwd":".","exitCode":1,"scope":"root"}
+Quality lint found 315 errors and 61 warnings.
+
+$ pnpm lint && pnpm lint:quality:check && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+$ eslint . --max-warnings 0
+$ node scripts/check-quality.mjs
+packages/adapter-ol/src/layers/geojson/geojson-layer.ts | warning | max-lines-per-function: 1 (baseline: 0)
+packages/adapter-ol/src/layers/geojson/vector-styling.ts | error | curly: 5 (baseline: 0)
+packages/adapter-ol/src/layers/geojson/vector-styling.ts | warning | max-lines-per-function: 1 (baseline: 0)
+packages/adapter-ol/src/tools/install-ol-tools.ts | error | curly: 5 (baseline: 0)
+packages/adapter-ol/src/tools/measurement-display.ts | error | curly: 3 (baseline: 0)
+packages/adapter-ol/src/tools/tool-default-style.ts | error | curly: 11 (baseline: 0)
+packages/adapter-ol/src/tools/tool-result-index.ts | error | curly: 1 (baseline: 0)
+packages/adapter-ol/src/tools/tool-result-style.ts | error | curly: 13 (baseline: 0)
+packages/adapter-ol/src/tools/tool-result-style.ts | error | id-length: 1 (baseline: 0)
+packages/adapter-ol/src/tools/tool-result-visibility.ts | error | curly: 9 (baseline: 0)
+packages/adapter-ol/src/tools/tool-targets.ts | error | curly: 2 (baseline: 0)
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,120 @@
+{"startedAt":"2026-12-24T12:32:55.817Z","finishedAt":"2026-12-24T12:33:27.904Z","method":"pnpm build","cwd":".","exitCode":0,"scope":"root"}
+packages/geojson-style-kit build$ tsc -b tsconfig.json
+packages/core build$ tsc -b tsconfig.json
+packages/spatial-analysis build$ tsc -b tsconfig.json
+packages/core build: Done
+packages/adapter-ol build$ tsc -b tsconfig.json
+packages/spatial-analysis build: Done
+packages/ol-extensions build$ tsc -b tsconfig.json
+packages/geojson-style-kit build: Done
+examples/spatial-analysis build$ vite build
+packages/ui-vue build$ pnpm typecheck && pnpm build:types && vite build
+packages/ui-vue build: $ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+packages/adapter-ol build: Done
+packages/ol-extensions build: Done
+examples/sector-webgl build$ pnpm generate:sample && vite build
+examples/grid-webgl build$ vite build
+examples/sector-webgl build: $ node scripts/generate-sample.mjs
+examples/spatial-analysis build: vite v8.3.8 building client environment for production...
+examples/grid-webgl build: vite v8.3.8 building client environment for production...
+examples/grid-webgl build: transforming...
+examples/spatial-analysis build: transforming...
+examples/sector-webgl build: vite v8.3.8 building client environment for production...
+examples/sector-webgl build: transforming...
+examples/spatial-analysis build: ✓ 37 modules transformed.
+examples/grid-webgl build: ✓ 203 modules transformed.
+examples/sector-webgl build: ✓ 184 modules transformed.
+examples/spatial-analysis build: rendering chunks...
+examples/sector-webgl build: rendering chunks...
+examples/grid-webgl build: rendering chunks...
+examples/spatial-analysis build: computing gzip size...
+examples/sector-webgl build: computing gzip size...
+examples/grid-webgl build: computing gzip size...
+examples/sector-webgl build: dist/benchmark.html                      0.47 kB │ gzip:  0.33 kB
+examples/sector-webgl build: dist/index.html                          1.49 kB │ gzip:  0.83 kB
+examples/sector-webgl build: dist/assets/sector.worker-DsTnlDJM.js   15.18 kB
+examples/sector-webgl build: dist/assets/dist-c_1sG1-7.css            5.26 kB │ gzip:  1.35 kB
+examples/sector-webgl build: dist/assets/demo-BFnbFCMq.js             2.37 kB │ gzip:  1.27 kB
+examples/sector-webgl build: dist/assets/benchmark-BJ3mj18J.js       12.90 kB │ gzip:  5.90 kB
+examples/sector-webgl build: dist/assets/dist-DVJpTQOq.js           207.42 kB │ gzip: 62.21 kB
+examples/sector-webgl build: 
+examples/spatial-analysis build: dist/index.html                         2.16 kB │ gzip:  0.92 kB
+examples/spatial-analysis build: dist/assets/grid.worker-DYOxw7bZ.js    12.61 kB
+examples/spatial-analysis build: dist/assets/index-BpM4_PPg.css          0.95 kB │ gzip:  0.51 kB
+examples/spatial-analysis build: dist/assets/index-BZpMLxbG.js           3.83 kB │ gzip:  1.85 kB
+examples/spatial-analysis build: dist/assets/browser-cases-DpzZJWeQ.js   7.75 kB │ gzip:  3.42 kB
+examples/spatial-analysis build: dist/assets/theme-CT9JSOGD.js          29.60 kB │ gzip: 11.02 kB
+examples/spatial-analysis build: 
+examples/sector-webgl build: ✓ built in 3.29s
+examples/grid-webgl build: dist/renderer.html                                  0.47 kB │ gzip:  0.25 kB
+examples/grid-webgl build: dist/benchmark.html                                 0.55 kB │ gzip:  0.28 kB
+examples/grid-webgl build: dist/temporal.html                                  3.70 kB │ gzip:  1.39 kB
+examples/grid-webgl build: dist/index.html                                     5.33 kB │ gzip:  1.69 kB
+examples/grid-webgl build: dist/assets/grid.worker-DYOxw7bZ.js                12.61 kB
+examples/grid-webgl build: dist/assets/temporal-grid.worker-CTppTvxG.js       17.38 kB
+examples/grid-webgl build: dist/assets/denver-drive-test-BWRb3k3_.geojson  1,419.65 kB
+examples/grid-webgl build: dist/assets/temporal-BMVgyBBf.css                   1.63 kB │ gzip:  0.83 kB
+examples/grid-webgl build: dist/assets/demo-COh1jgEK.css                       3.00 kB │ gzip:  1.23 kB
+examples/grid-webgl build: dist/assets/ol-c_1sG1-7.css                         5.26 kB │ gzip:  1.35 kB
+examples/grid-webgl build: dist/assets/probe-AsPkzLpy.js                       2.18 kB │ gzip:  1.11 kB
+examples/grid-webgl build: dist/assets/demo-DtxMHEYb.js                        4.27 kB │ gzip:  2.05 kB
+examples/grid-webgl build: dist/assets/aggregate-DHHdvM9t.js                   4.98 kB │ gzip:  2.13 kB
+examples/grid-webgl build: dist/assets/benchmark-mBrkuXJ5.js                   9.18 kB │ gzip:  4.03 kB
+examples/grid-webgl build: dist/assets/fixture-CPscnFhJ.js                    11.72 kB │ gzip:  4.81 kB
+examples/grid-webgl build: dist/assets/temporal-C5X0bqq0.js                   12.65 kB │ gzip:  5.75 kB
+examples/grid-webgl build: dist/assets/renderer-KooP8oqK.js                   26.68 kB │ gzip: 10.03 kB
+examples/grid-webgl build: dist/assets/dist-DE8UD6mG.js                      223.76 kB │ gzip: 68.46 kB
+examples/grid-webgl build: 
+examples/spatial-analysis build: ✓ built in 4.15s
+examples/grid-webgl build: ✓ built in 3.83s
+examples/spatial-analysis build: Done
+examples/grid-webgl build: Done
+packages/ol-extensions-plugins build$ tsc -b tsconfig.json
+examples/sector-webgl build: [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.9s of this 3.3s build (88%).
+examples/sector-webgl build: The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+examples/sector-webgl build:   - plugin vite:css-post transform (52%, 1.7s, 3 calls)
+examples/sector-webgl build: Additional callback time came from the callbacks below and from callbacks under 1s.
+examples/sector-webgl build: 2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+examples/sector-webgl build:   - plugin vite:worker-import-meta-url transform (3 calls)
+examples/sector-webgl build:   - plugin vite:build-html transform (2 calls)
+examples/sector-webgl build: See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+examples/sector-webgl build: 
+packages/ol-extensions-plugins build: Done
+examples/sector-webgl build: Done
+packages/ui-vue build: $ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.app.json
+packages/ui-vue build: vite v8.3.8 building client environment for production...
+packages/ui-vue build: transforming...
+packages/ui-vue build: ✓ 1613 modules transformed.
+packages/ui-vue build: rendering chunks...
+packages/ui-vue build: computing gzip size...
+packages/ui-vue build: dist/style.css  201.27 kB │ gzip:  27.21 kB
+packages/ui-vue build: dist/index.js   813.17 kB │ gzip: 212.92 kB
+packages/ui-vue build: 
+packages/ui-vue build: ✓ built in 2.89s
+packages/ui-vue build: Done
+examples/basic-vue build$ vite build
+packages/ol-vue build$ vue-tsc --declaration --emitDeclarationOnly -p tsconfig.json && vite build
+examples/basic-vue build: vite v8.3.8 building client environment for production...
+examples/basic-vue build: transforming...
+examples/basic-vue build: ✓ 354 modules transformed.
+examples/basic-vue build: rendering chunks...
+examples/basic-vue build: computing gzip size...
+examples/basic-vue build: dist/index.html                            0.40 kB │ gzip:   0.28 kB
+examples/basic-vue build: dist/assets/grid.worker-DYOxw7bZ.js       12.61 kB
+examples/basic-vue build: dist/assets/sector.worker-DsTnlDJM.js     15.18 kB
+examples/basic-vue build: dist/assets/index-5eVV8Mky.css           207.27 kB │ gzip:  28.47 kB
+examples/basic-vue build: dist/assets/index-DyTWIlEo.js          1,374.98 kB │ gzip: 421.46 kB
+examples/basic-vue build: 
+examples/basic-vue build: ✓ built in 1.31s
+examples/basic-vue build: Done
+packages/ol-vue build: vite v8.3.8 building client environment for production...
+packages/ol-vue build: transforming...
+packages/ol-vue build: ✓ 3 modules transformed.
+packages/ol-vue build: rendering chunks...
+packages/ol-vue build: computing gzip size...
+packages/ol-vue build: dist/index.js  1.11 kB │ gzip: 0.61 kB
+packages/ol-vue build: 
+packages/ol-vue build: ✓ built in 26ms
+packages/ol-vue build: Done
+
+$ pnpm -r --if-present build

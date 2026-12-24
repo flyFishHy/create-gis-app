@@ -1,0 +1,1 @@
+{"startedAt":"2026-12-24T11:42:14.323Z","finishedAt":"2026-12-24T11:42:39.957Z","method":"pnpm exec tsc --noEmit -p tsconfig.test.json","cwd":".","exitCode":0,"scope":"root"}

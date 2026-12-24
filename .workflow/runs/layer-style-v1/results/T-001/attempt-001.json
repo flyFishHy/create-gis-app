@@ -1,0 +1,138 @@
+{
+  "taskId": "T-001",
+  "attempt": 1,
+  "timestamp": "2026-12-24T11:46:25.474Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0, Vitest 5.1 jsdom, Chrome 159 1280x800 DPR 1 Vite localhost，见日志",
+  "snapshot": {
+    "head": "14fd1925d90ea452c0c4f90a4281b6e53312af36",
+    "branch": "main",
+    "scope": "packages, examples, scripts, doc, README, TS/JS/JSON/YAML & pnpm config (excludes workflow, skills, ignored outputs)",
+    "existingChanges": [
+      { "path": "doc/layer-style-management-refactor-v1.md", "type": "??", "owner": "user" },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-fixture.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-style.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+        "type": "??",
+        "owner": "agent"
+      }
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "035bbd3df40b8690736542969d7b431e595adcc7f0856e7efae2cbd23d900822",
+      "ref": "fingerprints/035bbd3df40b8690736542969d7b431e595adcc7f0856e7efae2cbd23d900822.txt"
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-001",
+      "required": true,
+      "method": "对照原实现断言的预期失败，实际命令及退出码 1 见日志",
+      "cwd": ".",
+      "scope": "A 复现及基线",
+      "startedAt": "2026-12-24T11:42:04.427Z",
+      "finishedAt": "2026-12-24T11:42:14.322Z",
+      "exitCode": null,
+      "status": "PASS",
+      "summary": "4 条预期失败，宽度 2 而非 5、残留 2 标签",
+      "evidence": ["logs/red.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-002",
+      "required": true,
+      "method": "pnpm exec eslint packages/adapter-ol/test/tools/tool-result*.ts --max-warnings 0",
+      "cwd": ".",
+      "scope": "A 复现及基线",
+      "startedAt": "2026-12-24T11:42:39.958Z",
+      "finishedAt": "2026-12-24T11:42:52.611Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/a-lint.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-003",
+      "required": true,
+      "method": "pnpm exec tsc --noEmit -p tsconfig.test.json",
+      "cwd": ".",
+      "scope": "A 复现及基线",
+      "startedAt": "2026-12-24T11:42:14.323Z",
+      "finishedAt": "2026-12-24T11:42:39.957Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/a-types.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-004",
+      "required": true,
+      "method": "node --input-type=commonjs - before < .workflow/runs/layer-style-v1/browser.cjs.txt",
+      "cwd": ".",
+      "scope": "A 复现及基线",
+      "startedAt": "2026-12-24T11:43:31.199Z",
+      "finishedAt": "2026-12-24T11:43:58.465Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "99952316284,24.59999990463257,21.100000143051147,19.5,23.5,26.699999809265137,20.40000009536743,31.5,17.59999990463257,16.200000047683716,20.200000047683716,16.90000009536743,15.599999904632568],\"median\":20.100000023841858,\"p95\":28.200000047683716,\"disposed\":{\"overlays\":0,\"listeners\":0},\"errors\":[]}\n\nFailed to load resource: the server responded with a status of 404 (Not Found)",
+      "evidence": ["logs/before2.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-005",
+      "required": true,
+      "method": "git diff、未跟踪清单与逐项自审",
+      "cwd": ".",
+      "scope": "A 复现及基线",
+      "startedAt": "2026-12-24T11:46:25.474Z",
+      "finishedAt": "2026-12-24T11:46:25.474Z",
+      "exitCode": null,
+      "status": "PASS",
+      "summary": "仅新增真实 OL 夹具和失败断言，使用 Feature 优先级，未改业务。",
+      "evidence": ["results/T-001/result.md"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-001",
+      "status": "PASS",
+      "checkIds": ["TC-001", "TC-002", "TC-003", "TC-004", "TC-005"],
+      "expected": "T01/02/04/10 原实现复现主体样式与过滤缺陷，采集 T16 预热基线",
+      "actual": "原实现 4 例复现，Chrome 10001 条中位 20.1 ms，P95 28.2 ms",
+      "evidence": [
+        "logs/red.log",
+        "logs/a-lint.log",
+        "logs/a-types.log",
+        "logs/before2.log",
+        "results/T-001/result.md"
+      ]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "conclusion": "PASS",
+  "retry": null
+}

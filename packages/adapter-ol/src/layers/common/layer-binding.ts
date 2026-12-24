@@ -1,3 +1,4 @@
+import type Feature from 'ol/Feature.js';
 import type { DataSet, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
 import type BaseLayer from 'ol/layer/Base.js';
 import type VectorLayer from 'ol/layer/Vector.js';
@@ -10,6 +11,9 @@ export interface WritableVectorTarget {
   readonly source: VectorSource;
   readonly data: DataSet<JsonValue>;
   readonly projection: Projection;
+  matchesFeature(feature: Feature): boolean;
+  onFilterChange(listener: () => void): () => void;
+  getStyleWriteEpoch(): number;
 }
 
 export interface LayerBinding {

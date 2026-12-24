@@ -25,6 +25,9 @@ import { unByKey } from 'ol/Observable.js';
 import { olTools, type OLToolResult } from './tool-definitions.js';
 import { calculateToolMetric } from './tool-measurement.js';
 import { createResultFeature, writeToolFeatures } from './tool-data.js';
+import { followToolColor } from './tool-default-style.js';
+import { resultLabels, visibleResult, watchResultVisibility } from './tool-result-visibility.js';
+import { resultStyles } from './tool-result-style.js';
 import { createToolResultIndex } from './tool-result-index.js';
 import {
   createModifyInteraction,
@@ -63,7 +66,7 @@ export function installOLTools(
     getWritableTarget: (id: string) => WritableVectorTarget | undefined;
   }
 ): void {
-  const targets = toolTargets(app, dependencies.getWritableTarget);
+  const targets = toolTargets(app, dependencies.getWritableTarget, () => defaults.color());
   const pendingTargets = new Set<ReturnType<typeof targets.resolve>>();
   const attached = new Map<string, { target: WritableVectorTarget; stop: () => void }>();
   let map: OlMap | undefined;
@@ -74,6 +77,7 @@ export function installOLTools(
   let disposed = false;
   const labels = new Map<string | undefined, MeasurementLabels>();
   const toolStyles = createToolStyles();
+  const styles = resultStyles();
   let unwatchColor: (() => void) | undefined;
   let sketchListener: EventsKey | undefined;
   const removeLabel = (id: string | undefined) => {
@@ -136,26 +140,19 @@ export function installOLTools(
     }
   };
   const format = new GeoJSON();
+  const presentation = resultLabels((id) => labels.has(id), paintLabel, removeLabel);
   const results = createToolResultIndex(format, {
-    updated({ target, feature, result }, changedFeature) {
-      if (changedFeature) {
-        feature.setStyle((item, resolution) => {
-          // Keep the target layer's time and classification filters for tool features.
-          const base = target.layer.getStyleFunction()?.(item, resolution);
-          if (!base || (Array.isArray(base) && !base.length)) {
-            return undefined;
-          }
-          return toolStyles.get(item, resolution, result.toolId);
-        });
-      }
-      const geometry = feature.getGeometry();
-      if (geometry && target.layer.getVisible()) {
-        paintLabel(result.id, geometry, result);
-      } else {
-        removeLabel(result.id);
+    updated(entry, previous) {
+      styles.bind(entry, previous);
+      presentation.updated(entry);
+    },
+    removed(entry) {
+      try {
+        styles.release(entry);
+      } finally {
+        presentation.discard(entry);
       }
     },
-    removed: removeLabel,
     changed: notify,
   });
 
@@ -163,9 +160,7 @@ export function installOLTools(
     map = dependencies.getMap();
     unwatchColor ??= watchToolColor(map, (color) => {
       toolStyles.setColor(color);
-      for (const { target } of attached.values()) {
-        target.layer.changed();
-      }
+      defaults.set(color);
       session.redraw();
     });
     return map;
@@ -184,6 +179,8 @@ export function installOLTools(
     app.events.emit('app:error', {
       error: new GISRuntimeError({ code: 'CONFIG_INVALID', message, cause }),
     });
+
+  const defaults = followToolColor(targets.owner, toolError);
 
   const finishTool = (toolId: string) => {
     stop();
@@ -216,20 +213,51 @@ export function installOLTools(
     }
   }
 
+  function refresh(target: WritableVectorTarget) {
+    if (disposed || targets.writable(target.id) !== target) {
+      return;
+    }
+    const editing = editingId && results.get(editingId);
+    if (editing && editing.target === target && !visibleResult(editing)) {
+      finishTool('modify-result');
+    }
+    presentation.refresh(target);
+  }
+  function detach(target: WritableVectorTarget) {
+    const entry = attached.get(target.id);
+    if (entry?.target !== target) {
+      return;
+    }
+    attached.delete(target.id);
+    entry.stop();
+    if (activeTarget === target) {
+      const tool = app.interactions.getActiveTool();
+      if (tool) {
+        finishTool(tool);
+      }
+    }
+    results.removeTarget(target);
+  }
   function attach(target: WritableVectorTarget) {
     assertWritable(target);
     if (attached.get(target.id)?.target === target) {
       return;
     }
     useMap();
+    defaults.attach(target);
     const sync = () => results.sync(target, target.projection.getCode());
     const stopData = target.data.subscribe(sync);
-    const visibility = target.layer.on('change:visible', sync);
+    const stopVisibility = watchResultVisibility(
+      target,
+      () => refresh(target),
+      () => detach(target)
+    );
     attached.set(target.id, {
       target,
       stop: () => {
+        defaults.stop(target);
         stopData();
-        unByKey(visibility);
+        stopVisibility();
       },
     });
     sync();
@@ -251,19 +279,9 @@ export function installOLTools(
         return;
       }
       const entry = attached.get(event.id);
-      if (!entry) {
-        return;
+      if (entry) {
+        detach(entry.target);
       }
-      const { target } = entry;
-      entry.stop();
-      attached.delete(event.id);
-      if (activeTarget?.layer === target.layer) {
-        const tool = app.interactions.getActiveTool();
-        if (tool) {
-          finishTool(tool);
-        }
-      }
-      results.removeTarget(target);
     })
   );
 
@@ -327,6 +345,8 @@ export function installOLTools(
       ids.push(id);
       byTarget.set(target, ids);
     }
+    await Promise.all([...byTarget.keys()].map(defaults.pending));
+    assertActive();
     for (const [target, ids] of byTarget) {
       write(target, [], ids);
     }
@@ -417,7 +437,10 @@ export function installOLTools(
         }
         batch.features.push(feature);
       }
+      await Promise.all([...grouped.values()].map(({ target }) => defaults.pending(target)));
+      assertActive();
       for (const { target, features } of grouped.values()) {
+        assertWritable(target);
         if (
           features.some(
             (feature) =>
@@ -576,7 +599,12 @@ export function installOLTools(
                 }
                 attach(destination);
                 if (!seeded) {
-                  if (destination.source.getFeatureById(id)) {
+                  const pending = defaults.pending(destination);
+                  if (pending) {
+                    await pending;
+                    assertActive();
+                  }
+                  if (destination.source.getFeatureById(id) || results.has(id)) {
                     throw new Error(`Feature ID "${id}" already exists.`);
                   }
                   write(destination, [completed], [], drawProjection);
@@ -630,6 +658,10 @@ export function installOLTools(
           feature,
           toolStyles.get,
           (geometry) => {
+            if (!visibleResult(entry) || results.get(result.id)?.feature !== feature) {
+              finishTool('modify-result');
+              return;
+            }
             controller.updateGeometry(
               result.id,
               format.writeGeometryObject(geometry) as unknown as Record<string, unknown>
@@ -679,9 +711,9 @@ export function installOLTools(
       clearLabels,
       () => unwatchColor?.(),
       ...[...attached.values()].reverse().map(({ stop: stopTarget }) => stopTarget),
+      results.clear,
     ]);
     attached.clear();
-    results.clear();
     listeners.clear();
     controllers.delete(app);
     if (errors.length) {

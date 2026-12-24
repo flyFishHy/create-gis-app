@@ -1,0 +1,353 @@
+{
+  "runId": "layer-style-v1",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 3,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A 复现及基线",
+      "objective": "T01/02/04/10 原实现复现主体样式与过滤缺陷，采集 T16 预热基线",
+      "dependsOn": [],
+      "acIds": ["AC-001", "AC-003", "AC-005"],
+      "designIds": ["D-001", "D-003", "D-005"],
+      "allowedPaths": ["packages/adapter-ol/test/tools/"],
+      "outOfScope": ["公共 API、V2、无关模块、用户 MD、依赖"],
+      "acceptance": [
+        {
+          "id": "TA-001",
+          "description": "T01/02/04/10 原实现复现主体样式与过滤缺陷，采集 T16 预热基线",
+          "acIds": ["AC-001", "AC-003", "AC-005"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-001",
+          "kind": "test",
+          "required": true,
+          "method": "pnpm exec vitest run packages/adapter-ol/test/tools/tool-result",
+          "cwd": ".",
+          "expected": "预期失败断言与原有通过基线区分",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-002",
+          "kind": "lint",
+          "required": true,
+          "method": "pnpm exec eslint <变更 TS> --max-warnings 0",
+          "cwd": ".",
+          "expected": "无违规",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-003",
+          "kind": "typecheck",
+          "required": true,
+          "method": "pnpm exec tsc --noEmit -p tsconfig.test.json",
+          "cwd": ".",
+          "expected": "类型通过",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-004",
+          "kind": "runtime",
+          "required": true,
+          "method": "本地 Vite + Chrome 真实地图，按 §10 分批预览",
+          "cwd": ".",
+          "expected": "基线/主体/过滤/回归按对应批次留证",
+          "acceptanceIds": ["TA-001"]
+        },
+        {
+          "id": "TC-005",
+          "kind": "review",
+          "required": true,
+          "method": "git diff、未跟踪清单与逐项自审",
+          "cwd": ".",
+          "expected": "范围正确且无阻断",
+          "acceptanceIds": ["TA-001"]
+        }
+      ],
+      "standards": ["C01–16", "ARCH-001–005", "TYPE-001", "TEST-001–004", "GIS", "complexity"]
+    },
+    {
+      "id": "T-002",
+      "title": "B 结果主体与自动默认色",
+      "objective": "T01–09/17 主体服从图层，测量保留装饰且正确解绑，默认色具备并发和回滚保护",
+      "dependsOn": ["T-001"],
+      "acIds": ["AC-001", "AC-002"],
+      "designIds": ["D-001", "D-002"],
+      "allowedPaths": [
+        "packages/adapter-ol/src/tools/",
+        "packages/adapter-ol/src/layers/common/layer-binding.ts",
+        "packages/adapter-ol/src/layers/geojson/",
+        "packages/adapter-ol/test/"
+      ],
+      "outOfScope": ["公共 API、V2、无关模块、用户 MD、依赖"],
+      "acceptance": [
+        {
+          "id": "TA-002",
+          "description": "T01–09/17 主体服从图层，测量保留装饰且正确解绑，默认色具备并发和回滚保护",
+          "acIds": ["AC-001", "AC-002"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-006",
+          "kind": "test",
+          "required": true,
+          "method": "pnpm exec vitest run packages/adapter-ol/test/tools packages/adapter-ol/test/integration.test.ts packages/adapter-ol/test/thematic-editor.test.ts (仅排除 C 的已知复现)",
+          "cwd": ".",
+          "expected": "主体与主题用例通过",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-007",
+          "kind": "lint",
+          "required": true,
+          "method": "pnpm exec eslint <变更 TS> --max-warnings 0",
+          "cwd": ".",
+          "expected": "无违规",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-008",
+          "kind": "typecheck",
+          "required": true,
+          "method": "pnpm exec tsc --noEmit -p tsconfig.test.json + pnpm --filter @gis-kit/adapter-ol typecheck",
+          "cwd": ".",
+          "expected": "类型通过",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-009",
+          "kind": "runtime",
+          "required": true,
+          "method": "本地 Vite + Chrome 真实地图，按 §10 分批预览",
+          "cwd": ".",
+          "expected": "基线/主体/过滤/回归按对应批次留证",
+          "acceptanceIds": ["TA-002"]
+        },
+        {
+          "id": "TC-010",
+          "kind": "review",
+          "required": true,
+          "method": "git diff、未跟踪清单与逐项自审",
+          "cwd": ".",
+          "expected": "范围正确且无阻断",
+          "acceptanceIds": ["TA-002"]
+        }
+      ],
+      "standards": ["C01–16", "ARCH-001–005", "TYPE-001", "TEST-001–004", "GIS", "complexity"]
+    },
+    {
+      "id": "T-003",
+      "title": "C 标签与过滤",
+      "objective": "T10–12/14 按当前目标同步标签与过滤，清理和回滚有效",
+      "dependsOn": ["T-002"],
+      "acIds": ["AC-003"],
+      "designIds": ["D-003"],
+      "allowedPaths": [
+        "packages/adapter-ol/src/tools/",
+        "packages/adapter-ol/src/layers/common/layer-binding.ts",
+        "packages/adapter-ol/src/layers/geojson/",
+        "packages/adapter-ol/test/"
+      ],
+      "outOfScope": ["公共 API、V2、无关模块、用户 MD、依赖"],
+      "acceptance": [
+        {
+          "id": "TA-003",
+          "description": "T10–12/14 按当前目标同步标签与过滤，清理和回滚有效",
+          "acIds": ["AC-003"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-011",
+          "kind": "test",
+          "required": true,
+          "method": "pnpm exec vitest run packages/adapter-ol/test/tools packages/adapter-ol/test/integration.test.ts packages/adapter-ol/test/thematic-editor.test.ts",
+          "cwd": ".",
+          "expected": "工具、集成和专题通过",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-012",
+          "kind": "lint",
+          "required": true,
+          "method": "pnpm exec eslint <变更 TS> --max-warnings 0",
+          "cwd": ".",
+          "expected": "无违规",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-013",
+          "kind": "typecheck",
+          "required": true,
+          "method": "pnpm exec tsc --noEmit -p tsconfig.test.json + pnpm --filter @gis-kit/adapter-ol typecheck",
+          "cwd": ".",
+          "expected": "类型通过",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-014",
+          "kind": "runtime",
+          "required": true,
+          "method": "本地 Vite + Chrome 真实地图，按 §10 分批预览",
+          "cwd": ".",
+          "expected": "基线/主体/过滤/回归按对应批次留证",
+          "acceptanceIds": ["TA-003"]
+        },
+        {
+          "id": "TC-015",
+          "kind": "review",
+          "required": true,
+          "method": "git diff、未跟踪清单与逐项自审",
+          "cwd": ".",
+          "expected": "范围正确且无阻断",
+          "acceptanceIds": ["TA-003"]
+        }
+      ],
+      "standards": ["C01–16", "ARCH-001–005", "TYPE-001", "TEST-001–004", "GIS", "complexity"]
+    },
+    {
+      "id": "T-004",
+      "title": "D 编辑、导出与性能回归",
+      "objective": "T13/15/16 弹窗影响真实渲染，导出重建符合策略，记录性能及迁移说明",
+      "dependsOn": ["T-003"],
+      "acIds": ["AC-004", "AC-005", "AC-006"],
+      "designIds": ["D-004", "D-005", "D-006"],
+      "allowedPaths": [
+        "packages/ui-vue/test/",
+        "packages/ol-vue/test/",
+        "packages/adapter-ol/test/",
+        "doc/runtime-api.md",
+        "doc/ol-vue-api.md"
+      ],
+      "outOfScope": ["公共 API、V2、无关模块、用户 MD、依赖"],
+      "acceptance": [
+        {
+          "id": "TA-004",
+          "description": "T13/15/16 弹窗影响真实渲染，导出重建符合策略，记录性能及迁移说明",
+          "acIds": ["AC-004", "AC-005", "AC-006"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-016",
+          "kind": "test",
+          "required": true,
+          "method": "pnpm exec vitest run packages/ui-vue/test/layer-style-editor.test.ts packages/ui-vue/test/ol-tools-ui.test.ts packages/ui-vue/test/workspace-config.test.ts packages/ol-vue/test/workspace-workflow.test.ts",
+          "cwd": ".",
+          "expected": "下游及导出回归通过",
+          "acceptanceIds": ["TA-004"]
+        },
+        {
+          "id": "TC-017",
+          "kind": "lint",
+          "required": true,
+          "method": "pnpm exec eslint <变更 TS> --max-warnings 0",
+          "cwd": ".",
+          "expected": "无违规",
+          "acceptanceIds": ["TA-004"]
+        },
+        {
+          "id": "TC-018",
+          "kind": "typecheck",
+          "required": true,
+          "method": "pnpm exec tsc --noEmit -p tsconfig.test.json",
+          "cwd": ".",
+          "expected": "类型通过",
+          "acceptanceIds": ["TA-004"]
+        },
+        {
+          "id": "TC-019",
+          "kind": "runtime",
+          "required": true,
+          "method": "本地 Vite + Chrome 真实地图，按 §10 分批预览",
+          "cwd": ".",
+          "expected": "基线/主体/过滤/回归按对应批次留证",
+          "acceptanceIds": ["TA-004"]
+        },
+        {
+          "id": "TC-020",
+          "kind": "review",
+          "required": true,
+          "method": "git diff、未跟踪清单与逐项自审",
+          "cwd": ".",
+          "expected": "范围正确且无阻断",
+          "acceptanceIds": ["TA-004"]
+        }
+      ],
+      "standards": ["C01–16", "ARCH-001–005", "TYPE-001", "TEST-001–004", "GIS", "complexity"]
+    },
+    {
+      "id": "T-005",
+      "title": "项目质量规则修复与回归",
+      "objective": "logs/check.log 中 pnpm check 在质量基线退出 1，需修正新增 curly、id-length 与两个函数超长，原检查未覆盖余下分项。",
+      "dependsOn": ["T-004"],
+      "acIds": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005", "AC-006"],
+      "designIds": ["D-001", "D-002", "D-003", "D-004", "D-005", "D-006"],
+      "allowedPaths": [
+        "packages/adapter-ol/src/tools/",
+        "packages/adapter-ol/src/layers/geojson/",
+        "packages/ol-vue/test/builtin-gis.test.ts"
+      ],
+      "outOfScope": ["公共 API、V2、无关模块、用户 MD、依赖"],
+      "acceptance": [
+        {
+          "id": "TA-005",
+          "description": "项目质量规则修复与回归",
+          "acIds": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005", "AC-006"]
+        }
+      ],
+      "checks": [
+        {
+          "id": "TC-021",
+          "kind": "test",
+          "required": true,
+          "method": "pnpm test（含 packages/ol-vue/test/builtin-gis.test.ts）",
+          "cwd": ".",
+          "expected": "全仓回归通过，绘制由图层接管、测量及临时样式保留各自颜色断言",
+          "acceptanceIds": ["TA-005"]
+        },
+        {
+          "id": "TC-022",
+          "kind": "lint",
+          "required": true,
+          "method": "pnpm lint:quality:check + 变更 ESLint",
+          "cwd": ".",
+          "expected": "质量基线通过，无新增违规",
+          "acceptanceIds": ["TA-005"]
+        },
+        {
+          "id": "TC-023",
+          "kind": "typecheck",
+          "required": true,
+          "method": "pnpm --filter @gis-kit/adapter-ol typecheck && pnpm exec tsc --noEmit -p tsconfig.test.json",
+          "cwd": ".",
+          "expected": "类型通过",
+          "acceptanceIds": ["TA-005"]
+        },
+        {
+          "id": "TC-024",
+          "kind": "runtime",
+          "required": true,
+          "method": "Chrome 过滤和改色回归",
+          "cwd": ".",
+          "expected": "基线/主体/过滤/回归按对应批次留证",
+          "acceptanceIds": ["TA-005"]
+        },
+        {
+          "id": "TC-025",
+          "kind": "review",
+          "required": true,
+          "method": "git diff、未跟踪清单与逐项自审",
+          "cwd": ".",
+          "expected": "范围正确且无阻断",
+          "acceptanceIds": ["TA-005"]
+        }
+      ],
+      "standards": ["C01–16", "ARCH-001–005", "TYPE-001", "TEST-001–004", "GIS", "complexity"]
+    }
+  ]
+}

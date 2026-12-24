@@ -1,0 +1,3 @@
+{"startedAt":"2026-12-24T11:53:15.623Z","finishedAt":"2026-12-24T11:53:21.209Z","method":"node --input-type=commonjs - body < .workflow/runs/layer-style-v1/browser.cjs.txt","cwd":".","exitCode":0,"scope":"root"}
+http://127.0.0.1:5187/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 body
+{"viewport":[1280,800,1],"webgl2":true,"count":2,"same":true,"width":5,"color":"#ef4444","overlays":2,"listeners":6,"writes":0,"scans":0,"events":0,"times":[],"disposed":{"overlays":0,"listeners":0},"errors":[]}

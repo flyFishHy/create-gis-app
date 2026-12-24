@@ -1,0 +1,12 @@
+{"startedAt":"2026-12-24T12:36:47.964Z","finishedAt":"2026-12-24T12:37:30.710Z","method":"node --input-type=commonjs - mixed < .workflow/runs/layer-style-v1/mixed.cjs.txt","cwd":".","exitCode":1,"scope":"root"}
+http://127.0.0.1:5187/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 mixed
+20:37:03 [vite] (client) [optimizer] bundling dependencies...
+20:37:07 [vite] (client) dependencies optimized: @js-temporal/polyfill, dayjs, dayjs/locale/en-gb, dayjs/locale/zh-cn, dayjs/plugin/isoWeek, element-plus, element-plus/es/locale/lang/en, element-plus/es/locale/lang/zh-cn
+20:37:07 [vite] (client) optimized dependencies changed. reloading
+
+Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5187/packages/ui-vue/src/index.ts
+    at [stdin]:17:25 {
+  log: []
+}

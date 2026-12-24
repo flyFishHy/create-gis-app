@@ -1,0 +1,2 @@
+{"startedAt":"2026-12-24T11:36:39.674Z","finishedAt":"2026-12-24T11:36:52.028Z","method":"pnpm lint","cwd":".","exitCode":0,"scope":"root"}
+$ eslint . --max-warnings 0

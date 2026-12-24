@@ -1,0 +1,79 @@
+{
+  "workflowVersion": "2.2.0",
+  "runId": "layer-style-v1",
+  "mode": "autonomous",
+  "status": "running",
+  "phase": "execute",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 3,
+  "gates": {
+    "G1": { "status": "pass", "checkpointSeq": 1 },
+    "G2": { "status": "pass", "checkpointSeq": 2 },
+    "G3": { "status": "pass", "checkpointSeq": 9 },
+    "G4": { "status": "stale", "checkpointSeq": 7 },
+    "G5": { "status": "revise", "checkpointSeq": null },
+    "G6": { "status": "pending", "checkpointSeq": null },
+    "G7": { "status": "pending", "checkpointSeq": null }
+  },
+  "tasks": {
+    "T-001": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 5,
+      "checkpointSeq": 4,
+      "attemptRef": "results/T-001/attempt-001.json",
+      "blockedReason": null
+    },
+    "T-002": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 2,
+      "retryCount": 1,
+      "startEventSeq": 7,
+      "checkpointSeq": 5,
+      "attemptRef": "results/T-002/attempt-002.json",
+      "blockedReason": null
+    },
+    "T-003": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 11,
+      "checkpointSeq": 6,
+      "attemptRef": "results/T-003/attempt-001.json",
+      "blockedReason": null
+    },
+    "T-004": {
+      "status": "completed",
+      "gate": "pass",
+      "attemptCount": 1,
+      "retryCount": 0,
+      "startEventSeq": 13,
+      "checkpointSeq": 7,
+      "attemptRef": "results/T-004/attempt-001.json",
+      "blockedReason": null
+    },
+    "T-005": {
+      "status": "fixing",
+      "gate": "revise",
+      "attemptCount": 3,
+      "retryCount": 2,
+      "startEventSeq": 18,
+      "checkpointSeq": null,
+      "attemptRef": "results/T-005/attempt-002.json",
+      "blockedReason": null
+    }
+  },
+  "currentTask": "T-005",
+  "checkpointSeq": 9,
+  "nextAction": "T-005 第三轮继续，修复集成断言",
+  "blockedReason": null,
+  "size": "Full",
+  "budgets": { "designRevisions": 0, "convergenceRounds": 1 },
+  "approvalRef": { "path": "plan.md", "anchor": "P3 收尾授权" },
+  "baselineEventSeq": 1
+}

@@ -1,0 +1,86 @@
+const path=require('node:path'),fs=require('node:fs');
+const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
+(async()=>{
+const {createServer}=await import('vite');
+const server=await createServer({configFile:'vitest.config.ts',server:{host:'127.0.0.1',port:5187,strictPort:true,hmr:false},optimizeDeps:{entries:['packages/adapter-ol/src/index.ts','packages/ui-vue/src/index.ts']}});
+let browser;
+try{
+await server.listen();
+browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
+page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,300))});
+const dir='.workflow/runs/layer-style-v1/',mode=process.argv[2];
+const url='http://127.0.0.1:5187/'+dir+'preview.html';
+await page.goto(url);
+console.log(url,browser.version(),mode);
+const report=await page.evaluate(async (mode)=>{
+const {createGISApp}=await import('/packages/core/src/index.ts');
+const {createOLAdapter,useOLTools,useOLMap}=await import('/packages/adapter-ol/src/index.ts');
+const app=createGISApp().use(createOLAdapter());
+const {captureWorkspaceConfig}=await import('/packages/ui-vue/src/index.ts');const perf=mode==='before'||mode==='after';
+const lines=Array.from({length:perf?10000:1},(_,i)=>{
+ const x=i%100*0.00024-0.012,y=Math.floor(i/100)*0.00016-0.008;
+ return {id:'r'+i,type:'Feature',properties:{kind:'A',observed_at:'2026-12-01T00:00:00Z'},geometry:{type:'LineString',coordinates:perf?[[x,y],[x+0.00008,y+0.00004]]:[[-0.01,0],[0.01,0]]}}
+});
+lines.push({id:'b',type:'Feature',properties:{kind:'B',gisToolId:'measure-distance',value:111.2,unit:'m',observed_at:'2026-12-02T00:00:00Z'},geometry:{type:'LineString',coordinates:[[-0.006,0.001],[0.006,0.001]]}});
+await app.init({map:{projection:'EPSG:3857',center:[0,0],zoom:15},tools:{draw:{targets:{line:'routes'}},measure:{targets:{distance:'routes'}}},layers:[{id:'routes',type:'geojson',style:{strokeWidth:5},source:{type:'inline',data:{type:'FeatureCollection',features:lines}}}]});
+const map=useOLMap(app),tools=useOLTools(app),host=document.querySelector('main');
+map.setTarget(host);map.updateSize();map.renderSync();
+const vector=map.getLayers().item(0),source=vector.getSource(),feature=source.getFeatureById('b'),layer=app.layers.get('routes'),data=app.data.get('layer:routes');
+const state=()=>({overlays:map.getOverlays().getLength(),listeners:map.getListeners('postrender')?.length??0});
+const counts={writes:0,scans:0,events:0};
+data.subscribe(()=>counts.writes++);tools.subscribe(()=>counts.events++);
+const read=source.getFeatures.bind(source);source.getFeatures=()=>{counts.scans++;return read()};
+const times=[];
+for(let i=0;i<(perf?23:2);i++){
+ const start=performance.now();
+ await layer.update({style:{strokeWidth:5,strokeColor:i%2?'#ef4444':'#3355ff',lineDash:'dashed'}});
+ await new Promise(r=>map.once('postrender',r));
+ if(i>=3)times.push(performance.now()-start);
+}
+const value=(feature.getStyleFunction()??vector.getStyleFunction())(feature,1),primary=[value].flat()[0];
+const out={viewport:[innerWidth,innerHeight,devicePixelRatio],webgl2:!!document.createElement('canvas').getContext('webgl2'),count:lines.length,same:feature===source.getFeatureById('b'),width:primary.getStroke().getWidth(),color:primary.getStroke().getColor(),...state(),...counts,times};
+const sorted=times.slice().sort((a,b)=>a-b);
+if(perf){out.median=(sorted[9]+sorted[10])/2;out.p95=sorted[18]}
+if(mode==='filter'){
+const t=Date.parse('2026-12-01T00:00:00Z');
+for(let i=0;i<20;i++){layer.setTimeFilter({field:'observed_at',start:t,end:t});await Promise.resolve();out.hidden=state();if(out.hidden.overlays)throw Error('stale');layer.setTimeFilter(undefined);await Promise.resolve()}
+for(let i=0;i<10;i++){layer.setVisibility(false);if(state().overlays)throw Error('visible');layer.setVisibility(true)}
+map.setTarget(document.querySelector('aside'));map.setTarget(host);map.renderSync();out.restored=state();
+}
+const status=async(expected)=>{
+ await Promise.resolve();map.renderSync();
+ const geometry=['r0','b'].filter(id=>{const f=source.getFeatureById(id);const v=(f.getStyleFunction()??vector.getStyleFunction())(f,1);return !!v&&(!Array.isArray(v)||v.length>0)});
+ const actual=geometry.join(',');
+ if(actual!==expected||state().overlays!==(geometry.includes('b')?2:0))throw Error('filter mismatch '+JSON.stringify([expected,actual,state()]));
+ out.cases.push([actual,state().overlays]);
+};
+out.cases=[];
+await layer.update({legend:{type:'category',field:'kind',items:[{id:'A',label:'A',color:'#ff0000',values:['A']},{id:'B',label:'B',color:'#00ff00',values:['B']}]}});
+layer.setLegendFilter('A');await status('r0');
+const day=Date.UTC(2026,11,2);
+layer.setTimeFilter({field:'observed_at',start:day,end:day});await status('');
+layer.setLegendFilter(undefined);await status('b');
+layer.setTimeFilter(undefined);await status('r0,b');
+await layer.update({legend:null});
+await tools.importResults([{id:'draw',toolId:'draw-line',projection:'EPSG:3857',geometry:{type:'LineString',coordinates:[[-600,-190],[600,-190]]}}]);
+const saved=captureWorkspaceConfig(app,{mode:'runtime-scene',dataPolicy:'inline-live'});
+const restored=createGISApp().use(createOLAdapter());await restored.init(saved);
+const second=useOLMap(restored);second.setTarget(document.querySelector('aside'));second.renderSync();
+const reload=second.getLayers().item(0);
+out.reloaded=reload.getSource().getFeatures().map(f=>{
+ const s=[(f.getStyleFunction()??reload.getStyleFunction())(f,1)].flat()[0].getStroke();
+ return [f.getId(),s.getColor(),s.getWidth(),s.getLineDash()];
+});
+if(out.reloaded.length!==3||out.reloaded.some(row=>row[1]!=='#ef4444'||row[2]!==5||String(row[3])!=='8,5'))throw Error('reload mismatch');
+await restored.dispose();
+map.renderSync();
+window.finish=async()=>{await app.dispose();return state()};
+return out
+},mode);
+if(!['before','after'].includes(mode))await page.screenshot({path:dir+mode+'.png'});
+console.log(JSON.stringify({...report,disposed:await page.evaluate(()=>window.finish()),errors}));
+if(errors.length)throw Error('page errors');
+}finally{await browser?.close();await server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

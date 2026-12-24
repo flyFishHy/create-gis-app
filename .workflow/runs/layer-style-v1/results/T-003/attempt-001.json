@@ -1,0 +1,190 @@
+{
+  "taskId": "T-003",
+  "attempt": 1,
+  "timestamp": "2026-12-24T11:56:12.045Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0, Vitest 5.1 jsdom, Chrome 159 1280x800 DPR 1 Vite localhost，见日志",
+  "snapshot": {
+    "head": "14fd1925d90ea452c0c4f90a4281b6e53312af36",
+    "branch": "main",
+    "scope": "packages, examples, scripts, doc, README, TS/JS/JSON/YAML & pnpm config (excludes workflow, skills, ignored outputs)",
+    "existingChanges": [
+      {
+        "path": "packages/adapter-ol/src/layers/common/layer-binding.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-styling.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/install-ol-tools.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/measurement-display.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-index.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      { "path": "packages/adapter-ol/src/tools/tool-targets.ts", "type": " M", "owner": "agent" },
+      { "path": "packages/adapter-ol/test/integration.test.ts", "type": " M", "owner": "agent" },
+      { "path": "doc/layer-style-management-refactor-v1.md", "type": "??", "owner": "user" },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-default-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-visibility.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-fixture.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-style.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-theme.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+        "type": "??",
+        "owner": "agent"
+      }
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "3ac39a40d7abd05f8d7b8560a421a4bafe5647e28ff57078cc06b41ce4f1ce20",
+      "ref": "fingerprints/3ac39a40d7abd05f8d7b8560a421a4bafe5647e28ff57078cc06b41ce4f1ce20.txt"
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-011",
+      "required": true,
+      "method": "pnpm exec vitest run packages/adapter-ol/test/tools packages/adapter-ol/test/integration.test.ts packages/adapter-ol/test/thematic-editor.test.ts",
+      "cwd": ".",
+      "scope": "C 标签与过滤",
+      "startedAt": "2026-12-24T11:55:15.537Z",
+      "finishedAt": "2026-12-24T11:55:28.686Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\n\n\n Test Files  6 passed (6)\n      Tests  52 passed | 3 skipped (55)\n   Start at  19:55:16\n   Duration  11.80s (environment 41%, import 34%, tests 13%, transform 12%)",
+      "evidence": ["logs/c-test.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-012",
+      "required": true,
+      "method": "pnpm exec eslint packages/adapter-ol/src/tools/*.ts packages/adapter-ol/src/layers/common/layer-binding.ts packages/adapter-ol/src/layers/geojson/*.ts packages/adapter-ol/test/tools/tool-result*.ts packages/adapter-ol/test/integration.test.ts --max-warnings 0",
+      "cwd": ".",
+      "scope": "C 标签与过滤",
+      "startedAt": "2026-12-24T11:55:45.201Z",
+      "finishedAt": "2026-12-24T11:55:49.920Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/c-lint.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-013",
+      "required": true,
+      "method": "pnpm --filter @gis-kit/adapter-ol typecheck && pnpm exec tsc --noEmit -p tsconfig.test.json",
+      "cwd": ".",
+      "scope": "C 标签与过滤",
+      "startedAt": "2026-12-24T11:55:28.695Z",
+      "finishedAt": "2026-12-24T11:55:45.200Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "$ tsc -b tsconfig.json --pretty false",
+      "evidence": ["logs/c-types.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-014",
+      "required": true,
+      "method": "node --input-type=commonjs - filter < .workflow/runs/layer-style-v1/browser.cjs.txt",
+      "cwd": ".",
+      "scope": "C 标签与过滤",
+      "startedAt": "2026-12-24T11:55:52.956Z",
+      "finishedAt": "2026-12-24T11:55:58.183Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "http://127.0.0.1:5187/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 filter\n{\"viewport\":[1280,800,1],\"webgl2\":true,\"count\":2,\"same\":true,\"width\":5,\"color\":\"#ef4444\",\"overlays\":2,\"listeners\":6,\"writes\":0,\"scans\":0,\"events\":0,\"times\":[],\"hidden\":{\"overlays\":0,\"listeners\":3},\"restored\":{\"overlays\":2,\"listeners\":6},\"disposed\":{\"overlays\":0,\"listeners\":0},\"errors\":[]}",
+      "evidence": ["logs/c-preview.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-015",
+      "required": true,
+      "method": "git diff、未跟踪清单与逐项自审",
+      "cwd": ".",
+      "scope": "C 标签与过滤",
+      "startedAt": "2026-12-24T11:56:12.045Z",
+      "finishedAt": "2026-12-24T11:56:12.045Z",
+      "exitCode": null,
+      "status": "PASS",
+      "summary": "核对同步显隐、异步谓词、source 替换和编辑取消。logs/c-strict.log 对照基线无新增，现有超长函数仍需后续维护。",
+      "evidence": ["results/T-003/result.md"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-003",
+      "status": "PASS",
+      "checkIds": ["TC-011", "TC-012", "TC-013", "TC-014", "TC-015"],
+      "expected": "T10–12/14 按当前目标同步标签与过滤，清理和回滚有效",
+      "actual": "52 通过，3 跳过。Chrome 20 次过滤、10 次显隐、换挂载目标后标签/监听回到 2/6，销毁 0/0",
+      "evidence": [
+        "logs/c-test.log",
+        "logs/c-lint.log",
+        "logs/c-types.log",
+        "logs/c-preview.log",
+        "results/T-003/result.md"
+      ]
+    }
+  ],
+  "review": { "mode": "self", "status": "PASS", "findings": [] },
+  "conclusion": "PASS",
+  "retry": null
+}

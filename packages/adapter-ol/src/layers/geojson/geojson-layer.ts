@@ -13,6 +13,23 @@ import { loadOwnedDataSet } from '../common/layer-data.js';
 import { createLayerHandle, createLayerOpacityCapability } from '../common/create-layer-handle.js';
 import { createVectorStyling } from './vector-styling.js';
 
+function loadSource(
+  context: AppContext,
+  config: GeoJSONLayerConfig,
+  resources: ResourceScopeImpl,
+  signal?: AbortSignal
+) {
+  const id = 'layer:' + config.id;
+  const { source } = config;
+  return loadOwnedDataSet<JsonValue>(
+    context.data,
+    resources,
+    source.type === 'inline'
+      ? { id, type: 'inline', data: source.data }
+      : { id, type: 'url', url: source.url },
+    signal
+  );
+}
 export async function createGeoJSONLayer(
   context: AppContext,
   config: GeoJSONLayerConfig,
@@ -20,17 +37,9 @@ export async function createGeoJSONLayer(
   signal?: AbortSignal
 ): Promise<LayerBinding> {
   const source = config.source;
-  const datasetId = `layer:${config.id}`;
   const resources = new ResourceScopeImpl();
   try {
-    const dataSet = await loadOwnedDataSet<JsonValue>(
-      context.data,
-      resources,
-      source.type === 'inline'
-        ? { id: datasetId, type: 'inline', data: source.data }
-        : { id: datasetId, type: 'url', url: source.url },
-      signal
-    );
+    const dataSet = await loadSource(context, config, resources, signal);
     signal?.throwIfAborted();
     const projection = getProjection();
     const format = new GeoJSON({ featureProjection: projection });
@@ -96,7 +105,16 @@ export async function createGeoJSONLayer(
       handle,
       writableTarget:
         source.type === 'inline'
-          ? { id: config.id, layer: vectorLayer, source: vectorSource, data: dataSet, projection }
+          ? {
+              id: config.id,
+              layer: vectorLayer,
+              source: vectorSource,
+              data: dataSet,
+              projection,
+              getStyleWriteEpoch: vector.getStyleWriteEpoch,
+              matchesFeature: vector.matchesFeature,
+              onFilterChange: vector.onFilterChange,
+            }
           : undefined,
     };
   } catch (error) {

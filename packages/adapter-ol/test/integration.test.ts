@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { asArray } from 'ol/color.js';
 import Feature from 'ol/Feature.js';
 import LineString from 'ol/geom/LineString.js';
 import Polygon from 'ol/geom/Polygon.js';
@@ -1034,27 +1035,40 @@ it('runs real drawing interactions through Core, preserves sketches on sorting, 
       const resolution = map.getView().getResolution()!;
       const styles = committed.getStyleFunction()!(committed, resolution);
       if (!Array.isArray(styles)) throw new Error('Missing measurement styles');
-      const arc = styles[2]!.getGeometry() as LineString;
+      const arcStyle = styles.find((style) => style.getGeometry() instanceof LineString);
+      const arc = arcStyle?.getGeometry();
+      if (!(arc instanceof LineString)) throw Error('Missing angle arc');
       const midpoint = arc.getCoordinateAt(0.5);
       const position = map.getOverlays().item(0).getPosition()!;
       expect(position[0]).toBeCloseTo(position[1]!);
       expect(position[0]).toBeLessThan(midpoint[0]!);
-      expect(styles[0]!.getStroke()?.getColor()).toEqual(color);
-      expect(styles[2]!.getStroke()?.getColor()).toEqual(color);
-      const marker = styles[1]!.getImage() as CircleStyle;
-      expect(marker.getFill()?.getColor()).toEqual(color);
-      expect(marker.getStroke()?.getColor()).toEqual(color);
+      const base = styles.find(
+        (style) => style.getGeometryFunction()(committed) === committed.getGeometry()
+      );
+      const marker = styles
+        .find((style) => style.getGeometryFunction()(committed) instanceof MultiPoint)
+        ?.getImage();
+      if (!(marker instanceof CircleStyle)) throw Error('Missing measurement markers');
+      for (const paint of [
+        base?.getStroke(),
+        arcStyle?.getStroke(),
+        marker.getFill(),
+        marker.getStroke(),
+      ]) {
+        const actual = paint?.getColor();
+        expect(typeof actual === 'string' ? asArray(actual) : actual).toEqual(color);
+      }
     };
     checkArc([8, 135, 90, 1]);
     target.style.setProperty('--gis-map-measurement-color', '#6944af');
     await Promise.resolve();
     map.getView().setResolution(map.getView().getResolution()! / 2);
     map.dispatchEvent('postrender');
-    checkArc([105, 68, 175, 1]);
+    await vi.waitFor(() => checkArc([105, 68, 175, 1]));
     const replacement = document.createElement('div');
     host.append(replacement);
     map.setTarget(replacement);
-    checkArc([59, 130, 246, 1]);
+    await vi.waitFor(() => checkArc([59, 130, 246, 1]));
     replacement.style.setProperty('--gis-map-measurement-color', '#08875a');
     await vi.waitFor(() => checkArc([8, 135, 90, 1]));
     expect(useOLTools(app).list()[0]).toMatchObject({

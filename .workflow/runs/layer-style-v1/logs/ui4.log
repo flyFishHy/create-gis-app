@@ -1,0 +1,35 @@
+{"startedAt":"2026-12-24T12:30:28.387Z","finishedAt":"2026-12-24T12:30:50.439Z","method":"node --input-type=commonjs - ui4 < .workflow/runs/layer-style-v1/ui-4.cjs.txt","cwd":".","exitCode":0,"scope":"root"}
+http://127.0.0.1:5189/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 ui4
+{ x: 220, y: 101, width: 820, height: 670 }
+Draw point
+Draw line
+Draw polygon
+Measure area
+Measure angle
+Measure distance
+Measure distance
+[ 'Layer settings 测量结果', 'Layer settings 绘制结果' ]
+Edit 绘制点
+Edit 绘制线
+Edit 绘制面
+Edit 面积测量
+Edit 角度测量
+Edit 距离测量
+[
+  [ 'ol-tools:draw-point', '#ef4444', 5, 9, undefined ],
+  [ 'ol-tools:draw', undefined, undefined, undefined, undefined ],
+  [ 'ol-tools:draw-line', '#ef4444', 5, 5, 'dashed' ],
+  [ 'ol-tools:draw-polygon', '#ef4444', 5, 5, 'dashed' ],
+  [ 'ol-tools:measure-area', '#ef4444', 5, 5, 'dashed' ],
+  [ 'ol-tools:measure', undefined, undefined, undefined, undefined ],
+  [ 'ol-tools:measure-angle', '#ef4444', 5, 5, 'dashed' ],
+  [ 'ol-tools:measure-distance', '#ef4444', 5, 5, 'dashed' ]
+]
+all distances [ [ '#ef4444', 5, 2 ], [ '#ef4444', 5, 2 ], [ '#ef4444', 5, 2 ] ]
+cleanup {
+  before: [ 8, 9, 5 ],
+  hidden: 2,
+  after: [ 8, 9, 5 ],
+  exported: 0,
+  disposed: 0
+} []

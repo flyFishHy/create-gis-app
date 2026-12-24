@@ -1,0 +1,2 @@
+{"startedAt":"2026-12-24T12:29:24.699Z","finishedAt":"2026-12-24T12:29:25.374Z","method":"pnpm exec prettier --write .workflow/runs/layer-style-v1/preview.html","cwd":".","exitCode":0,"scope":"root"}
+.workflow/runs/layer-style-v1/preview.html 116ms

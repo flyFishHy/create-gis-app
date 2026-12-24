@@ -1,0 +1,1 @@
+{"startedAt":"2026-12-24T11:42:39.958Z","finishedAt":"2026-12-24T11:42:52.611Z","method":"pnpm exec eslint packages/adapter-ol/test/tools/tool-result*.ts --max-warnings 0","cwd":".","exitCode":0,"scope":"root"}

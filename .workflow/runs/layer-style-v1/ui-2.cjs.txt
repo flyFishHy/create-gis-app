@@ -1,0 +1,102 @@
+const path=require('node:path'),fs=require('node:fs');
+const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
+(async()=>{
+const {createServer}=await import('vite');
+const server=await createServer({configFile:'vitest.config.ts',cacheDir:'node_modules/.vite-result-preview',server:{host:'127.0.0.1',port:5189,strictPort:true,hmr:false},optimizeDeps:{entries:['packages/adapter-ol/src/index.ts','packages/ui-vue/src/index.ts'],holdUntilCrawlEnd:true}});
+let browser;
+try{
+await server.listen();
+browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
+page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,300))});
+const dir='.workflow/runs/layer-style-v1/',mode=process.argv[2];
+const url='http://127.0.0.1:5189/'+dir+'preview.html';
+await page.goto(url);await page.waitForLoadState('networkidle');
+console.log(url,browser.version(),mode);
+page.setDefaultTimeout(7500);
+await page.evaluate(async()=>{
+const {createGISApp}=await import('/packages/core/src/index.ts');
+const {createOLAdapter,useOLMap,useOLTools}=await import('/packages/adapter-ol/src/index.ts');
+const {createVueUI,captureWorkspaceConfig}=await import('/packages/ui-vue/src/index.ts');
+const app=createGISApp().use(createOLAdapter({zoomControl:false})).use(createVueUI({config:{locale:'en'}}));
+await app.init({map:{projection:'EPSG:3857',center:[0,0],zoom:15},ui:{layout:'docked-dashboard',theme:'light',locale:'en'}});
+await app.mount(document.querySelector('main'));
+Object.assign(window,{app,map:useOLMap(app),tools:useOLTools(app),captureWorkspaceConfig});
+});
+const button=label=>page.locator('button[aria-label="'+label+'"]').first();
+const shot=label=>page.screenshot({path:dir+label+'.png'});
+const draw=async(label,points)=>{
+ const count=await page.evaluate(()=>tools.list().length);
+ await button(label).click();
+ for(const [i,[x,y]] of points.entries()){
+ await page.mouse.move(x,y);
+ if(i===points.length-1&&label!=='Draw point'&&label!=='Measure angle')await page.mouse.dblclick(x,y);
+ else await page.mouse.click(x,y);
+ }
+ await page.waitForFunction(count=>tools.list().length===count+1,count);
+ await page.waitForFunction(()=>!app.interactions.getActiveTool());
+};
+try{
+const box=await page.locator('.ol-viewport').boundingBox();console.log(box);
+const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2);
+const drawAll=[
+['Draw point',[[x-195,y-200]]],
+['Draw line',[[x-130,y-170],[x+150,y-190]]],
+['Draw polygon',[[x-210,y-90],[x-90,y-110],[x-120,y-20]]],
+['Measure area',[[x+60,y-110],[x+190,y-100],[x+165,y-10]]],
+['Measure angle',[[x-200,y+95],[x-110,y+25],[x-55,y+90]]],
+['Measure distance',[[x-220,y+160],[x-60,y+135],[x+90,y+165]]],
+['Measure distance',[[x-170,y+240],[x+90,y+225]]]
+];
+for(const args of drawAll){console.log(args[0]);await draw(...args)}
+await page.evaluate(()=>{tools.select(undefined);map.renderSync()});await shot('ui-before');
+console.log(await page.locator('button[aria-label^="Layer settings"]').evaluateAll(list=>list.map(el=>el.ariaLabel)));
+for(const [group,titles] of [['绘制结果',['绘制点','绘制线','绘制面']],['测量结果',['面积测量','角度测量','距离测量']]]){
+ if(!await button('Style settings '+titles[0]).isVisible())await button('Layer settings '+group).click();
+ for(const title of titles){
+ console.log('Edit',title);
+ if(!await button('Style settings '+title).isVisible())await button('Layer settings '+group).click();
+ await button('Style settings '+title).click();
+ const dialog=page.locator('.gis-ui-layer-style-dialog');
+ await dialog.waitFor();
+ if(await dialog.locator('[name="strokeColor"]').isVisible()) await dialog.locator('[name="strokeColor"]').fill('#ef4444');
+ if(await dialog.locator('[name="strokeWidth"]').isVisible())await dialog.locator('[name="strokeWidth"]').fill('5');
+ if(await dialog.locator('[name="pointRadius"]').isVisible())await dialog.locator('[name="pointRadius"]').fill('9');
+ if(await dialog.locator('[name="fillColor"]').isVisible())await dialog.locator('[name="fillColor"]').fill('#f97316');
+ if(await button('Dashed').isVisible())await button('Dashed').click();
+ await dialog.locator('button[type=submit]').click();
+ await dialog.waitFor({state:'hidden'});
+ }
+}
+await page.evaluate(()=>map.renderSync());await shot('ui-saved');
+console.log(await page.evaluate(()=>app.layers.list().map(l=>[l.id,l.style?.strokeColor,l.style?.strokeWidth,l.style?.pointRadius,l.style?.lineDash])));
+await button('Settings').click();await page.locator('.gis-ui-switch--theme [aria-label="Dark"]').click();await page.keyboard.press('Escape');
+await draw('Measure distance',[[x+30,y+30],[x+220,y+50]]);
+await page.mouse.click(x-170,y+240);await page.waitForFunction(()=>tools.selected());
+await button('Edit selected result').click();
+await page.mouse.move(x-170,y+240);await page.mouse.down();await page.mouse.move(x-200,y+205,{steps:10});await page.mouse.up();
+await page.waitForFunction(()=>!app.interactions.getActiveTool());
+await page.evaluate(()=>tools.select(undefined));
+await page.mouse.move(x,y);await page.mouse.wheel(0,-110);await page.waitForFunction(()=>!map.getView().getAnimating());
+await page.evaluate(()=>map.renderSync());await shot('ui-dark');
+const measurements=await page.evaluate(()=>{
+ const layer=map.getLayers().getArray().find(l=>l.get('gisLayerId')==='ol-tools:measure-distance');
+ return layer.getSource().getFeatures().map(f=>{const styles=f.getStyleFunction()(f,map.getView().getResolution());return [styles[0].getStroke().getColor(),styles[0].getStroke().getWidth(),styles.length]});
+});
+console.log('all distances',measurements);
+if(measurements.length!==3||measurements.some(([color,width])=>color!=='#ef4444'||width!==5))throw Error('wrong distance style');
+console.log('cleanup',await page.evaluate(async()=>{
+const before=[tools.list().length,map.getOverlays().getLength(),document.querySelectorAll('.gis-ui-measurement-remove').length];
+app.layers.setVisibility('ol-tools:measure-distance',false);const hidden=map.getOverlays().getLength();
+app.layers.setVisibility('ol-tools:measure-distance',true);
+const saved=captureWorkspaceConfig(app,{mode:'runtime-scene',dataPolicy:'inline-live'});
+await app.unmount();await app.mount(document.querySelector('main'));
+const after=[tools.list().length,map.getOverlays().getLength(),document.querySelectorAll('.gis-ui-measurement-remove').length];
+await app.dispose();
+return {before,hidden,after,exported:saved.layers?.length,disposed:map.getOverlays().getLength()};
+}),errors);
+if(errors.length)throw Error('page errors');
+}catch(e){await shot('debug-'+mode);console.log((await page.locator('body').innerText()).slice(-420));throw e}
+}finally{await browser?.close();await server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,2 @@
+{"startedAt":"2026-12-24T11:48:30.053Z","finishedAt":"2026-12-24T11:48:34.372Z","method":"pnpm --filter @gis-kit/adapter-ol typecheck","cwd":".","exitCode":0,"scope":"root"}
+$ tsc -b tsconfig.json --pretty false

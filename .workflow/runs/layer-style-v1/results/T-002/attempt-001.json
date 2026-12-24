@@ -1,0 +1,198 @@
+{
+  "taskId": "T-002",
+  "attempt": 1,
+  "timestamp": "2026-12-24T11:52:46.536Z",
+  "requirementRevision": 1,
+  "designRevision": 1,
+  "planRevision": 1,
+  "environment": "Windows, Node 24.21.0, pnpm 12.14.0, Vitest 5.1 jsdom, Chrome 159 1280x800 DPR 1 Vite localhost，见日志",
+  "snapshot": {
+    "head": "14fd1925d90ea452c0c4f90a4281b6e53312af36",
+    "branch": "main",
+    "scope": "packages, examples, scripts, doc, README, TS/JS/JSON/YAML & pnpm config (excludes workflow, skills, ignored outputs)",
+    "existingChanges": [
+      {
+        "path": "packages/adapter-ol/src/layers/common/layer-binding.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/geojson-layer.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/layers/geojson/vector-styling.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/install-ol-tools.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/measurement-display.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-index.ts",
+        "type": " M",
+        "owner": "agent"
+      },
+      { "path": "packages/adapter-ol/src/tools/tool-targets.ts", "type": " M", "owner": "agent" },
+      { "path": "packages/adapter-ol/test/integration.test.ts", "type": " M", "owner": "agent" },
+      { "path": "doc/layer-style-management-refactor-v1.md", "type": "??", "owner": "user" },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-default-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/src/tools/tool-result-style.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-fixture.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-style.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-theme.test.ts",
+        "type": "??",
+        "owner": "agent"
+      },
+      {
+        "path": "packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+        "type": "??",
+        "owner": "agent"
+      }
+    ],
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "30ba03e19e9f522207c60a6e3bd6580229e5ddca4edb4ea9dc9d18a3507ca637",
+      "ref": "fingerprints/30ba03e19e9f522207c60a6e3bd6580229e5ddca4edb4ea9dc9d18a3507ca637.txt"
+    }
+  },
+  "checks": [
+    {
+      "id": "TC-006",
+      "required": true,
+      "method": "pnpm exec vitest run packages/adapter-ol/test/tools packages/adapter-ol/test/integration.test.ts packages/adapter-ol/test/thematic-editor.test.ts --exclude packages/adapter-ol/test/tools/tool-result-visibility.test.ts",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:50:04.337Z",
+      "finishedAt": "2026-12-24T11:50:23.377Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app\n\n\n Test Files  5 passed (5)\n      Tests  47 passed | 3 skipped (50)\n   Start at  19:50:07\n   Duration  15.49s (environment 49%, import 26%, transform 16%, tests 9%)",
+      "evidence": ["logs/b-test.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-007",
+      "required": true,
+      "method": "pnpm exec eslint packages/adapter-ol/src/tools/*.ts packages/adapter-ol/src/layers/common/layer-binding.ts packages/adapter-ol/src/layers/geojson/*.ts packages/adapter-ol/test/tools/tool-result*.ts packages/adapter-ol/test/integration.test.ts --max-warnings 0",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:50:36.021Z",
+      "finishedAt": "2026-12-24T11:50:41.565Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "命令正常退出，无诊断",
+      "evidence": ["logs/b-lint.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-008",
+      "required": true,
+      "method": "pnpm --filter @gis-kit/adapter-ol typecheck && pnpm exec tsc --noEmit -p tsconfig.test.json",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:50:23.379Z",
+      "finishedAt": "2026-12-24T11:50:36.020Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "$ tsc -b tsconfig.json --pretty false",
+      "evidence": ["logs/b-types.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-009",
+      "required": true,
+      "method": "node --input-type=commonjs - body < .workflow/runs/layer-style-v1/browser.cjs.txt",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:49:01.894Z",
+      "finishedAt": "2026-12-24T11:49:07.278Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "summary": "http://127.0.0.1:5187/.workflow/runs/layer-style-v1/preview.html 159.0.8154.108 body\n{\"viewport\":[1280,800,1],\"webgl2\":true,\"count\":2,\"same\":true,\"width\":5,\"color\":\"#ef4444\",\"overlays\":2,\"listeners\":6,\"writes\":0,\"scans\":0,\"events\":0,\"times\":[],\"disposed\":{\"overlays\":0,\"listeners\":0},\"errors\":[]}\n\nFailed to load resource: the server responded with a status of 404 (Not Found)",
+      "evidence": ["logs/b-preview.log"],
+      "reason": null,
+      "waiver": null,
+      "reuse": null
+    },
+    {
+      "id": "TC-010",
+      "required": true,
+      "method": "git diff、未跟踪清单与逐项自审",
+      "cwd": ".",
+      "scope": "B 结果主体与自动默认色",
+      "startedAt": "2026-12-24T11:52:46.536Z",
+      "finishedAt": "2026-12-24T11:52:46.536Z",
+      "exitCode": null,
+      "status": "FAIL",
+      "summary": "三处新诊断，见 logs/b-strict.log",
+      "evidence": ["results/T-002/result.md"],
+      "reason": "对照 logs/complexity-before.log，logs/b-strict.log 显示 followToolColor 61 行、测量回调复杂度 12、综合符号用例 13。",
+      "waiver": null,
+      "reuse": null
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "TA-002",
+      "status": "FAIL",
+      "checkIds": ["TC-006", "TC-007", "TC-008", "TC-009", "TC-010"],
+      "expected": "T01–09/17 主体服从图层，测量保留装饰且正确解绑，默认色具备并发和回滚保护",
+      "actual": "行为通过，严格增量质量检查需修正",
+      "evidence": [
+        "logs/b-test.log",
+        "logs/b-lint.log",
+        "logs/b-types.log",
+        "logs/b-preview.log",
+        "results/T-002/result.md"
+      ]
+    }
+  ],
+  "review": {
+    "mode": "self",
+    "status": "FAIL",
+    "findings": [
+      {
+        "id": "Q-1",
+        "severity": "P2",
+        "location": "B 结果主体与自动默认色",
+        "evidence": "对照 logs/complexity-before.log，logs/b-strict.log 显示 followToolColor 61 行、测量回调复杂度 12、综合符号用例 13。",
+        "impact": "当前轮不能放行",
+        "resolution": "见下一轮 retry"
+      }
+    ]
+  },
+  "conclusion": "FAIL",
+  "retry": null
+}

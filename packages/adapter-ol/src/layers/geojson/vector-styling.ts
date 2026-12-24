@@ -27,6 +27,8 @@ interface VectorStyling {
   readonly styling: LayerCapabilities['styling'];
   readonly legend: LayerCapabilities['legend'];
   readonly feature: LayerCapabilities['feature'];
+  onFilterChange(listener: () => void): () => void;
+  getStyleWriteEpoch(): number;
   matchesFeature(feature: Feature): boolean;
   apply(): void;
   prepareUpdate(patch: EngineLayerPatch): PreparedLayerUpdate | undefined;
@@ -141,11 +143,52 @@ function prepareVectorStyle(style: StyleOptions, legend: VectorLegend) {
   };
 }
 
+// Re-read the committed predicates once, even after a synchronous rollback.
+function filterChanges() {
+  const listeners = new Set<() => void>();
+  let pending = false;
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    notify() {
+      if (pending || !listeners.size) {
+        return;
+      }
+      pending = true;
+      queueMicrotask(() => {
+        pending = false;
+        for (const listener of listeners) {
+          listener();
+        }
+      });
+    },
+  };
+}
+function filteredSymbol(
+  render: ReturnType<typeof prepareVectorStyle>,
+  matchesTime: (feature: Feature) => boolean,
+  matchesLegend: (rule: ReturnType<typeof render.ruleFor>) => boolean
+): import('ol/style/Style.js').StyleFunction {
+  return (feature) => {
+    if (!(feature instanceof Feature) || !matchesTime(feature)) {
+      return undefined;
+    }
+    const rule = render.ruleFor(feature);
+    return matchesLegend(rule) ? render.styleFor(feature, rule?.color) : undefined;
+  };
+}
+
 export function createVectorStyling(layer: VectorLayer, config: LayerConfig): VectorStyling {
   let render = prepareVectorStyle(
     { ...defaultVectorStyle, ...config.style },
     config.legend ? JSON.parse(JSON.stringify(config.legend)) : undefined
   );
+  const filters = filterChanges();
+  let styleWriteEpoch = 0;
   let legendFilter: string | undefined;
   let featureFilter: ((feature: Feature) => boolean) | undefined;
 
@@ -160,16 +203,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
       legendFilter = undefined;
     }
     if (render.legend?.field || featureFilter) {
-      layer.setStyle((feature) => {
-        if (!(feature instanceof Feature) || !matchesTime(feature)) {
-          return undefined;
-        }
-        const rule = render.ruleFor(feature);
-        if (!matchesLegendFilter(rule)) {
-          return undefined;
-        }
-        return render.styleFor(feature, rule?.color);
-      });
+      layer.setStyle(filteredSymbol(render, matchesTime, matchesLegendFilter));
     } else {
       layer.setStyle(render.baseStyle);
     }
@@ -187,6 +221,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
         throw new Error(`Unknown legend rule "${ruleId}".`);
       }
       legendFilter = ruleId;
+      filters.notify();
       layer.changed();
     },
     resolveLegend: (value) => resolveSingleSymbolLegend(value, render.style),
@@ -201,6 +236,8 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
         return feature ? matchesFeature(feature) : reference.featureKey === undefined;
       },
     } satisfies LayerCapabilities['feature'],
+    onFilterChange: filters.subscribe,
+    getStyleWriteEpoch: () => styleWriteEpoch,
     matchesFeature,
     apply: applyVectorStyle,
     prepareUpdate(patch: EngineLayerPatch) {
@@ -208,6 +245,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
         return undefined;
       }
       const previous = render;
+      const epoch = styleWriteEpoch;
       const next = prepareVectorStyle(
         patch.style === undefined ? previous.style : { ...defaultVectorStyle, ...patch.style },
         patch.legend === undefined ? previous.legend : (patch.legend ?? undefined)
@@ -217,20 +255,31 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
       return {
         apply() {
           render = next;
+          if (patch.style !== undefined) {
+            styleWriteEpoch++;
+          }
           if (previous.legend?.id !== next.legend?.id) {
             legendFilter = undefined;
           }
           applyVectorStyle();
+          if (patch.legend !== undefined) {
+            filters.notify();
+          }
         },
         rollback() {
           render = previous;
+          styleWriteEpoch = epoch;
           legendFilter = previousFilter;
           layer.setStyle(previousLayerStyle);
+          if (patch.legend !== undefined) {
+            filters.notify();
+          }
         },
       };
     },
     setTimePredicate(filter: ((feature: Feature) => boolean) | undefined) {
       featureFilter = filter;
+      filters.notify();
       applyVectorStyle();
       layer.changed();
     },

@@ -1,0 +1,10 @@
+{"startedAt":"2026-12-24T12:03:29.170Z","finishedAt":"2026-12-24T12:03:40.614Z","method":"pnpm exec vitest run packages/adapter-ol/test/tools packages/adapter-ol/test/integration.test.ts packages/adapter-ol/test/thematic-editor.test.ts","cwd":".","exitCode":0,"scope":"root"}
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  6 passed (6)
+      Tests  52 passed | 3 skipped (55)
+   Start at  20:03:30
+   Duration  10.50s (import 36%, environment 35%, transform 15%, tests 14%)
+

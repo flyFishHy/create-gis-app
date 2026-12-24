@@ -1,0 +1,2 @@
+{"startedAt":"2026-12-24T12:00:03.124Z","finishedAt":"2026-12-24T12:00:03.275Z","method":"git diff --check","cwd":".","exitCode":0,"scope":"root"}
+warning: in the working copy of 'doc/runtime-api.md', LF will be replaced by CRLF the next time Git touches it

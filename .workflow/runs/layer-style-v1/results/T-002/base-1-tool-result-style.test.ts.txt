@@ -1,0 +1,22 @@
+import { expect, it } from 'vitest';
+import { red, result, setup } from './tool-result-fixture.js';
+
+it.each(['draw-line', 'measure-distance'])(
+  'renders the saved stroke on existing %s results',
+  async (tool) => {
+    const { app, tools, styles } = await setup();
+    await tools.importResults([result('line', tool)]);
+    await app.layers.update('ol-tools:' + tool, { style: red });
+    expect(styles('line')[0]?.getStroke()?.getWidth()).toBe(5);
+    expect(styles('line')[0]?.getStroke()?.getLineDash()).toEqual([8, 5]);
+  }
+);
+
+it('shares the explicit layer with ordinary lines and imported drawings', async () => {
+  const { tools, styles, find } = await setup(true);
+  expect(tools.get('measure-b')).toBeDefined();
+  await tools.importResults([result('draw', 'draw-line')]);
+  expect(find('route-a').feature.getStyleFunction()).toBeUndefined();
+  for (const id of ['route-a', 'measure-b', 'draw'])
+    expect(styles(id)[0]?.getStroke()?.getWidth()).toBe(5);
+});

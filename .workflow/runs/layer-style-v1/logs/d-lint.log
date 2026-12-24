@@ -1,0 +1,1 @@
+{"startedAt":"2026-12-24T11:57:50.637Z","finishedAt":"2026-12-24T11:57:56.632Z","method":"pnpm exec eslint packages/ol-vue/test/tool-workspace.test.ts --max-warnings 0","cwd":".","exitCode":0,"scope":"root"}

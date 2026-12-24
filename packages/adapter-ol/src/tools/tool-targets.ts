@@ -1,5 +1,7 @@
 import type { GISApp, JsonValue, LayerConfig, LayerInstance } from '@gis-kit/gis-core';
 import { GISRuntimeError } from '@gis-kit/gis-core';
+import { defaultToolStyle } from './tool-default-style.js';
+import { olTools } from './tool-definitions.js';
 import type { WritableVectorTarget } from '../layers/common/layer-binding.js';
 
 const defaults = {
@@ -15,7 +17,8 @@ export type ToolId = keyof typeof defaults;
 
 export function toolTargets(
   app: GISApp,
-  getWritableTarget: (id: string) => WritableVectorTarget | undefined
+  getWritableTarget: (id: string) => WritableVectorTarget | undefined,
+  color: () => string
 ) {
   const configured = () => ({
     'draw-point': app.config?.tools?.draw?.targets?.point,
@@ -32,6 +35,7 @@ export function toolTargets(
     id: idFor(tool),
     type: 'geojson',
     title: defaults[tool],
+    style: defaultToolStyle(tool, color()),
     zIndex,
     source: {
       type: 'inline',
@@ -113,6 +117,16 @@ export function toolTargets(
   return {
     isConfigured: (id: string) => Object.values(configured()).includes(id),
     writable,
+    owner(target: WritableVectorTarget) {
+      const layer = created.get(target.id);
+      if (!layer || app.layers.get(target.id) !== layer || writable(target.id) !== target) {
+        return;
+      }
+      const tool = olTools.find((item) => idFor(item.id) === target.id);
+      if (tool) {
+        return { layer, tool: tool.id };
+      }
+    },
     existing,
     async resolve(tool: ToolId, firstFeature?: JsonValue) {
       const current = existing(tool);

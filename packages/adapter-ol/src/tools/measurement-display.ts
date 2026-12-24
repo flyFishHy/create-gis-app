@@ -21,7 +21,7 @@ import Style from 'ol/style/Style.js';
 const defaultColor = '#3b82f6';
 const areaColor = ([red, green, blue]: number[]) => [red!, green!, blue!, 0.16];
 
-function angleArc(line: LineString, resolution: number) {
+export function angleArc(line: LineString, resolution: number) {
   const [first, vertex, third] = line.getCoordinates();
   if (!first || !vertex || !third) {
     return;
@@ -53,6 +53,18 @@ function angleArc(line: LineString, resolution: number) {
   };
 }
 
+export function vertexGeometry(feature: FeatureLike) {
+  const geometry = feature.getGeometry();
+  if (geometry instanceof LineString) {
+    return new MultiPoint(geometry.getCoordinates());
+  }
+  if (geometry instanceof Polygon) {
+    return new MultiPoint(geometry.getCoordinates().flatMap((ring) => ring.slice(0, -1)));
+  }
+  if (geometry instanceof Point) {
+    return geometry;
+  }
+}
 export function createToolStyles() {
   const line = new Stroke({ color: defaultColor, width: 2 });
   const vertexStroke = new Stroke({ color: defaultColor, width: 2 });
@@ -60,18 +72,7 @@ export function createToolStyles() {
   const marker = new CircleStyle({ radius: 4, fill: vertexFill, stroke: vertexStroke });
   const fill = new Fill({ color: areaColor(asArray(defaultColor)) });
   const vertex = new Style({
-    geometry: (feature) => {
-      const geometry = feature.getGeometry();
-      if (geometry instanceof LineString) {
-        return new MultiPoint(geometry.getCoordinates());
-      }
-      if (geometry instanceof Polygon) {
-        return new MultiPoint(geometry.getCoordinates().flatMap((ring) => ring.slice(0, -1)));
-      }
-      if (geometry instanceof Point) {
-        return geometry;
-      }
-    },
+    geometry: vertexGeometry,
     image: marker,
     zIndex: 3,
   });

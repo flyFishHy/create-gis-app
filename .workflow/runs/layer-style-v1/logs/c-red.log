@@ -1,0 +1,116 @@
+{"startedAt":"2026-12-24T11:54:23.876Z","finishedAt":"2026-12-24T11:54:27.005Z","method":"pnpm exec vitest run packages/adapter-ol/test/tools/tool-result-visibility.test.ts","cwd":".","exitCode":1,"scope":"root"}
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+ ❯ packages/adapter-ol/test/tools/tool-result-visibility.test.ts (5 tests | 5 failed) 184ms
+   × hides distance labels with time-filtered geometry 118ms
+   × cancels an edit once its result is filtered out 16ms
+   × intersects filters and rechecks the same scheme after a rule change 16ms
+   × does not rescan on visibility or rebuild visible labels on positive opacity changes 11ms
+   × rejects invalid units or values and removes bindings on native source replacement 21ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  19:54:24
+   Duration  2.25s (environment 55%, import 20%, transform 15%, tests 9%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/adapter-ol/test/tools/tool-result-visibility.test.ts > hides distance labels with time-filtered geometry
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ packages/adapter-ol/test/tools/tool-result-visibility.test.ts:15:32
+     13|   await Promise.resolve();
+     14|   expect(styles('measure-b')).toEqual([]);
+     15|   expect(overlays.getLength()).toBe(0);
+       |                                ^
+     16| });
+     17|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  packages/adapter-ol/test/tools/tool-result-visibility.test.ts > cancels an edit once its result is filtered out
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/adapter-ol/test/tools/tool-result-visibility.test.ts:44:20
+     42|   await Promise.resolve();
+     43|   expect(tools.selected()).toBeUndefined();
+     44|   expect(active()).toBe(false);
+       |                    ^
+     45| });
+     46|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  packages/adapter-ol/test/tools/tool-result-visibility.test.ts > intersects filters and rechecks the same scheme after a rule change
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ visible packages/adapter-ol/test/tools/tool-result-visibility.test.ts:55:34
+     53|     await Promise.resolve();
+     54|     expect(styles('measure-b').length > 0).toBe(show);
+     55|     expect(overlays.getLength()).toBe(show ? 2 : 0);
+       |                                  ^
+     56|   };
+     57|   tools.select('measure-b');
+ ❯ packages/adapter-ol/test/tools/tool-result-visibility.test.ts:64:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  packages/adapter-ol/test/tools/tool-result-visibility.test.ts > does not rescan on visibility or rebuild visible labels on positive opacity changes
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ packages/adapter-ol/test/tools/tool-result-visibility.test.ts:95:32
+     93|   expect(add).not.toHaveBeenCalled();
+     94|   layer.setOpacity(0);
+     95|   expect(overlays.getLength()).toBe(0);
+       |                                ^
+     96|   layer.setVisible(false);
+     97|   layer.setOpacity(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  packages/adapter-ol/test/tools/tool-result-visibility.test.ts > rejects invalid units or values and removes bindings on native source replacement
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ packages/adapter-ol/test/tools/tool-result-visibility.test.ts:128:34
+    126|       features: routes.map((row) => ({ ...row, properties: { ...row.pr…
+    127|     });
+    128|     expect(overlays.getLength()).toBe(0);
+       |                                  ^
+    129|   }
+    130|   data.update({ type: 'FeatureCollection', features: routes });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

@@ -1,0 +1,9 @@
+{"startedAt":"2026-12-24T12:36:13.993Z","finishedAt":"2026-12-24T12:36:16.537Z","method":"pnpm exec eslint --rule \"complexity:[warn,10]\" --rule \"max-depth:[warn,3]\" --rule \"max-lines-per-function:[warn,{max:50,skipBlankLines:true,skipComments:true}]\" --rule \"max-lines:[warn,{max:400,skipBlankLines:true,skipComments:true}]\" --rule \"max-params:[warn,4]\" --rule \"no-nested-ternary:warn\" --rule \"max-nested-callbacks:[warn,3]\" packages/ol-vue/test/builtin-gis.test.ts","cwd":".","exitCode":0,"scope":"root"}
+
+D:\Code\Project\create-gis-app-v2\create-gis-app\packages\ol-vue\test\builtin-gis.test.ts
+   22:94  warning  Async arrow function has too many lines (145). Maximum allowed is 50  max-lines-per-function
+  263:74  warning  Async arrow function has too many lines (126). Maximum allowed is 50  max-lines-per-function
+  323:7   warning  Arrow function has a complexity of 16. Maximum allowed is 10          complexity
+
+✖ 3 problems (0 errors, 3 warnings)
+

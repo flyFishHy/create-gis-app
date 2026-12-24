@@ -1,0 +1,3 @@
+{"startedAt":"2026-12-24T12:30:55.239Z","finishedAt":"2026-12-24T12:31:22.047Z","method":"pnpm exec prettier \"**/*.{js,cjs,mjs,ts,cts,mts,vue,css,scss,html,json,yml,yaml}\" \"!.workflow/runs/005-grid-webgl-layer/correctness-preview.json\" \"!.workflow/runs/005-grid-webgl-layer/native-verify-after-sort.json\" \"!.workflow/runs/005-grid-webgl-layer/native-verify-final.json\" \"!.workflow/runs/005-grid-webgl-layer/runtime-preview-extended.json\" \"!.workflow/runs/005-grid-webgl-layer/runtime-preview.json\" --check","cwd":".","exitCode":0,"scope":"root"}
+Checking formatting...
+All matched files use Prettier code style!

@@ -1,0 +1,13 @@
+{"startedAt":"2026-12-24T12:29:40.136Z","finishedAt":"2026-12-24T12:31:03.247Z","method":"pnpm typecheck","cwd":".","exitCode":0,"scope":"root"}
+$ pnpm -r --workspace-concurrency=1 --if-present typecheck && tsc --noEmit -p tsconfig.test.json
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false
+$ tsc -b tsconfig.json --pretty false && tsc -p tsconfig.core.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json
+$ tsc --noEmit -p tsconfig.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.json
+$ tsc --noEmit -p tsconfig.json
+$ tsc -b tsconfig.json --pretty false
+$ vue-tsc --noEmit -p tsconfig.json

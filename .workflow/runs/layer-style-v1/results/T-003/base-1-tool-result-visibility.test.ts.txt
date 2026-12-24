@@ -1,0 +1,14 @@
+import { expect, it } from 'vitest';
+import { setup } from './tool-result-fixture.js';
+
+it('hides distance labels with time-filtered geometry', async () => {
+  const { app, map, styles, tools } = await setup(true);
+  expect(tools.get('measure-b')).toBeDefined();
+  const overlays = map.getOverlays();
+  expect(overlays.getLength()).toBe(2);
+  const time = Date.parse('2026-12-01T00:00:00Z');
+  app.layers.get('routes')?.setTimeFilter({ field: 'observed_at', start: time, end: time });
+  await Promise.resolve();
+  expect(styles('measure-b')).toEqual([]);
+  expect(overlays.getLength()).toBe(0);
+});

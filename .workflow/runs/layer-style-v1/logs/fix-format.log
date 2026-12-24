@@ -1,0 +1,10 @@
+{"startedAt":"2026-12-24T12:01:45.887Z","finishedAt":"2026-12-24T12:01:47.078Z","method":"pnpm exec prettier --write packages/adapter-ol/src/layers/geojson/geojson-layer.ts packages/adapter-ol/src/layers/geojson/vector-styling.ts packages/adapter-ol/src/tools/install-ol-tools.ts packages/adapter-ol/src/tools/measurement-display.ts packages/adapter-ol/src/tools/tool-default-style.ts packages/adapter-ol/src/tools/tool-result-index.ts packages/adapter-ol/src/tools/tool-result-style.ts packages/adapter-ol/src/tools/tool-result-visibility.ts packages/adapter-ol/src/tools/tool-targets.ts","cwd":".","exitCode":0,"scope":"root"}
+packages/adapter-ol/src/layers/geojson/geojson-layer.ts 122ms (unchanged)
+packages/adapter-ol/src/layers/geojson/vector-styling.ts 74ms
+packages/adapter-ol/src/tools/install-ol-tools.ts 111ms
+packages/adapter-ol/src/tools/measurement-display.ts 85ms
+packages/adapter-ol/src/tools/tool-default-style.ts 26ms
+packages/adapter-ol/src/tools/tool-result-index.ts 16ms
+packages/adapter-ol/src/tools/tool-result-style.ts 21ms
+packages/adapter-ol/src/tools/tool-result-visibility.ts 15ms
+packages/adapter-ol/src/tools/tool-targets.ts 36ms

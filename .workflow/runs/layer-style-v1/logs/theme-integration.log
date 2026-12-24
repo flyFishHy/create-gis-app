@@ -1,0 +1,10 @@
+{"startedAt":"2026-12-24T12:35:01.870Z","finishedAt":"2026-12-24T12:35:09.786Z","method":"pnpm exec vitest run packages/ol-vue/test/builtin-gis.test.ts","cwd":".","exitCode":0,"scope":"root"}
+
+ RUN  v5.1.0 D:/Code/Project/create-gis-app-v2/create-gis-app
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:35:03
+   Duration  6.64s (import 54%, environment 19%, tests 17%, transform 10%)
+

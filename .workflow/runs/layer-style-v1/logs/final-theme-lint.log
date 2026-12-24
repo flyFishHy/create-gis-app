@@ -1,0 +1,3 @@
+{"startedAt":"2026-12-24T12:36:10.687Z","finishedAt":"2026-12-24T12:36:13.992Z","method":"pnpm exec eslint --max-warnings 0 packages/ol-vue/test/builtin-gis.test.ts && pnpm exec prettier --check packages/ol-vue/test/builtin-gis.test.ts","cwd":".","exitCode":0,"scope":"root"}
+Checking formatting...
+All matched files use Prettier code style!
