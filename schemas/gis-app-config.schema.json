@@ -95,6 +95,7 @@
         }
       }
     },
+    "time": { "$ref": "#/$defs/timeConfig" },
     "data": {
       "type": "object",
       "additionalProperties": {
@@ -186,6 +187,113 @@
       "minimum": -8640000000000000,
       "maximum": 8640000000000000
     },
+    "playbackRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "$ref": "#/$defs/timeTimestamp" },
+        "end": { "$ref": "#/$defs/timeTimestamp" }
+      }
+    },
+    "timeConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "range": { "$ref": "#/$defs/playbackRange" },
+        "currentTime": { "$ref": "#/$defs/timeTimestamp" },
+        "speed": { "type": "number", "exclusiveMinimum": 0 },
+        "loop": { "type": "boolean" },
+        "autoPlay": { "type": "boolean" }
+      }
+    },
+    "playbackName": { "type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
+    "playbackRef": {
+      "type": "object",
+      "required": ["type", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "ref" },
+        "key": { "$ref": "#/$defs/playbackName", "not": { "type": "string", "pattern": "^layer:" } }
+      }
+    },
+    "playbackJoin": {
+      "oneOf": [
+        { "$ref": "#/$defs/playbackName" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["featureField", "recordField"],
+          "properties": {
+            "featureField": { "$ref": "#/$defs/playbackName" },
+            "recordField": { "$ref": "#/$defs/playbackName" }
+          }
+        }
+      ]
+    },
+    "positionFields": {
+      "oneOf": [
+        { "$ref": "#/$defs/playbackName" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y"],
+          "properties": {
+            "x": { "$ref": "#/$defs/playbackName" },
+            "y": { "$ref": "#/$defs/playbackName" }
+          }
+        }
+      ]
+    },
+    "playbackFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/playbackName" }
+    },
+    "layerTimeAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "joinField", "timeField"],
+      "properties": {
+        "source": { "$ref": "#/$defs/playbackRef" },
+        "joinField": { "$ref": "#/$defs/playbackJoin" },
+        "timeField": { "$ref": "#/$defs/playbackName" },
+        "timeFormat": { "enum": ["epoch-ms", "epoch-s", "iso8601"] },
+        "position": { "$ref": "#/$defs/positionFields" },
+        "positionProjection": { "enum": ["EPSG:4326", "EPSG:3857"] },
+        "interpolation": { "enum": ["linear", "previous"] },
+        "fields": { "$ref": "#/$defs/playbackFields" },
+        "sampling": { "enum": ["previous", "nearest", "exact"] },
+        "linearFields": { "$ref": "#/$defs/playbackFields" },
+        "maxGapMs": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+      },
+      "if": { "not": { "required": ["position"] } },
+      "then": {
+        "properties": {
+          "fields": { "type": "array", "minItems": 1 },
+          "interpolation": false,
+          "positionProjection": false
+        }
+      }
+    },
+    "playbackSpatialSource": {
+      "oneOf": [
+        { "$ref": "#/$defs/playbackRef" },
+        {
+          "type": "object",
+          "required": ["type", "data"],
+          "properties": { "type": { "const": "inline" }, "data": { "$ref": "#/$defs/jsonValue" } }
+        },
+        {
+          "type": "object",
+          "required": ["type", "url"],
+          "properties": {
+            "type": { "const": "url" },
+            "url": { "type": "string", "pattern": "\\S" }
+          }
+        }
+      ]
+    },
     "jsonValue": {
       "oneOf": [
         {
@@ -235,6 +343,7 @@
         "zIndex": {
           "type": "number"
         },
+        "timeAxis": { "$ref": "#/$defs/layerTimeAxis" },
         "source": {
           "$ref": "#/$defs/jsonValue"
         },
@@ -243,9 +352,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/jsonValue"
           },
-          "not": {
-            "required": ["style"]
-          }
+          "properties": { "style": false, "timeAxis": false }
         },
         "children": {
           "type": "array",
@@ -292,6 +399,25 @@
         }
       },
       "allOf": [
+        {
+          "if": { "required": ["timeAxis"] },
+          "then": {
+            "properties": {
+              "type": { "const": "geojson" },
+              "source": { "$ref": "#/$defs/playbackSpatialSource" }
+            },
+            "if": { "not": { "required": ["source"] } },
+            "then": {
+              "properties": {
+                "timeAxis": {
+                  "type": "object",
+                  "required": ["position"],
+                  "properties": { "joinField": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
         {
           "if": { "required": ["legend"] },
           "then": {

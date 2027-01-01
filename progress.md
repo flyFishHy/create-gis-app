@@ -32,3 +32,33 @@
 - 七行复算不代表 SDK 已播放，真实浏览器像素及性能验证留在 T7。
 
 下一阶段为 T1。确认后从 Core 配置类型、递归校验、Schema 及 A01–A02 开始，复用本阶段样例，保持现有 GeoJSON 来源保证。
+
+## T1 配置契约与校验（2027-01-01，已完成）
+
+起点为 T0 提交 `46d6859`。本阶段只处理配置及引用校验，未添加时钟、算法、OL 采样或 UI。
+
+### 本阶段变更
+
+- [Core 类型](packages/core/src/types/time.ts) 公开 `TimeConfig`、`LayerTimeAxis` 及关联类型。沿用 `data` 与 `app.data`，位置由 `position` 启用，并允许同时配置属性。
+- [OL 配置](packages/adapter-ol/src/layers/ol-layer-config.ts) 新增 `TemporalGeoJSONLayerConfig`，保留旧 GeoJSON、OL 联合类型的必填空间源。无基础源要求位置和字符串关联键，栅格配置排除时序字段。
+- [Schema](schemas/gis-app-config.schema.json) 和 [运行时校验](packages/core/src/config/time-config.ts) 覆盖封闭字段、位置依赖、数组去重和递归图层。字段冲突、保留键、引用存在性和时间先后由运行时检查。显式范围的毫秒跨度若超出安全整数，在配置阶段即拒绝。
+- 初始化加载前检查声明，动态添加时在工厂调用前核对实例是否 ready。禁止通过 `LayerUpdate` 或 `options.timeAxis` 修改关联规则。无效更新不改版本及显隐状态。
+- [配置测试](packages/core/test/config-schema.test.ts) 与 [类型兼容测试](packages/adapter-ol/test/playback-config.test.ts) 覆盖 A01–A02。用 Core 测试替身验证动态引用、同一数据实例复用和移除后的失效引用。真实 OL 绑定留给 T4–T5。
+
+### 验证记录
+
+| 执行项 | 实际结果 |
+| --- | --- |
+| `pnpm --filter @gis-kit/adapter-ol typecheck`、`pnpm exec tsc --noEmit -p tsconfig.test.json` | 通过，覆盖 Core 项目引用、OL 及测试类型断言。 |
+| `pnpm exec eslint` 对本阶段 14 个 TypeScript 文件使用 `--max-warnings 0` | 通过，0 警告。 |
+| `pnpm exec prettier --check` 对以上文件和 Schema | 15 个文件全部通过。 |
+| `pnpm lint:quality:check` | 通过，全仓严格规则报告 264 个错误、59 个警告，未超过既有基线，未调整基线。 |
+| `pnpm exec vitest run packages/core/test/config-schema.test.ts --reporter=dot` | 52 项全部通过。 |
+| `pnpm exec vitest run packages/core/test packages/adapter-ol/test --reporter=dot` | 35 个文件通过，247 项通过，5 项跳过，0 项失败。 |
+| `git diff --check`、`git diff --cached --check` | 通过。 |
+
+### 未解决问题与下一阶段
+
+5 项跳过包括 3 个需显式开启的既有专题性能用例和 2 个 T0 播放用例。配置解析已覆盖无基础源的合成点，但当前 OL 工厂仍要求 inline 或 URL，且尚无 `app.time.seek`。T3 接入时钟，T4–T5 处理真实数据绑定及轨迹。
+
+下一阶段 T2 从独立的 `@gis-kit/temporal-core` 包及 A03–A05 开始。复用 T0 样例，验证分列索引、随机采样与游标的一致性，包含稀疏记录、显式清空和最近邻过期后恢复。

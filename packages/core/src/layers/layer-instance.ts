@@ -516,6 +516,17 @@ export class LayerInstanceImpl implements LayerInstance {
         stage: 'layer-update',
       });
     }
+    const hasAxis = Object.hasOwn(patch, 'timeAxis');
+    if (hasAxis || patch.options?.timeAxis !== undefined) {
+      throw new GISRuntimeError({
+        code: 'CONFIG_INVALID',
+        stage: 'layer-update',
+        message: 'Recreate the layer to change timeAxis.',
+        detail: {
+          path: hasAxis ? 'layer.update.timeAxis' : 'layer.update.options.timeAxis',
+        },
+      });
+    }
     if (patch.options?.style !== undefined) {
       throw new GISRuntimeError({
         code: 'CONFIG_INVALID',

@@ -14,8 +14,10 @@ import type { AppState, StateContributor } from './state.js';
 import type { GISPlugin, PluginInstance, ResourceScope } from './plugin.js';
 import type { InteractionService, ToolDefinition } from './interaction.js';
 import type { EventService } from './events.js';
+import type { TimeConfig } from './time.js';
 
 export interface GISAppConfig {
+  readonly time?: TimeConfig;
   readonly version?: string;
   readonly title?: { readonly content: string; readonly icon?: string; readonly subtitle?: string };
   readonly map?: MapConfig;

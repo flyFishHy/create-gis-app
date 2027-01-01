@@ -6,6 +6,7 @@ export type {
 } from './layers/common/create-layer-handle.js';
 export type {
   GeoJSONLayerConfig,
+  TemporalGeoJSONLayerConfig,
   OLLayerConfig,
   WMSLayerConfig,
   WMTSLayerConfig,

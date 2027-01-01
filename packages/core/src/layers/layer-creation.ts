@@ -1,5 +1,6 @@
 import { normalizeLayerInput } from '../config/app-config.js';
 import { normalizeLayerLegend } from '../config/layer-config.js';
+import { isPlainObject } from '../config/json.js';
 import { GISRuntimeError } from '../errors.js';
 import { ResourceScopeImpl } from '../runtime/resource-scope.js';
 import type {
@@ -89,6 +90,31 @@ async function releaseLayer(
     errors.push(error);
   }
   return errors;
+}
+
+function checkPlaybackReferences(config: LayerConfig, context: AppContext): void {
+  if (!config.timeAxis) {
+    return;
+  }
+  const refs = [['timeAxis.source', config.timeAxis.source.key]];
+  if (
+    isPlainObject(config.source) &&
+    config.source.type === 'ref' &&
+    typeof config.source.key === 'string'
+  ) {
+    refs.push(['source', config.source.key]);
+  }
+  for (const [field, key] of refs) {
+    const dataSet = context.data.get(key);
+    if (dataSet?.status !== 'ready') {
+      throw new GISRuntimeError({
+        code: dataSet ? 'APP_INVALID_STATE' : 'DATASET_NOT_FOUND',
+        stage: 'time-bind',
+        message: 'Playback requires a ready data source.',
+        detail: { layerId: config.id, dataSetId: key, path: `layers.${config.id}.${field}.key` },
+      });
+    }
+  }
 }
 
 function adapterLayerConfig(config: LayerConfig): LayerConfig {
@@ -341,6 +367,7 @@ export class LayerCreation {
       return this.addGroup(config, addition);
     }
     const definition = this.requireDefinition(config, `layers.${config.id}`);
+    checkPlaybackReferences(config, this.port.context());
     const adapter = this.port.map.getAdapter();
     const adapterConfig = adapterLayerConfig(config);
     const active = adapterConfig.legend;

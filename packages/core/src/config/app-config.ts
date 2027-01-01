@@ -2,6 +2,7 @@ import { configError, deepFreeze, isPlainObject, validateJsonValue } from './jso
 import { validateUIShape } from './ui-config.js';
 export { normalizeUIConfig } from './ui-config.js';
 import { validateLayerConfig } from './layer-config.js';
+import { validateTimeConfig } from './time-config.js';
 import type { GISAppConfig, LayerConfig } from '../types.js';
 
 const normalizedLayerInputs = new WeakSet<LayerConfig>();
@@ -115,16 +116,25 @@ function validateGISShape(config: Record<string, unknown>): void {
     }
   }
 
-  if (Array.isArray(config.layers)) {
-    const ids = new Set<string>();
-    config.layers.forEach((item, index) => validateLayerConfig(item, `layers[${index}]`, ids));
+  if (config.time !== undefined) {
+    validateTimeConfig(config.time);
   }
 
-  if (config.data !== undefined) {
-    if (!isPlainObject(config.data)) {
+  const declarations = validateDataSources(config.data);
+  if (Array.isArray(config.layers)) {
+    const ids = new Set<string>();
+    config.layers.forEach((item, index) =>
+      validateLayerConfig(item, `layers[${index}]`, ids, declarations)
+    );
+  }
+}
+
+function validateDataSources(data: unknown): Record<string, unknown> {
+  if (data !== undefined) {
+    if (!isPlainObject(data)) {
       throw configError('data must be an object keyed by data source id.', 'data');
     }
-    for (const [id, source] of Object.entries(config.data)) {
+    for (const [id, source] of Object.entries(data)) {
       const path = `data.${id}`;
       if (!isPlainObject(source)) {
         throw configError('Data source must be an object.', path);
@@ -143,4 +153,5 @@ function validateGISShape(config: Record<string, unknown>): void {
       }
     }
   }
+  return data ?? {};
 }

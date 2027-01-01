@@ -1,5 +1,6 @@
 import { normalizeHighlight } from '../layers/layer-highlight.js';
 import { configError, deepFreeze, isPlainObject, validateJsonValue } from './json.js';
+import { validateLayerTimeAxis } from './time-config.js';
 import type {
   LayerLegend,
   LayerLegendEntry,
@@ -8,7 +9,12 @@ import type {
   LegendItem,
 } from '../types.js';
 
-export function validateLayerConfig(item: unknown, path: string, ids?: Set<string>): void {
+export function validateLayerConfig(
+  item: unknown,
+  path: string,
+  ids?: Set<string>,
+  declarations?: Record<string, unknown>
+): void {
   if (!isPlainObject(item)) {
     throw configError('Layer must be an object.', path);
   }
@@ -83,13 +89,9 @@ export function validateLayerConfig(item: unknown, path: string, ids?: Set<strin
   if (item.style !== undefined) {
     item.style = normalizeLayerStyle(item.style as LayerStyle, `${path}.style`);
   }
-  if (item.options !== undefined) {
-    if (!isPlainObject(item.options)) {
-      throw configError('Layer options must be an object.', `${path}.options`);
-    }
-    if (item.options.style !== undefined) {
-      throw configError('Move options.style to layer.style.', `${path}.options.style`);
-    }
+  validateLayerOptions(item.options, path);
+  if (item.timeAxis !== undefined) {
+    validateLayerTimeAxis(item, path, declarations);
   }
   if (item.children !== undefined && (item.type !== 'GROUP' || !Array.isArray(item.children))) {
     throw configError('children is supported only as a GROUP layer array.', `${path}.children`);
@@ -99,8 +101,22 @@ export function validateLayerConfig(item: unknown, path: string, ids?: Set<strin
   }
   if (Array.isArray(item.children)) {
     item.children.forEach((child, index) =>
-      validateLayerConfig(child, `${path}.children[${index}]`, ids)
+      validateLayerConfig(child, `${path}.children[${index}]`, ids, declarations)
     );
+  }
+}
+
+function validateLayerOptions(options: unknown, path: string): void {
+  if (options === undefined) {
+    return;
+  }
+  if (!isPlainObject(options)) {
+    throw configError('Layer options must be an object.', `${path}.options`);
+  }
+  for (const key of ['style', 'timeAxis']) {
+    if (options[key] !== undefined) {
+      throw configError(`Move options.${key} to layer.${key}.`, `${path}.options.${key}`);
+    }
   }
 }
 

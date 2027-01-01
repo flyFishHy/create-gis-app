@@ -5,6 +5,7 @@ import type { ResourceScope } from './plugin.js';
 import type { FeaturePickCandidate, FeatureReference, LayerIdentifyQuery } from './interaction.js';
 import type { LegendDefinition, LegendValue } from './legend.js';
 import type { MapLayerHandle } from './layer-handle.js';
+import type { LayerTimeAxis } from './time.js';
 
 export type LayerStyleSymbol = 'circle' | 'line' | 'fill' | 'sector';
 
@@ -53,6 +54,7 @@ export interface LayerConfig {
   readonly visible?: boolean;
   readonly zIndex?: number;
   readonly source?: JsonValue;
+  readonly timeAxis?: LayerTimeAxis;
   readonly options?: Readonly<Record<string, JsonValue>>;
   readonly children?: readonly LayerConfig[];
 }

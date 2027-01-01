@@ -5,6 +5,12 @@ export { normalizeConfig as parseGISAppConfig } from './config/app-config.js';
 export { ResourceScopeImpl } from './runtime/resource-scope.js';
 export { GISRuntimeError } from './errors.js';
 export type {
+  PlaybackRange,
+  TimeConfig,
+  PlaybackRef,
+  PlaybackJoin,
+  PositionFields,
+  LayerTimeAxis,
   UIConfig,
   UITimePickerConfig,
   UIThemeConfig,

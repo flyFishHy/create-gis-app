@@ -1,4 +1,12 @@
 export type {
+  PlaybackRange,
+  TimeConfig,
+  PlaybackRef,
+  PlaybackJoin,
+  PositionFields,
+  LayerTimeAxis,
+} from './types/time.js';
+export type {
   LayerConfig,
   LayerAppearance,
   ExportLayerConfigOptions,

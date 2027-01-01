@@ -1,5 +1,11 @@
 import { GISRuntimeError } from '@gis-kit/gis-core';
-import type { JsonValue, LayerConfig } from '@gis-kit/gis-core';
+import type {
+  JsonValue,
+  LayerConfig,
+  LayerTimeAxis,
+  PlaybackRef,
+  PositionFields,
+} from '@gis-kit/gis-core';
 import { validateOLOptions, validateStaticLegend } from './common/create-layer-handle.js';
 import { validateLegendColors } from './common/layer-legend.js';
 import { validateVectorStyle } from './geojson/vector-styling.js';
@@ -10,6 +16,7 @@ type RasterConfig<Type extends string, Source> = Omit<
   'type' | 'source' | 'options' | 'style' | 'children'
 > & {
   readonly type: Type;
+  readonly timeAxis?: never;
   readonly source: Source;
   readonly options?: OpacityOptions;
   readonly style?: never;
@@ -38,6 +45,21 @@ export type GeoJSONLayerConfig = Omit<LayerConfig, 'type' | 'source' | 'options'
     | { readonly type: 'inline'; readonly data: JsonValue }
     | { readonly type: 'url'; readonly url: string };
 };
+export type TemporalGeoJSONLayerConfig = Omit<GeoJSONLayerConfig, 'source' | 'timeAxis'> &
+  (
+    | {
+        readonly source: GeoJSONLayerConfig['source'] | PlaybackRef;
+        readonly timeAxis: LayerTimeAxis;
+      }
+    | {
+        readonly source?: never;
+        readonly timeAxis: LayerTimeAxis & {
+          readonly position: PositionFields;
+          readonly joinField: string;
+        };
+      }
+  );
+
 export type OLLayerConfig = XYZLayerConfig | WMSLayerConfig | WMTSLayerConfig | GeoJSONLayerConfig;
 
 function invalid(path: string, message: string, cause?: unknown): never {
@@ -90,6 +112,7 @@ export function normalizeXYZConfig(config: LayerConfig): XYZLayerConfig {
   return {
     ...config,
     type: 'xyz',
+    timeAxis: undefined,
     source: { ...source, url },
     style: undefined,
     children: undefined,
@@ -116,6 +139,7 @@ export function normalizeWMSConfig(config: LayerConfig): WMSLayerConfig {
   return {
     ...config,
     type: 'wms',
+    timeAxis: undefined,
     source: { ...source, url, params: { ...scalars, LAYERS } },
     style: undefined,
     children: undefined,
@@ -131,6 +155,7 @@ export function normalizeWMTSConfig(config: LayerConfig): WMTSLayerConfig {
   return {
     ...config,
     type: 'wmts',
+    timeAxis: undefined,
     source: { ...source, url, layer, matrixSet },
     style: undefined,
     children: undefined,
