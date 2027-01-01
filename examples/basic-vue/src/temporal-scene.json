@@ -1,0 +1,110 @@
+{
+  "map": { "projection": "EPSG:3857", "center": [12128259, 4063767], "zoom": 13 },
+  "time": {
+    "range": { "start": 0, "end": 10000 },
+    "currentTime": 0,
+    "speed": 1,
+    "loop": false,
+    "autoPlay": false
+  },
+  "data": {
+    "site-kpi": {
+      "type": "inline",
+      "data": [
+        { "siteId": "S1", "ts": 0, "rsrp": -85 },
+        { "siteId": "S1", "ts": 4000, "rsrp": -102 },
+        { "siteId": "S1", "ts": 8000, "rsrp": null }
+      ]
+    },
+    "vehicle-log": {
+      "type": "inline",
+      "data": [
+        { "vid": "V1", "ts": 0, "coord": [108.94, 34.26], "speed": 10, "status": "moving" },
+        { "vid": "V1", "ts": 4000, "status": "slow" },
+        { "vid": "V1", "ts": 5000, "status": "moving" },
+        { "vid": "V1", "ts": 10000, "coord": [108.96, 34.26], "speed": 30, "status": "arrived" }
+      ]
+    },
+    "trace": {
+      "type": "inline",
+      "data": [
+        { "id": "T1", "ts": 2000, "lon": 108.94, "lat": 34.25 },
+        { "id": "T1", "ts": 8000, "lon": 108.96, "lat": 34.25 }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "sites",
+      "type": "geojson",
+      "source": {
+        "type": "inline",
+        "data": {
+          "type": "FeatureCollection",
+          "features": [
+            {
+              "type": "Feature",
+              "id": "f1",
+              "properties": { "siteId": "S1", "name": "站点一", "rsrp": -70 },
+              "geometry": { "type": "Point", "coordinates": [108.95, 34.27] }
+            }
+          ]
+        }
+      },
+      "timeAxis": {
+        "source": { "type": "ref", "key": "site-kpi" },
+        "joinField": "siteId",
+        "timeField": "ts",
+        "fields": ["rsrp"]
+      },
+      "legend": {
+        "type": "interval",
+        "field": "rsrp",
+        "ranges": [
+          { "id": "weak", "min": -150, "max": -95, "color": "#D64545" },
+          { "id": "good", "min": -95, "max": 0, "includeMax": true, "color": "#198754" }
+        ],
+        "noData": { "id": "na", "label": "无数据", "color": "#94A3B8" }
+      }
+    },
+    {
+      "id": "cars",
+      "type": "geojson",
+      "source": {
+        "type": "inline",
+        "data": {
+          "type": "FeatureCollection",
+          "features": [
+            {
+              "type": "Feature",
+              "id": "car-1",
+              "properties": { "vehicleId": "V1", "name": "巡检车" },
+              "geometry": { "type": "Point", "coordinates": [108.93, 34.26] }
+            }
+          ]
+        }
+      },
+      "timeAxis": {
+        "source": { "type": "ref", "key": "vehicle-log" },
+        "joinField": { "featureField": "vehicleId", "recordField": "vid" },
+        "timeField": "ts",
+        "position": "coord",
+        "fields": ["speed", "status"],
+        "sampling": "previous",
+        "linearFields": ["speed"]
+      }
+    },
+    {
+      "id": "trace-only",
+      "type": "geojson",
+      "style": { "fillColor": "#2563EB", "pointRadius": 6 },
+      "timeAxis": {
+        "source": { "type": "ref", "key": "trace" },
+        "joinField": "id",
+        "timeField": "ts",
+        "position": { "x": "lon", "y": "lat" },
+        "fields": []
+      }
+    }
+  ]
+}
