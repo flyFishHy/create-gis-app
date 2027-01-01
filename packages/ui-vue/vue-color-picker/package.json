@@ -1,0 +1,22 @@
+{
+  "name": "vue-color-picker-demo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/color.test.mjs",
+    "build": "npm run typecheck && vite build"
+  },
+  "dependencies": {
+    "vue": "3.5.22"
+  },
+  "devDependencies": {
+    "vite": "6.4.3",
+    "@vitejs/plugin-vue": "5.2.4",
+    "typescript": "5.8.3",
+    "vue-tsc": "3.1.1",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}

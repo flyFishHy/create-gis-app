@@ -22,6 +22,7 @@ export function createSnapshotReader(
       childIds: layer.childIds,
       zIndex: layer.zIndex,
       status: layer.status,
+      highlightStyle: layer.highlightStyle ?? null,
       style: layer.style ?? null,
       legend: layer.legend ?? null,
       legends: layer.legends,

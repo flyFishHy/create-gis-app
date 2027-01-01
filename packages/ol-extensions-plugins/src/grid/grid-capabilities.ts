@@ -69,6 +69,7 @@ export function gridCapabilities({
 }: CapabilityOptions): Partial<LayerCapabilities> {
   return {
     styling: {
+      highlight: ['strokeColor', 'strokeWidth'],
       getStyle,
       editable: true,
       thematic: ['category', 'interval'],

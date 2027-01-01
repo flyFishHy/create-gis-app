@@ -1,3 +1,4 @@
+import { prepareHighlight } from '../highlight-style.js';
 import { createOLLayerHandle, useOLMap } from '@gis-kit/adapter-ol';
 import type {
   AppContext,
@@ -108,6 +109,7 @@ async function createGridHandle(
   const signal = creation?.signal;
   signal?.throwIfAborted();
   const layer = new GridWebGLLayer({
+    highlightStyle: config.highlightStyle,
     style: { ...runtimeGridBase(style), legend: runtimeGridLegend(legend, fields) },
   });
   const owner = ownLayer(layer);
@@ -124,6 +126,7 @@ async function createGridHandle(
       { ...config, options: normalized.commonOptions },
       {
         dispose: owner.dispose,
+        prepareHighlight: prepareHighlight(layer, config.highlightStyle),
         applyStyleAsync: styling.applyStyleAsync,
         capabilities: gridCapabilities({ layer, map, id, ...styling }),
       }

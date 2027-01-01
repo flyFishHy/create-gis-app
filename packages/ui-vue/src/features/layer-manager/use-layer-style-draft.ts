@@ -5,6 +5,7 @@ import type { LegendEditorDraft } from '../../components/legend-editor-types.js'
 function captureAppearance(layer: LayerInstance) {
   return {
     style: { ...layer.style },
+    highlightStyle: layer.highlightStyle ?? null,
     legends: layer.legends,
     activeLegendId: layer.activeLegendId,
     defaultLegendId: layer.defaultLegendId,
@@ -39,6 +40,11 @@ export function useLayerStyleDraft(layer: LayerInstance, inherited?: LegendEdito
   const styleDirty = computed(
     () => JSON.stringify(draft.style) !== JSON.stringify(original.value.style)
   );
+  const highlightDirty = computed(
+    () =>
+      draft.highlightStyle?.strokeColor !== original.value.highlightStyle?.strokeColor ||
+      draft.highlightStyle?.strokeWidth !== original.value.highlightStyle?.strokeWidth
+  );
   const legendsDirty = computed(
     () =>
       draft.activeLegendId !== original.value.activeLegendId ||
@@ -52,7 +58,7 @@ export function useLayerStyleDraft(layer: LayerInstance, inherited?: LegendEdito
     original.value = captureAppearance(layer);
     restore();
   }
-  return { original, ...toRefs(draft), styleDirty, legendsDirty, restore, reload };
+  return { original, ...toRefs(draft), styleDirty, highlightDirty, legendsDirty, restore, reload };
 }
 
 export function isValidLayerStyle(style: LayerStyle): boolean {

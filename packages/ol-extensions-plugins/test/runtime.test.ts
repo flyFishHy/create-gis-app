@@ -15,6 +15,7 @@ const native = vi.hoisted(() => ({
   style: vi.fn(),
   pick: vi.fn(),
   highlight: vi.fn(),
+  paintHighlight: vi.fn(),
   dispose: vi.fn(),
 }));
 
@@ -29,6 +30,7 @@ vi.mock('@gis-kit/ol-extensions', () => ({
     readonly setData = native.load;
     readonly pick = native.pick;
     readonly setHighlight = native.highlight;
+    readonly setHighlightStyle = native.paintHighlight;
     getFrequencyValues() {
       return [1800, 3500];
     }
@@ -108,7 +110,7 @@ afterEach(async () => {
 
 describe('registration and configuration', () => {
   it.each([createOLExtensionsPlugin, createSectorWebGLPlugin])(
-    'installs %p after its adapter',
+    'installs plugin %# after its adapter',
     async (createPlugin) => {
       const app = createApp(createPlugin());
       await app.init({ layers: [sector] });
@@ -351,7 +353,7 @@ describe('sector style and lifecycle', () => {
       field: 'band',
       ranges: [{ id: 'first', min: 0, max: 4000, color: '#ff0000' }],
     },
-  ])('rejects unsupported active legends', async (legend) => {
+  ])('rejects unsupported active legends %#', async (legend) => {
     const app = createApp();
     await app.init({ layers: [{ ...sector, legend: classification }] });
     const layer = app.layers.get(sector.id);
@@ -594,4 +596,19 @@ describe('sector style and lifecycle', () => {
     expect(native.highlight).toHaveBeenCalledTimes(callCount + 1);
     expect(native.highlight).toHaveBeenLastCalledWith('1');
   });
+});
+
+it('changes sector highlight without reloading or repainting the business style', async () => {
+  const app = createApp();
+  const original = { strokeColor: '#123456' };
+  await app.init({ layers: [{ ...sector, highlightStyle: original }] });
+  native.style.mockClear();
+  native.load.mockClear();
+  await app.layers.update('sector', { highlightStyle: { strokeWidth: 7 } });
+  expect(native.paintHighlight).toHaveBeenLastCalledWith({ strokeWidth: 7 });
+  await app.layers.update('sector', { highlightStyle: null });
+  expect(native.paintHighlight).toHaveBeenLastCalledWith(null);
+  expect(native.style).not.toHaveBeenCalled();
+  expect(native.load).not.toHaveBeenCalled();
+  expect(app.layers.get('sector')?.highlightStyle).toBeUndefined();
 });

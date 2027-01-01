@@ -20,6 +20,7 @@ export interface GridDiagnostics {
 }
 
 export interface GridLayerOptions {
+  readonly highlightStyle?: import('../highlight-style.js').WebGLHighlightStyle;
   readonly visible?: boolean;
   readonly opacity?: number;
   readonly zIndex?: number;

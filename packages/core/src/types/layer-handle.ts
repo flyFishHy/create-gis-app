@@ -1,6 +1,7 @@
 import type {
   FieldObservation,
   LayerField,
+  LayerHighlightStyle,
   LayerStyle,
   LayerConfig,
   LayerStyleDescriptor,
@@ -110,6 +111,7 @@ export interface LayerCapabilities {
   readonly styling: Required<StylingMethods> & {
     /** The handle accepts complete base styles through its update hook. */
     readonly editable?: true;
+    readonly highlight?: readonly (keyof LayerHighlightStyle)[];
     getStyleDescriptor?(): LayerStyleDescriptor | undefined;
     /** True supports both rule types, or list the supported subset. */
     readonly thematic?: true | readonly ('category' | 'interval')[];

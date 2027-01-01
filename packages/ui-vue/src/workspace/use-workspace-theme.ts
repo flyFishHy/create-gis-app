@@ -2,11 +2,11 @@ import { computed, onBeforeUnmount, shallowRef, type CSSProperties, type Ref } f
 import type { ThemeOptions, ThemeService, ThemeTokens } from '../types.js';
 
 function primaryForeground(color: string | undefined) {
-  const hex = color?.match(/^#([\da-f]{3}|[\da-f]{6})$/i)?.[1];
+  const hex = color?.match(/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i)?.[1];
   if (!hex) {
     return undefined;
   }
-  const size = hex.length / 3;
+  const size = hex.length <= 4 ? 1 : 2;
   const channels = [0, size, size * 2].map((index) => {
     const part = hex.slice(index, index + size);
     const value = Number.parseInt(size === 1 ? part.repeat(2) : part, 16) / 255;

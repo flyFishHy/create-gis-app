@@ -10,6 +10,7 @@ import {
 import LegendSwatch from '../../components/LegendSwatch.vue';
 import GisSwitch from '../../components/GisSwitch.vue';
 import LegendColorBand from './LegendColorBand.vue';
+import HighlightStyleEditor from './HighlightStyleEditor.vue';
 import BaseStyleEditor from './BaseStyleEditor.vue';
 import { isValidLayerStyle, useLayerStyleDraft } from './use-layer-style-draft.js';
 import PanelEmpty from '../../components/PanelEmpty.vue';
@@ -39,6 +40,8 @@ const descriptor = ref(editableLayerStyle(layer));
 const {
   original,
   style: draft,
+  highlightStyle,
+  highlightDirty,
   legends,
   activeLegendId,
   defaultLegendId,
@@ -48,6 +51,7 @@ const {
   restore: restoreDraft,
 } = useLayerStyleDraft(layer, initialDraft);
 const invalid = ref(false);
+const highlightEditor = ref<InstanceType<typeof HighlightStyleEditor>>();
 const thematicTypes =
   layer.getThematicLegendTypes?.() ??
   (layer.supportsThematicEditing?.() ? (['category', 'interval'] as const) : []);
@@ -67,7 +71,13 @@ const editingId = ref<string>();
 const editingLegend = computed(() => legends.value.find(({ id }) => id === editingId.value));
 let nextLegend = 0;
 const rules = ref<InstanceType<typeof LegendEditor>>();
-const tab = ref<'base' | 'thematic'>('base');
+const highlightProperties = layer.getHighlightProperties?.() ?? [];
+const tab = ref('base');
+const tabs = computed(() => [
+  { value: 'base', label: t('layer.baseStyle') },
+  { value: 'thematic', label: t('layer.thematicStyle') },
+  ...(highlightProperties.length ? [{ value: 'highlight', label: t('layer.highlightStyle') }] : []),
+]);
 function editableRules(legend: LayerLegendEntry) {
   return (
     (legend.type === 'category' || legend.type === 'interval') &&
@@ -77,7 +87,11 @@ function editableRules(legend: LayerLegendEntry) {
 const labels = computed(() => legendEditorLabels(locale));
 const dirty = computed(
   () =>
-    styleDirty.value || legendsDirty.value || defaultName.value !== null || rules.value?.rulesDirty
+    highlightDirty.value ||
+    styleDirty.value ||
+    legendsDirty.value ||
+    defaultName.value !== null ||
+    rules.value?.rulesDirty
 );
 const symbol = computed(() => descriptor.value.symbol);
 const line = computed(() => symbol.value === 'line');
@@ -105,7 +119,9 @@ function restore() {
 function restoreOriginalLegend() {
   const baseline = recoverableLegend.value;
   if (!baseline) return;
+  const currentHighlight = highlightStyle.value;
   restore();
+  highlightStyle.value = currentHighlight;
   legends.value = baseline.legends ?? [];
   activeLegendId.value = baseline.activeLegendId ?? null;
   defaultLegendId.value = baseline.defaultLegendId ?? null;
@@ -217,6 +233,10 @@ function submit() {
     tab.value = 'base';
     return;
   }
+  if (highlightEditor.value?.invalid) {
+    tab.value = 'highlight';
+    return;
+  }
   if (!finishDefault() || !finishRules()) return;
   let nextLegends = legends.value;
   if (inheritedLegend && legendsDirty.value) {
@@ -237,6 +257,7 @@ function submit() {
     }
   }
   const patch = {
+    ...(highlightDirty.value ? { highlightStyle: highlightStyle.value } : {}),
     ...(styleDirty.value ? { style: { ...draft.value } } : {}),
     ...(legendsDirty.value
       ? {
@@ -277,11 +298,8 @@ function submit() {
         class="gis-ui-layer-style-tabs"
         :group-label="t('layer.styleSettings')"
         :model-value="tab"
-        :options="[
-          { value: 'base', label: t('layer.baseStyle') },
-          { value: 'thematic', label: t('layer.thematicStyle') },
-        ]"
-        @update:model-value="tab = $event === 'base' ? 'base' : 'thematic'"
+        :options="tabs"
+        @update:model-value="tab = $event"
       />
       <div class="gis-ui-layer-style-body">
         <p v-if="!alive" role="alert">{{ t('editor.removed') }}</p>
@@ -295,6 +313,14 @@ function submit() {
             :style="draft"
             @change-style="draft = { ...draft, ...$event }"
             :descriptor="descriptor"
+            :disabled="saving || conflict"
+          />
+          <HighlightStyleEditor
+            ref="highlightEditor"
+            v-if="highlightProperties.length"
+            v-show="tab === 'highlight'"
+            v-model="highlightStyle"
+            :properties="highlightProperties"
             :disabled="saving || conflict"
           />
           <div v-show="tab === 'thematic'">
@@ -688,7 +714,8 @@ function submit() {
   box-sizing: border-box;
   margin-inline: calc(-1 * var(--gis-ui-layer-style-padding));
   padding: 0 calc(var(--gis-ui-layer-style-padding) + 2px);
-  gap: 16px;
+  gap: clamp(6px, 2vw, 16px);
+  flex-wrap: wrap;
   border: 0;
   border-bottom: 1px solid var(--gis-ui-border);
   border-radius: 0;

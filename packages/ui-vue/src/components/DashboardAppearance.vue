@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, shallowRef, useId, useTemplateRef, watch } f
 import type { CSSProperties } from 'vue';
 import type { BuiltinLayoutName, GisSwitchOption, ThemeTokens, VueUIOptions } from '../types.js';
 import { useGISUI } from '../use-gis-ui.js';
+import ColorPicker from './color-picker/ColorPicker.vue';
 import GisSwitch from './GisSwitch.vue';
 import SvgIcon from './SvgIcon.vue';
 import { useWorkspaceTransfer } from '../workspace/use-workspace-transfer.js';
@@ -53,27 +54,8 @@ const styles = ['frosted', 'liquid', 'solid'] as const;
 const styleOptions = computed<readonly GisSwitchOption[]>(() =>
   styles.map((value) => ({ value, label: locale.t(`appearance.${value}`) }))
 );
-const palette = [
-  ['blue', '#3b82f6'],
-  ['emerald', '#10b981'],
-  ['violet', '#8b5cf6'],
-  ['amber', '#f59e0b'],
-  ['rose', '#ef4444'],
-  ['cyan', '#06b6d4'],
-] as const;
-const primary = computed(() => tokens.value?.colorPrimary ?? palette[0][1]);
-const pickerColor = computed(() => {
-  const color = primary.value.toLowerCase();
-  if (/^#[\da-f]{6}$/.test(color)) {
-    return color;
-  }
-  if (/^#[\da-f]{3}$/.test(color)) {
-    return color.replace(/[\da-f]/g, (channel) => channel.repeat(2));
-  }
-  return palette[0][1];
-});
-const showHex = computed(() => /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(primary.value));
-
+const palette = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4'];
+const primary = computed(() => tokens.value?.colorPrimary ?? palette[0]);
 type RangeToken = 'panelOpacity' | 'panelBlur' | 'panelSpecular';
 interface SettingRange {
   key: RangeToken;
@@ -279,6 +261,7 @@ watch(
             <output aria-hidden="true">{{ rangeValue(range) }}{{ range.unit }}</output>
             <input
               type="range"
+              :aria-label="locale.t(range.label)"
               :min="range.min"
               :max="range.max"
               :value="rangeValue(range)"
@@ -290,33 +273,13 @@ watch(
         </div>
         <div class="gis-ui-appearance-block">
           <div class="gis-ui-appearance-accent">
-            <span>{{ locale.t('appearance.primary') }}</span><output>{{
-              showHex ? pickerColor.toUpperCase() : primary
-            }}</output>
-          </div>
-          <div class="gis-ui-appearance-colors">
-            <div
-              class="gis-ui-appearance-swatches"
-              role="group"
-              :aria-label="locale.t('appearance.primary')"
-            >
-              <button
-                v-for="[name, color] in palette"
-                :key="name"
-                type="button"
-                :style="{ backgroundColor: color }"
-                :aria-label="locale.t(`appearance.color.${name}`)"
-                :title="locale.t(`appearance.color.${name}`)"
-                :aria-pressed="showHex && pickerColor === color"
-                @click="setColor(color)"
-              />
-            </div>
-            <input
-              type="color"
-              :value="pickerColor"
-              :aria-label="locale.t('appearance.customColor')"
-              :title="locale.t('appearance.customColor')"
-              @input="setColor(($event.target as HTMLInputElement).value)"
+            <span>{{ locale.t('appearance.primary') }}</span>
+            <ColorPicker
+              :model-value="primary"
+              :label="locale.t('appearance.customColor')"
+              :presets="palette"
+              show-value
+              @update:model-value="setColor"
             />
           </div>
         </div>

@@ -209,10 +209,6 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
     }
   };
 
-  const styling: LayerCapabilities['styling'] = {
-    editable: true,
-    getStyle: () => Object.freeze({ ...render.style }),
-  };
   const legendCapability: LayerCapabilities['legend'] = {
     supportsLegendFilter: () => render.rules.length > 0,
     getLegendFilter: () => legendFilter,
@@ -228,7 +224,11 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
   };
 
   return {
-    styling,
+    styling: {
+      editable: true,
+      highlight: ['strokeColor', 'strokeWidth'],
+      getStyle: () => Object.freeze({ ...render.style }),
+    },
     legend: legendCapability,
     feature: {
       canSelectFeature(reference) {

@@ -1,3 +1,4 @@
+import { pickColor } from './pick-color.js';
 import { createGISApp, type LayerStyle } from '@gis-kit/gis-core';
 import { flushPromises } from '@vue/test-utils';
 import { expect, it, vi } from 'vitest';
@@ -88,7 +89,12 @@ it('edits supported root and hidden child layers, preserving excluded fields and
     .use(
       createFakeMapPlugin(undefined, {
         vector: createFakeLayerDefinition((config) => {
-          let style: LayerStyle = { fillColor: '#235599', strokeWidth: 2, pointRadius: 4 };
+          let style: LayerStyle = {
+            fillColor: '#235599',
+            ...(config.id === 'root' ? { fillOpacity: 0.45 } : {}),
+            strokeWidth: 2,
+            pointRadius: 4,
+          };
           return {
             capabilities: { styling: { editable: true, thematic: true, getStyle: () => style } },
             getFields: () => [
@@ -186,23 +192,30 @@ it('edits supported root and hidden child layers, preserving excluded fields and
     click('Style settings Root');
     await nextTick();
     setWidth('9');
-    const opacity = open()!.querySelector<HTMLInputElement>('input[name="fillOpacity"]')!;
-    expect(opacity.type).toBe('range');
-    expect(opacity.value).toBe('100');
-    expect(opacity.getAttribute('aria-label')).toBe('Opacity');
+    expect(
+      open()!.querySelector('[name="fillOpacity"],[name="strokeOpacity"],input[type="color"]')
+    ).toBeNull();
+    expect(open()!.querySelectorAll('.cp-trigger')).toHaveLength(2);
     expect(open()!.querySelector<HTMLInputElement>('input[name="strokeWidth"]')?.type).toBe(
       'number'
     );
-    const fillColor = open()!.querySelector<HTMLInputElement>('input[name="fillColor"]')!;
-    fillColor.value = '#a78bfa';
-    fillColor.dispatchEvent(new Event('input', { bubbles: true }));
-    opacity.value = '45';
-    opacity.dispatchEvent(new Event('input', { bubbles: true }));
-    await nextTick();
-    expect(opacity.parentElement!.querySelector('output')!.textContent).toBe('45%');
+    await pickColor(open()!, '#a78bfa');
+    expect(commits).not.toHaveBeenCalled();
     const preview = open()!.querySelector('.gis-ui-layer-style-preview svg')!;
     expect(preview.getAttribute('fill')).toBe('#a78bfa');
     expect(preview.getAttribute('fill-opacity')).toBe('0.45');
+    const trigger = open()!.querySelector<HTMLButtonElement>('.cp-trigger')!;
+    trigger.click();
+    await nextTick();
+    const alpha = open()!.querySelector<HTMLInputElement>('.cp-alpha')!;
+    expect(alpha.value).toBe('45');
+    alpha.value = '30';
+    alpha.dispatchEvent(new Event('input'));
+    await nextTick();
+    expect(preview.getAttribute('fill-opacity')).toBe('0.3');
+    expect(preview.getAttribute('fill')).toBe('#a78bfa');
+    expect(commits).not.toHaveBeenCalled();
+    trigger.click();
     clickText('Rendering & legends');
     await nextTick();
     expect(open()!.querySelector('.gis-ui-panel-empty')?.textContent).toContain(
@@ -248,7 +261,7 @@ it('edits supported root and hidden child layers, preserving excluded fields and
     await flushPromises();
     expect(commits).toHaveBeenCalledOnce();
     expect(commits.mock.calls[0]?.[0]).toMatchObject({
-      style: { strokeWidth: 9, fillColor: '#a78bfa', fillOpacity: 0.45 },
+      style: { strokeWidth: 9, fillColor: '#a78bfa', fillOpacity: 0.3 },
       legend: { type: 'category', field: 'kind', items: [{ values: ['b'] }, { values: ['a'] }] },
     });
     click('Style settings Root');
@@ -538,7 +551,7 @@ it('edits only declared fields for an unknown type and preserves the rest of its
     const first = await open();
     expect(first.querySelector('.gis-ui-layer-style-preview path')).not.toBeNull();
     expect(
-      first.querySelector('[name="fillColor"], [name="strokeColor"], [name="pointRadius"]')
+      first.querySelector('.gis-ui-layer-base-style .cp-trigger, [name="pointRadius"]')
     ).toBeNull();
     edit(first);
     [...first.querySelectorAll('button')]

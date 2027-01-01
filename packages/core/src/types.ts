@@ -10,6 +10,7 @@ export type {
   LayerLegend,
   LayerLegendEntry,
   LayerService,
+  LayerHighlightStyle,
   LayerStyle,
   LayerStyleDescriptor,
   LayerStyleSymbol,

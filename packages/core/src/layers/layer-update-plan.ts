@@ -1,3 +1,4 @@
+import { normalizeHighlight } from './layer-highlight.js';
 import { normalizeLayerStyle } from '../config/layer-config.js';
 import type { EngineLayerPatch, LayerStyle, LayerUpdate } from '../types.js';
 import {
@@ -20,6 +21,7 @@ export function planLayerUpdate(current: CurrentLayerAppearance, patch: LayerUpd
   const legendChanged = !sameLegend(effectiveLegend(current.legend), next);
   const style = patch.style === undefined ? current.style : normalizeLayerStyle(patch.style);
   const {
+    highlightStyle,
     expectedVersion: _expectedVersion,
     legend: _legend,
     legends: _legends,
@@ -27,8 +29,10 @@ export function planLayerUpdate(current: CurrentLayerAppearance, patch: LayerUpd
     defaultLegendId: _defaultLegendId,
     ...rest
   } = patch;
+  const highlight = highlightStyle == null ? highlightStyle : normalizeHighlight(highlightStyle);
   const enginePatch: EngineLayerPatch = {
     ...rest,
+    ...(highlight === undefined ? {} : { highlightStyle: highlight }),
     ...(patch.visible !== undefined ? { visible: patch.visible && current.inheritedVisible } : {}),
     ...(legendChanged
       ? { legend: next ? Object.freeze({ ...next, layerId: current.id }) : null }

@@ -19,6 +19,12 @@
   }
 }
 
+.gis-ui-appearance output {
+  color: var(--gis-ui-primary-text);
+  font: 600 var(--gis-ui-font-xs)/1.45 var(--gis-ui-font-mono);
+  overflow-wrap: anywhere;
+}
+
 .gis-ui-appearance {
   --gis-ui-appearance-line: rgb(100 116 139 / 20%);
   --gis-ui-appearance-card: rgb(100 116 139 / 11%);
@@ -202,62 +208,12 @@
   }
 }
 
-.gis-ui-appearance-accent,
-.gis-ui-appearance-colors {
+.gis-ui-appearance-accent {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 8px;
-}
-
-.gis-ui-appearance output {
-  color: var(--gis-ui-primary-text);
-  font: 600 var(--gis-ui-font-xs)/1.45 var(--gis-ui-font-mono);
-  overflow-wrap: anywhere;
-}
-
-.gis-ui-appearance-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-
-  button {
-    width: 23px;
-    height: 23px;
-    padding: 0;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 50%;
-    cursor: pointer;
-  }
-
-  button[aria-pressed='true'] {
-    outline: 2px solid var(--gis-ui-text);
-    outline-offset: 2px;
-  }
-}
-
-.gis-ui-appearance input[type='color'] {
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-
-  &::-webkit-color-swatch-wrapper {
-    padding: 0;
-  }
-  &::-webkit-color-swatch {
-    border: 2px solid rgb(255 255 255 / 30%);
-    border-radius: 8px;
-  }
-  &::-moz-color-swatch {
-    border: 2px solid rgb(255 255 255 / 30%);
-    border-radius: 8px;
-  }
 }
 
 .gis-ui-appearance input:focus-visible {

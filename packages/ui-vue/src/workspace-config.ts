@@ -75,6 +75,7 @@ function captureInitialConfig(
       activeLegendId: _activeLegendId,
       defaultLegendId: _defaultLegendId,
       style: _style,
+      highlightStyle: _highlightStyle,
       children: _children,
       zIndex: _order,
       ...original
@@ -97,6 +98,7 @@ function captureInitialConfig(
               defaultLegendId: layer.defaultLegendId,
             }
           : {}),
+        ...(layer.highlightStyle ? { highlightStyle: layer.highlightStyle } : {}),
         ...(layer.style ? { style: layer.style } : {}),
         ...(typeof opacity === 'number' ? { options: { ...config.options, opacity } } : {}),
       },

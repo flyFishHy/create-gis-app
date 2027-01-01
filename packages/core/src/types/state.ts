@@ -1,4 +1,10 @@
-import type { LayerInstance, LayerLegendEntry, LayerStyle, LegendDefinition } from '../types.js';
+import type {
+  LayerHighlightStyle,
+  LayerInstance,
+  LayerLegendEntry,
+  LayerStyle,
+  LegendDefinition,
+} from '../types.js';
 import type { AppStatus, DeepReadonly, JsonValue, Unsubscribe } from './common.js';
 import type { DataSet } from './data.js';
 import type { FeatureReference } from './interaction.js';
@@ -15,6 +21,7 @@ export interface MapStateSnapshot {
 }
 
 export interface LayerStateSnapshot {
+  readonly highlightStyle?: LayerHighlightStyle | null;
   readonly style: LayerStyle | null;
   readonly version: number;
   readonly id: string;

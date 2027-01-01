@@ -1,3 +1,4 @@
+import { highlightPaint, type WebGLHighlightStyle } from '../highlight-style.js';
 import Layer, { inView } from 'ol/layer/Layer.js';
 import BaseEvent from 'ol/events/Event.js';
 import { getUid } from 'ol/util.js';
@@ -106,6 +107,7 @@ export class GridWebGLLayer extends Layer {
 
   constructor(options: GridLayerOptions = {}) {
     const maxPixelRatio = pixelLimit(options.render?.maxPixelRatio);
+    const highlight = highlightPaint('grid', options.highlightStyle);
     super({
       visible: options.visible,
       opacity: options.opacity,
@@ -119,6 +121,7 @@ export class GridWebGLLayer extends Layer {
       () => this.#invalidate(),
       (error) => this.#emit(error)
     );
+    this.#state.renderer.highlightPaint = highlight;
   }
 
   get #result(): GridResult | undefined {
@@ -275,6 +278,12 @@ export class GridWebGLLayer extends Layer {
       inView(state, map.getView().getState()) &&
       arraysMatch(state.extent, drawn.frame.clip)
     );
+  }
+
+  /** Redraw the selection pass without invalidating data or the palette. */
+  setHighlightStyle(style: WebGLHighlightStyle | null): void {
+    this.#state.renderer.highlightPaint = highlightPaint('grid', style);
+    this.changed();
   }
 
   setHighlight(index: GridCellIndex | null): void {

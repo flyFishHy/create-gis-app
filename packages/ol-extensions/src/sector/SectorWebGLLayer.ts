@@ -1,3 +1,4 @@
+import { highlightPaint, type WebGLHighlightStyle } from '../highlight-style.js';
 import Flatbush from 'flatbush';
 import Layer, { inView } from 'ol/layer/Layer.js';
 import type OlMap from 'ol/Map.js';
@@ -115,6 +116,7 @@ export class SectorWebGLLayer extends Layer {
       ? [packSectors(prototype.instances, [origin[0], origin[1]])]
       : [];
     const renderer = new SectorRenderer(chunks, paint);
+    const highlight = highlightPaint('sector', options.highlightStyle);
     super({
       opacity: options.opacity,
       visible: options.visible,
@@ -122,6 +124,7 @@ export class SectorWebGLLayer extends Layer {
       render: (frame) => renderer.render(frame),
     });
     this.sectorRenderer = renderer;
+    this.sectorRenderer.highlightPaint = highlight;
     this.committed = initial;
     this.desired = initial;
     renderer.onRestored = () => this.changed();
@@ -433,6 +436,12 @@ export class SectorWebGLLayer extends Layer {
       this.committed?.paint.fillOpacity
     );
     return { version, hits };
+  }
+
+  /** Redraw the selection pass without invalidating data or the palette. */
+  setHighlightStyle(style: WebGLHighlightStyle | null): void {
+    this.sectorRenderer.highlightPaint = highlightPaint('sector', style);
+    this.changed();
   }
 
   setHighlight(recordId: CellId | null): void {

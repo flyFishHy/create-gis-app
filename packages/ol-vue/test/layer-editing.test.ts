@@ -1,3 +1,4 @@
+import { pickColor } from '../../ui-vue/test/pick-color.js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
@@ -191,9 +192,7 @@ it('applies map styles and legend text together, cancels drafts and detects conf
     expect(manager.querySelector('.gis-ui-legend-metric')).toBeNull();
     expect(manager.querySelector('.gis-ui-legend-default-display')).toBeNull();
     await click(manager, '.gis-ui-legend-edit');
-    const color = manager.querySelector<HTMLInputElement>('input[type="color"]')!;
-    color.value = '#ff0000';
-    color.dispatchEvent(new Event('input', { bubbles: true }));
+    await pickColor(manager, '#ff0000');
     await nextTick();
     expect(manager.querySelector('input[name="legendTitle"]')).toBeNull();
     expect(manager.querySelector('.gis-ui-legend-card-header h3')?.textContent).toBe('Layer A');
@@ -203,9 +202,7 @@ it('applies map styles and legend text together, cancels drafts and detects conf
     let dialog = manager.querySelector('dialog[open]')!;
     expect(dialog.querySelector('[aria-pressed="true"]')?.textContent).toContain('基础样式');
     expect(layer.version).toBe(version);
-    expect(dialog.querySelector<HTMLInputElement>('input[name="fillColor"]')!.value).toBe(
-      '#ff0000'
-    );
+    expect(dialog.querySelector('.gis-ui-layer-base-style .cp-value')?.textContent).toBe('#ff0000');
     await apply(manager.querySelector('.gis-ui-layer-editor')!);
     expect(layer.version).toBe(version);
     await fill(dialog, 'pointRadius', '12');
@@ -241,9 +238,7 @@ it('applies map styles and legend text together, cancels drafts and detects conf
     const legendPanel = target.querySelector('.gis-ui-panel-host--legend')!;
     expect(legendPanel.textContent).toContain('Edited item');
     await click(legendPanel, '.gis-ui-legend-edit');
-    const cancelColor = legendPanel.querySelector<HTMLInputElement>('input[type="color"]')!;
-    cancelColor.value = '#00ff00';
-    cancelColor.dispatchEvent(new Event('input', { bubbles: true }));
+    await pickColor(legendPanel, '#00ff00');
     await nextTick();
     await click(legendPanel, 'button[aria-label="关闭"]');
     expect((app.layers.get('a')!.style as { fillColor: string }).fillColor).toBe('#ff0000');
@@ -320,15 +315,11 @@ it('stages default legend removal and preserves base rendering and inactive sche
     expect(layer.version).toBe(version);
 
     await click(panel, '.gis-ui-legend-edit');
-    const picker = editor().querySelector<HTMLInputElement>('input[type="color"]')!;
-    picker.value = '#ff0000';
-    picker.dispatchEvent(new Event('input', { bubbles: true }));
+    await pickColor(editor(), '#ff0000');
     await remove();
     await click(editor(), '.gis-ui-legend-style-settings');
     const dialog = panel.querySelector('dialog')!;
-    expect(dialog.querySelector<HTMLInputElement>('input[name="fillColor"]')?.value).toBe(
-      '#0000ff'
-    );
+    expect(dialog.querySelector('.gis-ui-layer-base-style .cp-value')?.textContent).toBe('#0000ff');
     expect(dialog.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
     await click(dialog, 'button[aria-label="关闭"]');
     expect(editor().querySelector('button[aria-label="撤销移除"]')).not.toBeNull();
@@ -435,7 +426,7 @@ it('removes a cleared thematic legend and falls back to the default or the saved
   }
 });
 
-it('applies the line opacity draft to base and classified strokes', async () => {
+it('preserves configured opacity on base and classified strokes when editing line width', async () => {
   const { app, target, close } = await setup();
   try {
     const layer = await app.layers.add({
@@ -459,7 +450,7 @@ it('applies the line opacity draft to base and classified strokes', async () => 
           })),
         },
       },
-      style: { strokeColor: 'rgba(51, 153, 204, 0.5)' },
+      style: { strokeColor: 'rgba(51, 153, 204, 0.5)', strokeOpacity: 0.4 },
       legend: {
         type: 'category',
         field: 'kind',
@@ -470,27 +461,43 @@ it('applies the line opacity draft to base and classified strokes', async () => 
     await click(target, 'button[aria-label="样式设置 Lines"]');
     const dialog = target.querySelector('.gis-ui-layer-style-dialog')!;
     expect(dialog.querySelector('input[name="fillOpacity"]')).toBeNull();
-    await fill(dialog, 'strokeOpacity', '40');
+    expect(dialog.querySelector('input[name="strokeOpacity"]')).toBeNull();
+    await fill(dialog, 'strokeWidth', '4');
     expect(dialog.querySelector('svg[stroke-opacity="0.4"]')).not.toBeNull();
-    expect(layer.style?.strokeOpacity).toBeUndefined();
+    expect(layer.style?.strokeOpacity).toBe(0.4);
     await apply(dialog);
+    expect(layer.style?.strokeWidth).toBe(4);
     expect(layer.style?.strokeOpacity).toBe(0.4);
     const olLayer = useOLMap(app)
       .getLayers()
       .getArray()
       .find((candidate) => candidate.get('gisLayerId') === 'lines') as VectorLayer;
-    const getStyle = olLayer.getStyleFunction()!;
     const stroke = (kind: string) => {
       const feature = olLayer
         .getSource()!
         .getFeatures()
         .find((entry) => entry.get('kind') === kind)!;
+      const getStyle = olLayer.getStyleFunction()!;
       return (getStyle(feature, 1) as Style).getStroke()!.getColor();
     };
     expect(stroke('primary')).toEqual([255, 0, 0, 0.4]);
     expect(stroke('secondary')).toEqual([51, 153, 204, 0.2]);
     const panel = target.querySelector('.gis-ui-panel-host--legend')!;
     expect(panel.querySelector('line[stroke-opacity="0.4"]')).not.toBeNull();
+    await click(target, 'button[aria-label="样式设置 Lines"]');
+    const reopened = target.querySelector('.gis-ui-layer-style-dialog')!;
+    await click(reopened, '.gis-ui-layer-base-style .cp-trigger');
+    const slider = reopened.querySelector<HTMLInputElement>('.cp-alpha')!;
+    expect(slider.value).toBe('20');
+    slider.value = '60';
+    slider.dispatchEvent(new Event('input'));
+    await nextTick();
+    expect(reopened.querySelector('svg[stroke-opacity="0.6"]')?.getAttribute('stroke')).toBe(
+      '#3399cc'
+    );
+    await apply(reopened);
+    expect(layer.style).toMatchObject({ strokeColor: '#3399cc', strokeOpacity: 0.6 });
+    expect(stroke('secondary')).toEqual([51, 153, 204, 0.6]);
   } finally {
     await close();
   }

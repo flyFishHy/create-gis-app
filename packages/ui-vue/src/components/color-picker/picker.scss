@@ -1,0 +1,269 @@
+@use '../../styles/glass';
+
+.cp,
+.cp *,
+.cp-trigger {
+  box-sizing: border-box;
+}
+
+.cp {
+  @include glass.menu-surface;
+  position: fixed;
+  inset: auto;
+  z-index: var(--gis-ui-z-dropdown, 3000);
+  width: min(220px, 100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--gis-ui-radius-md, 14px);
+  outline: none;
+  color: var(--gis-ui-text, #1e293b);
+  font: 12px/1.4 var(--gis-ui-font-family, system-ui);
+  text-align: left;
+  pointer-events: auto;
+}
+.cp fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.cp button,
+.cp input,
+.cp-trigger {
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+.cp button,
+.cp-trigger {
+  cursor: pointer;
+}
+.cp-trigger:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cp button:focus-visible,
+.cp [type='range']:focus-visible,
+.cp-sv:focus-visible,
+.cp-trigger:focus-visible {
+  outline: 2px solid var(--gis-ui-primary, #3b82f6);
+  outline-offset: 2px;
+}
+.cp-heading,
+.cp-reset,
+.cp-mix,
+.cp-fields span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-heading {
+  justify-content: space-between;
+}
+.cp-heading strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.cp .cp-reset {
+  flex: none;
+  height: 20px;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--gis-ui-text-muted, #64748b);
+}
+.cp .cp-reset:hover {
+  color: var(--gis-ui-primary-text, #2563eb);
+}
+.cp-reset svg {
+  width: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-sv {
+  position: relative;
+  height: 91px;
+  border-radius: 6px;
+  cursor: crosshair;
+  background:
+    linear-gradient(0deg, #000, transparent), linear-gradient(90deg, #fff, transparent),
+    hsl(var(--hue), 100%, 50%);
+  box-shadow: inset 0 0 0 1px #142a4e0e;
+  touch-action: none;
+  user-select: none;
+}
+.cp-sv i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 1px 4px #0007,
+    inset 0 0 0 1px #0003;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.cp-board {
+  background: repeating-conic-gradient(#dae0eb 0 25%, #fff 0 50%) 0 0/12px 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #8793a732;
+}
+.cp-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+}
+.cp-trigger .cp-board {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 6px;
+}
+.cp-trigger .cp-value {
+  font: 500 13px/1.3 var(--gis-ui-font-mono, monospace);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-board > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cp-sample {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+}
+.cp-sliders {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.cp .cp-hue,
+.cp .cp-alpha {
+  display: block;
+  width: 100%;
+  height: 10px;
+  appearance: none;
+  border-radius: 10px;
+
+  cursor: pointer;
+  touch-action: none;
+}
+.cp .cp-hue {
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.cp .cp-alpha {
+  background:
+    linear-gradient(to right, transparent, var(--cp-rgb)),
+    repeating-conic-gradient(#cbd5e1 0 25%, white 0 50%) 0 0 / 8px 8px;
+  box-shadow: inset 0 0 0 1px #0d21461a;
+}
+@each $thumb in '-webkit-slider-thumb', '-moz-range-thumb' {
+  .cp-hue::#{$thumb},
+  .cp-alpha::#{$thumb} {
+    box-sizing: border-box;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: transparent;
+    box-shadow:
+      0 0 0 1px #0001,
+      0 1px 4px #0005;
+  }
+}
+.cp-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px;
+  gap: 6px;
+}
+.cp-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--gis-ui-text-muted, #64748b);
+  font-size: 11px;
+  font-weight: 500;
+}
+.cp-fields span {
+  @include glass.inset-surface(var(--gis-ui-surface, white));
+  gap: 2px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--gis-ui-border, #cbd5e1);
+  border-radius: 6px;
+}
+.cp-fields input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  color: var(--gis-ui-text, #1e293b);
+  font: 500 12px/18px var(--gis-ui-font-mono, monospace);
+}
+.cp-fields input[type='number'] {
+  appearance: textfield;
+  text-align: right;
+}
+.cp-fields input::-webkit-inner-spin-button,
+.cp-fields input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.cp-fields span:focus-within {
+  border-color: var(--gis-ui-primary, #3b82f6);
+  box-shadow: 0 0 0 2px var(--gis-ui-focus-ring, #3374fa16);
+}
+.cp-fields span.error {
+  border-color: var(--gis-ui-danger, #dc2626);
+}
+.cp small {
+  color: var(--gis-ui-danger, #dc2626);
+  font-size: 11px;
+}
+.cp-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: center;
+  gap: 6px 8px;
+  padding-block: 2px;
+}
+.cp-presets:has(> :last-child:nth-child(6)) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.cp-presets button {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0d214622;
+}
+.cp-presets button:hover {
+  transform: scale(1.1);
+}
+.cp-presets button[aria-pressed='true'] {
+  outline: 1.5px solid currentColor;
+  outline-offset: 2px;
+}

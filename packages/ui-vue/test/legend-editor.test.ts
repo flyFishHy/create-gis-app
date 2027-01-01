@@ -1,3 +1,4 @@
+import { pickColor } from './pick-color.js';
 import { expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
@@ -11,7 +12,7 @@ const style = Object.freeze({
   strokeWidth: 2,
   pointRadius: 6,
 });
-it('edits enum drafts with native color controls and preserves full style until submit', async () => {
+it('edits enum drafts with the shared color picker and preserves full style until submit', async () => {
   const legend = Object.freeze({
     type: 'category' as const,
     field: 'kind',
@@ -21,7 +22,15 @@ it('edits enum drafts with native color controls and preserves full style until 
   });
   const wrapper = mount(LegendEditor, { props: { legend, layerStyle: style } });
   try {
-    await wrapper.get('input[aria-label="Color 1"]').setValue('#ff0000');
+    expect(wrapper.get('button[aria-label="Color 1"]').attributes('aria-haspopup')).toBe('dialog');
+    await pickColor(wrapper.element, '#ff0000');
+    await wrapper.get('button[aria-label="Color 1"]').trigger('click');
+    const opacity = document.querySelector<HTMLInputElement>('.cp-alpha')!;
+    opacity.value = '60';
+    opacity.dispatchEvent(new Event('input'));
+    await nextTick();
+    expect(wrapper.get('.gis-ui-legend-swatch rect').attributes('fill')).toBe('#ff000099');
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     await wrapper.get('input[name="itemLabel-0"]').setValue('Renamed');
     expect(wrapper.find('button[aria-label="Reset"]').exists()).toBe(false);
     expect(wrapper.emitted('submit')).toBeUndefined();
@@ -29,7 +38,11 @@ it('edits enum drafts with native color controls and preserves full style until 
     await wrapper.get('form').trigger('submit');
     const value = wrapper.emitted('submit')![0]![0] as LegendEditValue;
     expect(value.style).toEqual(style);
-    expect(value.legend?.items?.[0]).toMatchObject({ label: 'Renamed', values: ['a'] });
+    expect(value.legend?.items?.[0]).toMatchObject({
+      label: 'Renamed',
+      values: ['a'],
+      color: '#ff000099',
+    });
     expect(legend.items[0]!.label).toBe('One');
     expect(style.fillColor).toBe('#0000ff');
     await wrapper.get('button[aria-label="Close"]').trigger('click');
@@ -192,7 +205,7 @@ it('edits a single optional no-data entry after the rules without changing base 
     const row = wrapper.get('.gis-ui-legend-no-data-editor');
     expect(row.element.nextElementSibling?.className).toBe('gis-ui-legend-editor-footer');
     expect(add()).toBeUndefined();
-    await row.get('input[type="color"]').setValue('#ffc000');
+    await pickColor(row.element, '#ffc000');
     await row.get('[aria-label="Edit no-data name"]').trigger('click');
     await nextTick();
     const input = document.querySelector<HTMLInputElement>('input[name="noDataLabel"]')!;

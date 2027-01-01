@@ -668,7 +668,7 @@ refreshValues();
         </p>
         <div v-for="(range, index) in ranges" :key="range.id" class="gis-ui-legend-rule-row">
           <LegendColor
-            mode="legend"
+            :disabled="saving || blocked || suspended"
             :model-value="range.color"
             :symbol="symbol"
             :layer-style="swatchStyle"
@@ -765,7 +765,7 @@ refreshValues();
           :class="{ 'is-uniform': !draft.field }"
         >
           <LegendColor
-            mode="legend"
+            :disabled="saving || blocked || suspended"
             :model-value="itemColor(item)"
             :symbol="legendItemSymbol(symbol, item.symbol)"
             :layer-style="swatchStyle"
@@ -826,7 +826,7 @@ refreshValues();
       <template v-else-if="!removalPending && draft.type === 'continuous'">
         <div v-for="(stop, index) in draft.stops" :key="index" class="gis-ui-legend-stop-editor">
           <LegendColor
-            mode="legend"
+            :disabled="saving || blocked || suspended"
             :model-value="stop.color"
             :symbol="symbol"
             :layer-style="swatchStyle"
@@ -856,7 +856,7 @@ refreshValues();
       >
         <LegendColor
           v-model="defaultColor"
-          mode="legend"
+          :disabled="saving || blocked || suspended"
           :symbol="symbol"
           :layer-style="swatchStyle"
           :label="text('layerColor')"
@@ -874,7 +874,7 @@ refreshValues();
         />
         <LegendColor
           v-else
-          mode="legend"
+          :disabled="saving || blocked || suspended"
           :model-value="itemColor(draft.noData)"
           :symbol="legendItemSymbol(symbol, draft.noData.symbol)"
           :layer-style="swatchStyle"

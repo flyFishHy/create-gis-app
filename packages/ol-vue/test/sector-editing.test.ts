@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import { createGISApp, parseGISAppConfig } from '@gis-kit/gis-core';
 import { createOLAdapter, useOLMap } from '@gis-kit/adapter-ol';
 import { captureWorkspaceConfig, createVueUI } from '@gis-kit/ui-vue';
+import { pickColor } from '../../ui-vue/test/pick-color.js';
 import { createOLExtensionsPlugin } from '../../ol-extensions-plugins/src/index.js';
 import { migrateSectorWorkspace } from '../../../examples/basic-vue/src/migrate-sector-workspace.js';
 import { prepareSectors, recolorSectors } from '../../ol-extensions/src/sector/data/prepare.js';
@@ -141,10 +142,7 @@ it('migrates workspace schemes and keeps both editors in sync with the sector re
 
     click('Style and legend Radio');
     await nextTick();
-    fill(
-      target.querySelector<HTMLInputElement>('.gis-ui-legend-quick-editor input[type=color]')!,
-      '#00ff00'
-    );
+    await pickColor(target.querySelector('.gis-ui-legend-quick-editor')!, '#00ff00');
     renderer.stageColors.mockRejectedValueOnce(new Error('Color upload failed'));
     await save('.gis-ui-legend-quick-editor');
     expect(target.querySelector('[role=alert]')?.textContent).toContain('Color upload failed');

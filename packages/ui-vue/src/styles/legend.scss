@@ -157,7 +157,7 @@
 .gis-ui-legend-rule-row {
   grid-template-columns: 22px minmax(0, 1fr) 22px;
 }
-.gis-ui-legend-rule-settings input:not([type='color']) {
+.gis-ui-legend-rule-settings input {
   width: 100%;
   min-width: 0;
   height: 30px;
@@ -234,34 +234,12 @@ button.gis-ui-legend-rule[aria-pressed='true'] {
   color: var(--gis-ui-text-muted);
   font-size: var(--gis-ui-font-micro);
 }
-.gis-ui-legend-color {
-  position: relative;
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  overflow: hidden;
-  border: 1px solid var(--gis-ui-border);
-  border-radius: 4px;
-  background: var(--legend-color);
-  cursor: pointer;
-}
-.gis-ui-legend-color.is-legend {
+.gis-ui-legend-color.cp-trigger {
   display: inline-grid;
   place-items: center start;
-  border: 0;
-  background: none;
-}
-.gis-ui-legend-color input[type='color'] {
-  position: absolute;
-  inset: -5px;
-  width: calc(100% + 10px);
-  height: calc(100% + 10px);
-  opacity: 0;
-  cursor: pointer;
-}
-.gis-ui-legend-color:focus-within {
-  outline: 2px solid var(--gis-ui-primary);
-  outline-offset: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
 }
 .gis-ui-legend-stop-editor {
   display: flex;

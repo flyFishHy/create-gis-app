@@ -8,7 +8,7 @@ import Style from 'ol/style/Style.js';
 import Stroke from 'ol/style/Stroke.js';
 import Fill from 'ol/style/Fill.js';
 import CircleStyle from 'ol/style/Circle.js';
-import type { FeatureReference, GISApp, Unsubscribe } from '@gis-kit/gis-core';
+import type { FeatureReference, GISApp, LayerHighlightStyle, Unsubscribe } from '@gis-kit/gis-core';
 import { findVectorFeature } from './feature-reference.js';
 import { isReplacingVectorData } from '../layers/geojson/vector-data-sync.js';
 import { watchToolColor } from '../tools/measurement-display.js';
@@ -19,27 +19,30 @@ const highlightHalo = new Style({
   stroke: new Stroke({ color: '#fff', width: 7 }),
   image: new CircleStyle({ radius: 10, stroke: new Stroke({ color: '#fff', width: 6 }) }),
 });
-const highlightStyle = [
-  highlightHalo,
-  new Style({
-    stroke: new Stroke({ color: accent, width: 3 }),
-    fill: new Fill({ color: '#0284c733' }),
-    image: new CircleStyle({ radius: 10, stroke: new Stroke({ color: accent, width: 3 }) }),
-  }),
-];
+function selectionStyle(override?: LayerHighlightStyle, toolColor?: string) {
+  const stroke = new Stroke({
+    color: override?.strokeColor ?? toolColor ?? accent,
+    width: override?.strokeWidth ?? 3,
+  });
+  return [
+    highlightHalo,
+    new Style({
+      stroke,
+      fill: toolColor ? undefined : new Fill({ color: '#0284c733' }),
+      image: new CircleStyle({ radius: 10, stroke }),
+    }),
+  ];
+}
 
 /** An unmanaged vector layer is rendered above business layers and stays out of their order. */
 export class OLSelectionHighlight {
   private readonly marker = new Feature();
-  private readonly toolStroke = new Stroke({ width: 3 });
-  private readonly toolMarker = new CircleStyle({ radius: 10, stroke: this.toolStroke });
-  private readonly toolStyle = [
-    highlightHalo,
-    new Style({ stroke: this.toolStroke, image: this.toolMarker }),
-  ];
+  private toolColor?: string;
+  private selected?: { id: string; tool: boolean };
+  private readonly stopLayerChanges: Unsubscribe;
   readonly layer = new VectorLayer({
     source: new VectorSource({ features: [this.marker] }),
-    style: highlightStyle,
+    style: selectionStyle(),
   });
   private sourceListeners: EventsKey[] = [];
   private readonly stopSelection: Unsubscribe;
@@ -51,24 +54,41 @@ export class OLSelectionHighlight {
   ) {
     this.layer.setMap(map);
     this.stopToolColor = watchToolColor(map, (color) => {
-      this.toolStroke.setColor(color);
-      this.toolMarker.setStroke(this.toolStroke);
-      this.layer.changed();
+      this.toolColor = color;
+      if (this.selected?.tool) {
+        this.refreshStyle();
+      }
+    });
+    this.stopLayerChanges = app.layers.subscribe(({ id, type }) => {
+      if ((type === 'update' || type === 'visibility') && id === this.selected?.id) {
+        this.refreshStyle();
+      }
     });
     this.stopSelection = app.interactions.onSelect((feature) => this.select(feature));
     this.select(app.interactions.getSelection());
   }
 
   dispose(): void {
+    this.stopLayerChanges();
     this.stopSelection();
     this.stopToolColor();
     this.select(undefined);
     this.layer.setMap(null);
   }
 
+  private refreshStyle(): void {
+    if (!this.selected) {
+      return;
+    }
+    const { id, tool } = this.selected;
+    const override = this.app.layers.get(id)?.highlightStyle;
+    this.marker.setStyle(selectionStyle(override, tool ? this.toolColor : undefined));
+  }
+
   private select(reference: FeatureReference | undefined): void {
     unByKey(this.sourceListeners);
     this.sourceListeners = [];
+    this.selected = undefined;
     this.marker.setGeometry(undefined);
     if (!reference || (reference.source && reference.source !== 'layer')) {
       return;
@@ -91,7 +111,8 @@ export class OLSelectionHighlight {
       (tool) =>
         tool.id === feature.get('gisToolId') && tool.type === feature.getGeometry()?.getType()
     );
-    this.marker.setStyle(isToolResult ? this.toolStyle : undefined);
+    this.selected = { id: reference.layerId, tool: isToolResult };
+    this.refreshStyle();
     const syncGeometry = () => {
       if (isReplacingVectorData(source)) {
         return;

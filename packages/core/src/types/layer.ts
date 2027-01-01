@@ -13,6 +13,12 @@ export interface LayerStyleDescriptor {
   readonly editableProperties: readonly (keyof LayerStyle)[];
 }
 
+/** Independent selection overrides. Colors use CSS hex, widths use CSS pixels. */
+export interface LayerHighlightStyle {
+  readonly strokeColor?: string;
+  readonly strokeWidth?: number;
+}
+
 export interface LayerStyle {
   readonly fillColor?: string;
   readonly fillOpacity?: number;
@@ -35,6 +41,7 @@ export interface LayerField {
 export type FieldObservation = LegendValue | null | undefined | { readonly kind: 'invalid' };
 
 export interface LayerConfig {
+  readonly highlightStyle?: LayerHighlightStyle;
   readonly style?: LayerStyle;
   readonly legend?: LayerLegend;
   readonly legends?: readonly LayerLegendEntry[];
@@ -51,6 +58,7 @@ export interface LayerConfig {
 }
 
 export interface LayerUpdate {
+  readonly highlightStyle?: LayerHighlightStyle | null;
   readonly style?: LayerStyle;
   /** Checked inside the layer's update queue before applying any engine changes. */
   readonly expectedVersion?: number;
@@ -65,6 +73,7 @@ export interface LayerUpdate {
 }
 
 export interface LayerAppearance {
+  readonly highlightStyle?: LayerHighlightStyle;
   readonly style?: LayerStyle;
   readonly legends: readonly LayerLegendEntry[];
   readonly activeLegendId: string | null;
@@ -103,9 +112,11 @@ export interface LayerDataChange {
 }
 
 export interface LayerInstance {
+  readonly highlightStyle?: LayerHighlightStyle;
   getInitialAppearance(): LayerAppearance;
   beginDataChange?(): LayerDataChange;
   readonly style: LayerStyle | undefined;
+  getHighlightProperties?(): readonly (keyof LayerHighlightStyle)[];
   supportsStyleEditing?(): boolean;
   getStyleDescriptor?(): LayerStyleDescriptor | undefined;
   supportsThematicEditing?(): boolean;

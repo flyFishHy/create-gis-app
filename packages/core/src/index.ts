@@ -10,6 +10,7 @@ export type {
   UIThemeConfig,
   LayerLegend,
   LayerLegendEntry,
+  LayerHighlightStyle,
   LayerStyle,
   LayerStyleDescriptor,
   LayerStyleSymbol,

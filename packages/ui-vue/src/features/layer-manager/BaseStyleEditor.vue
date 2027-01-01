@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed } from 'vue';
 import type { LayerStyle, LayerStyleDescriptor } from '@gis-kit/gis-core';
-import LegendColor from '../../components/LegendColor.vue';
+import ColorPicker from '../../components/color-picker/ColorPicker.vue';
 import LegendSwatch from '../../components/LegendSwatch.vue';
 import GisSwitch from '../../components/GisSwitch.vue';
-import OpacitySlider from '../../components/OpacitySlider.vue';
 import { useGISUI } from '../../use-gis-ui.js';
 
 const props = defineProps<{
@@ -15,15 +14,13 @@ const props = defineProps<{
 const emit = defineEmits<{ 'change-style': [Partial<LayerStyle>] }>();
 const { locale } = useGISUI();
 const text = (key: string) => locale.t(key);
-const titleId = useId();
 const symbol = computed(() => props.descriptor.symbol);
 const line = computed(() => symbol.value === 'line');
 const point = computed(() => symbol.value === 'circle');
 const editable = (key: keyof LayerStyle) => props.descriptor.editableProperties.includes(key);
-const fillEditable = computed(() => editable('fillColor') || editable('fillOpacity'));
 const strokeEditable = computed(() =>
   props.descriptor.editableProperties.some(
-    (key) => key.startsWith('stroke') || key.startsWith('line')
+    (key) => key !== 'strokeOpacity' && (key.startsWith('stroke') || key.startsWith('line'))
   )
 );
 const symbolStyle = computed(() => ({
@@ -67,37 +64,23 @@ function updateStyle<Key extends keyof LayerStyle>(key: Key, value: LayerStyle[K
       </div>
     </section>
 
-    <fieldset v-if="fillEditable" :disabled="disabled" class="gis-ui-layer-style-fields">
+    <fieldset v-if="editable('fillColor')" :disabled="disabled" class="gis-ui-layer-style-fields">
       <legend>
         <span>{{ text('layer.styleFill') }}</span>
       </legend>
-      <div v-if="editable('fillColor')" class="gis-ui-layer-style-row">
-        <label :for="titleId + '-fill-color'">{{ text('layer.styleColor') }}</label>
-        <div class="gis-ui-layer-style-color">
-          <LegendColor
-            :model-value="style.fillColor ?? '#ffffff66'"
-            :label="text('editor.fillColor')"
-            @update:model-value="updateStyle('fillColor', $event)"
-          />
-          <input
-            :id="titleId + '-fill-color'"
-            :value="style.fillColor ?? '#ffffff66'"
-            name="fillColor"
-            :aria-label="text('editor.fillColor')"
-            spellcheck="false"
-            @input="updateStyle('fillColor', ($event.target as HTMLInputElement).value)"
-          />
-        </div>
+      <div class="gis-ui-layer-style-row">
+        <span>{{ text('layer.styleColor') }}</span>
+        <ColorPicker
+          show-value
+          :disabled="disabled"
+          :model-value="style.fillColor ?? '#ffffff66'"
+          :separate-opacity="editable('fillOpacity')"
+          :opacity="editable('fillOpacity') ? style.fillOpacity : undefined"
+          @update:opacity="updateStyle('fillOpacity', $event)"
+          :label="text('editor.fillColor')"
+          @update:model-value="updateStyle('fillColor', $event)"
+        />
       </div>
-      <OpacitySlider
-        v-if="editable('fillOpacity')"
-        class="gis-ui-layer-style-transparency"
-        show-label
-        name="fillOpacity"
-        :model-value="Math.round((style.fillOpacity ?? 1) * 100)"
-        :label="text('layer.styleOpacity')"
-        @update:model-value="updateStyle('fillOpacity', $event / 100)"
-      />
     </fieldset>
 
     <fieldset v-if="strokeEditable" :disabled="disabled" class="gis-ui-layer-style-fields">
@@ -105,32 +88,18 @@ function updateStyle<Key extends keyof LayerStyle>(key: Key, value: LayerStyle[K
         <span>{{ text(line ? 'layer.styleLine' : 'layer.styleOutline') }}</span>
       </legend>
       <div v-if="editable('strokeColor')" class="gis-ui-layer-style-row">
-        <label :for="titleId + '-stroke-color'">{{ text('layer.styleColor') }}</label>
-        <div class="gis-ui-layer-style-color">
-          <LegendColor
-            :model-value="style.strokeColor ?? '#3399cc'"
-            :label="text(line ? 'layer.lineColor' : 'editor.strokeColor')"
-            @update:model-value="updateStyle('strokeColor', $event)"
-          />
-          <input
-            :id="titleId + '-stroke-color'"
-            :value="style.strokeColor ?? '#3399cc'"
-            name="strokeColor"
-            :aria-label="text(line ? 'layer.lineColor' : 'editor.strokeColor')"
-            spellcheck="false"
-            @input="updateStyle('strokeColor', ($event.target as HTMLInputElement).value)"
-          />
-        </div>
+        <span>{{ text('layer.styleColor') }}</span>
+        <ColorPicker
+          show-value
+          :disabled="disabled"
+          :model-value="style.strokeColor ?? '#3399cc'"
+          :separate-opacity="editable('strokeOpacity')"
+          :opacity="editable('strokeOpacity') ? style.strokeOpacity : undefined"
+          @update:opacity="updateStyle('strokeOpacity', $event)"
+          :label="text(line ? 'layer.lineColor' : 'editor.strokeColor')"
+          @update:model-value="updateStyle('strokeColor', $event)"
+        />
       </div>
-      <OpacitySlider
-        v-if="editable('strokeOpacity')"
-        class="gis-ui-layer-style-transparency"
-        show-label
-        name="strokeOpacity"
-        :model-value="Math.round((style.strokeOpacity ?? 1) * 100)"
-        :label="text('layer.styleOpacity')"
-        @update:model-value="updateStyle('strokeOpacity', $event / 100)"
-      />
       <label v-if="editable('strokeWidth')" class="gis-ui-layer-style-row">
         <span>{{ text('layer.styleWidth') }}</span>
         <span class="gis-ui-layer-style-number">
@@ -238,21 +207,11 @@ function updateStyle<Key extends keyof LayerStyle>(key: Key, value: LayerStyle[K
   gap: 12px;
   min-height: 32px;
 }
-.gis-ui-layer-style-transparency.gis-ui-layer-opacity {
-  grid-template-columns: var(--gis-ui-style-label-width) minmax(30px, 1fr) auto;
-}
-.gis-ui-layer-style-color,
 .gis-ui-layer-style-number {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-.gis-ui-layer-style-color :deep(.gis-ui-legend-color) {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
 }
 .gis-ui-layer-style-row input {
   box-sizing: border-box;
@@ -265,9 +224,6 @@ function updateStyle<Key extends keyof LayerStyle>(key: Key, value: LayerStyle[K
   color: var(--gis-ui-text);
   font: inherit;
   font-variant-numeric: tabular-nums;
-}
-.gis-ui-layer-style-color input {
-  flex: 1;
 }
 .gis-ui-layer-style-number input[type='number'] {
   width: 88px;

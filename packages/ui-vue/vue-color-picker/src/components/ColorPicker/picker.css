@@ -1,0 +1,326 @@
+.cp,
+.cp *,
+.cp-trigger {
+  box-sizing: border-box;
+}
+.cp {
+  --bg: #fff;
+  --ink: #182333;
+  --sub: #58677f;
+  --line: #dce2ec;
+  --hover: #f2f6fc;
+  --blue: var(--cp-primary, #295deb);
+  font:
+    14px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft Yahei',
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 22px 24px 24px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 18px;
+  outline: none;
+  text-align: left;
+}
+.cp[data-theme='dark'] {
+  --bg: #1b2232;
+  --ink: #f1f5ff;
+  --sub: #b8c4dc;
+  --line: #3a455b;
+  --hover: #25324b;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .cp[data-theme='auto'] {
+    --bg: #1b2232;
+    --ink: #f1f5ff;
+    --sub: #b8c4dc;
+    --line: #3a455b;
+    --hover: #25324b;
+    color-scheme: dark;
+  }
+}
+.cp-floating {
+  position: fixed;
+  z-index: var(--cp-z-index, 3000);
+  width: min(348px, 100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 0 0 1px #8194b331,
+    0 12px 50px #0e192f33;
+}
+.cp fieldset {
+  min-inline-size: 0;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.cp button,
+.cp input,
+.cp-trigger {
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+.cp button,
+.cp-trigger {
+  cursor: pointer;
+}
+.cp-trigger:disabled,
+.cp fieldset:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.cp button:focus-visible,
+.cp [type='range']:focus-visible,
+.cp-sv:focus-visible,
+.cp-trigger:focus-visible {
+  outline: 2px solid #588bf7;
+  outline-offset: 3px;
+}
+.cp-heading,
+.cp-reset,
+.cp-mix,
+.cp-fields,
+.cp-actions,
+.cp-presets,
+.cp-fields span {
+  display: flex;
+  align-items: center;
+}
+.cp-heading {
+  justify-content: space-between;
+  margin-bottom: 18px;
+  height: 24px;
+}
+.cp-heading strong {
+  font-size: 16px;
+  font-weight: 650;
+}
+.cp .cp-reset {
+  font-size: 13px;
+  color: var(--sub);
+  gap: 5px;
+}
+.cp .cp-reset:hover {
+  color: #598bff;
+}
+.cp-reset svg {
+  width: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-sv {
+  position: relative;
+  height: 182px;
+  border-radius: 10px;
+  cursor: crosshair;
+  background:
+    linear-gradient(0deg, #000, transparent), linear-gradient(90deg, #fff, transparent),
+    hsl(var(--hue), 100%, 50%);
+  box-shadow: inset 0 0 0 1px #142a4e0e;
+  touch-action: none;
+  user-select: none;
+}
+.cp-sv i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid white;
+  box-shadow:
+    0 1px 5px #0007,
+    inset 0 0 0 1px #0003;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.cp-board,
+button.cp-board {
+  background: repeating-conic-gradient(#dae0eb 0 25%, #fff 0 50%) 0 0/12px 12px;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #8793a732;
+}
+.cp-trigger {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.cp-board > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cp-mix {
+  gap: 16px;
+  margin: 20px 0 17px;
+}
+.cp-sample {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+}
+.cp-sliders {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+}
+.cp .cp-hue {
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.cp .cp-opacity {
+  overflow: visible;
+}
+.cp input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: 12px;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.cp input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px #0001,
+    0 1px 5px #0005;
+}
+.cp input[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px #0001,
+    0 1px 5px #0005;
+}
+.cp-fields {
+  gap: 12px;
+}
+.cp-fields label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.cp-fields label:first-child {
+  flex: 1.6;
+}
+.cp-fields span {
+  height: 38px;
+  padding: 0 11px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.cp-fields input {
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  font:
+    500 14px/1.3 ui-monospace,
+    'SFMono-Regular',
+    Consolas,
+    monospace;
+  appearance: textfield;
+}
+.cp-fields input::-webkit-inner-spin-button,
+.cp-fields input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.cp-fields span:focus-within {
+  border-color: #5383ff;
+  box-shadow: 0 0 0 3px #3374fa16;
+}
+.cp-fields span.error {
+  border-color: #ef5555;
+}
+.cp small {
+  display: block;
+  color: #e54545;
+  margin-top: 4px;
+}
+.cp-presets {
+  margin: 20px 0 0;
+  flex-wrap: wrap;
+  gap: 10px 5px;
+  justify-content: space-between;
+}
+.cp-presets button {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0d214611;
+}
+.cp-presets button:hover {
+  transform: scale(1.12);
+}
+.cp-presets button[aria-pressed='true'] {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.cp-actions {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  gap: 12px;
+}
+.cp-actions button {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  height: 39px;
+  font-weight: 550;
+}
+.cp-actions button:hover {
+  background: var(--hover);
+}
+.cp-actions button:last-child {
+  border-color: transparent;
+  color: #fff;
+  background: var(--blue);
+  box-shadow: 0 2px 4px #174bdb24;
+}
+.cp-actions button:last-child:hover {
+  filter: brightness(1.08);
+}
+.cp-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 380px) {
+  .cp {
+    padding: 18px;
+  }
+  .cp-presets button {
+    width: 18px;
+    height: 18px;
+  }
+}

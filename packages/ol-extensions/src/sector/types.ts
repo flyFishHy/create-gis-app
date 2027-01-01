@@ -65,6 +65,7 @@ export interface SectorFilter {
 }
 
 interface BaseSectorOptions {
+  readonly highlightStyle?: import('../highlight-style.js').WebGLHighlightStyle;
   opacity?: number;
   visible?: boolean;
   zIndex?: number;

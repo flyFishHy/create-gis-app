@@ -1,3 +1,4 @@
+import { prepareHighlight } from '../highlight-style.js';
 import { createOLLayerHandle, useOLMap } from '@gis-kit/adapter-ol';
 import type {
   AppContext,
@@ -63,6 +64,7 @@ function createCapabilities(ctx: {
   const frequencies = layer.getFrequencyValues();
   return {
     styling: {
+      highlight: ['strokeColor', 'strokeWidth'],
       getStyle,
       editable: true,
       thematic: ['category'],
@@ -167,6 +169,7 @@ async function createSectorHandle(
   }
   const palette = toSectorLegend(config.legend, fields.frequency);
   const layer = new SectorWebGLLayer({
+    highlightStyle: config.highlightStyle,
     fields,
     geometry,
     style: { ...toSectorBaseStyle(config.style), legend: palette },
@@ -194,6 +197,7 @@ async function createSectorHandle(
       { ...config, options: opacity === undefined ? {} : { opacity } },
       {
         dispose: owner.dispose,
+        prepareHighlight: prepareHighlight(layer, config.highlightStyle),
         applyStyleAsync,
         capabilities: createCapabilities({ layer, map, frequency, location, getStyle }),
       }

@@ -1,3 +1,4 @@
+import { checkHighlightSupport, normalizeHighlight } from './layer-highlight.js';
 import { layerCapability } from './layer-capabilities.js';
 import { applyEngineEffects, type LayerEngineEffect } from './layer-engine-effects.js';
 import { projectLayerZIndices } from './layer-order.js';
@@ -59,6 +60,7 @@ export class LayerInstanceImpl implements LayerInstance {
   private updateController?: AbortController;
   private dataChangeInProgress = false;
   private legendState: LayerLegendState;
+  private currentHighlight?: LayerConfig['highlightStyle'];
   private currentStyle?: LayerStyle;
   private currentOptions?: LayerConfig['options'];
   private readonly initialAppearance: LayerAppearance;
@@ -78,10 +80,15 @@ export class LayerInstanceImpl implements LayerInstance {
     this.currentZIndex = zIndex;
     this.legendState = initialLegendState(options.config);
     this.currentStyle = style === undefined ? undefined : normalizeLayerStyle(style);
+    if (options.config.highlightStyle !== undefined) {
+      this.currentHighlight = normalizeHighlight(options.config.highlightStyle);
+      checkHighlightSupport(this.currentHighlight, this.getHighlightProperties());
+    }
     this.currentOptions = options.config.options;
     const effectiveStyle = this.style;
     this.initialAppearance = Object.freeze({
       ...this.legendState,
+      ...(this.currentHighlight ? { highlightStyle: this.currentHighlight } : {}),
       ...(effectiveStyle ? { style: normalizeLayerStyle(effectiveStyle) } : {}),
     });
   }
@@ -146,6 +153,7 @@ export class LayerInstanceImpl implements LayerInstance {
             ) as LayerConfig['options'],
           }),
       ...(this.currentStyle === undefined ? {} : { style: this.currentStyle }),
+      ...(this.currentHighlight ? { highlightStyle: this.currentHighlight } : {}),
       ...this.exportLegendConfig(original, options, path),
     });
   }
@@ -231,6 +239,21 @@ export class LayerInstanceImpl implements LayerInstance {
   get title(): string | undefined {
     return this.currentTitle;
   }
+  get highlightStyle() {
+    return this.currentHighlight;
+  }
+
+  getHighlightProperties() {
+    const handle = this.handle;
+    if (
+      this.status !== 'ready' ||
+      !(handle?.commitUpdate || handle?.commitUpdateAsync || handle?.update)
+    ) {
+      return [];
+    }
+    return layerCapability(handle, 'styling')?.highlight ?? [];
+  }
+
   get style(): LayerStyle | undefined {
     return layerCapability(this.handle, 'styling')?.getStyle?.() ?? this.currentStyle;
   }
@@ -538,6 +561,9 @@ export class LayerInstanceImpl implements LayerInstance {
       patch
     );
     const handle = this.handle;
+    if (enginePatch.highlightStyle !== undefined) {
+      checkHighlightSupport(enginePatch.highlightStyle, this.getHighlightProperties());
+    }
     const options = this.prepareOptionsUpdate(patch.options);
     const commitUpdate = handle?.commitUpdate;
     const commitUpdateAsync = handle?.commitUpdateAsync;
@@ -574,6 +600,9 @@ export class LayerInstanceImpl implements LayerInstance {
       }
       this.legendState = legend;
       this.currentStyle = style;
+      if (enginePatch.highlightStyle !== undefined) {
+        this.currentHighlight = enginePatch.highlightStyle ?? undefined;
+      }
       this.currentOptions = options.value;
       this.unprojectedOptions = options.unprojected;
       this.currentVersion++;

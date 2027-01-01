@@ -1,3 +1,4 @@
+import { highlightPaint } from '../highlight-style.js';
 import type { GridBounds } from '@gis-kit/spatial-analysis';
 import { checkedUpload, createBatch, releaseBatches } from './grid-buffers.js';
 import type { GridBatch } from './grid-buffers.js';
@@ -78,6 +79,7 @@ function visibleChunk(chunk: GridChunk, frame: GridFrame, radius = 0): boolean {
 }
 
 export class GridRenderer {
+  highlightPaint = highlightPaint('grid');
   readonly canvas = makeCanvas();
   readonly #gl: WebGL2RenderingContext;
   #resources?: Resources;
@@ -207,6 +209,8 @@ export class GridRenderer {
     }
     const gl = this.#gl;
     gl.uniform1i(linked.uniforms.get('highlight') ?? null, 1);
+    gl.uniform4f(linked.uniforms.get('highlightColor') ?? null, ...this.highlightPaint.color);
+    gl.uniform1f(linked.uniforms.get('highlightWidth') ?? null, this.highlightPaint.width);
     gl.bindVertexArray(next.vao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
     return true;

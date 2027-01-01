@@ -552,3 +552,41 @@ it('exports and restores every legend even when the layer has no active legend',
     await Promise.all([app.dispose(), restored.dispose()]);
   }
 });
+
+it.each(['initial-config-only', 'runtime-scene'] as const)(
+  'round trips the current highlight without reviving cleared overrides in %s',
+  async (mode) => {
+    const create = () =>
+      createGISApp().use(
+        createFakeMapPlugin(undefined, {
+          test: createFakeLayerDefinition(() => ({
+            setVisible() {},
+            setZIndex() {},
+            dispose() {},
+            commitUpdate() {},
+            capabilities: {
+              styling: { getStyle: () => undefined, highlight: ['strokeColor', 'strokeWidth'] },
+            },
+          })),
+        })
+      );
+    const app = create();
+    const restored = create();
+    try {
+      await app.init({
+        layers: [{ id: 'roads', type: 'test', highlightStyle: { strokeColor: '#abc' } }],
+      });
+      await app.layers.update('roads', { highlightStyle: { strokeWidth: 5 } });
+      const saved = captureWorkspaceConfig(app, { mode });
+      await restored.init(saved);
+      expect(restored.layers.get('roads')?.highlightStyle).toEqual({ strokeWidth: 5 });
+      await restored.layers.update('roads', { highlightStyle: null });
+      expect(captureWorkspaceConfig(restored, { mode }).layers?.[0]).not.toHaveProperty(
+        'highlightStyle'
+      );
+    } finally {
+      await restored.dispose();
+      await app.dispose();
+    }
+  }
+);

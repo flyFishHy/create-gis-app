@@ -15,6 +15,7 @@ const native = vi.hoisted(() => ({
   recolor: vi.fn(),
   select: vi.fn<(index: { ix: number; iy: number }, key: string | undefined) => boolean>(),
   highlight: vi.fn(),
+  paintHighlight: vi.fn(),
   pick: vi.fn(),
 }));
 
@@ -56,6 +57,7 @@ vi.mock('@gis-kit/ol-extensions', async (importOriginal) => {
     }
     readonly pick = native.pick;
     readonly setHighlight = native.highlight;
+    readonly setHighlightStyle = native.paintHighlight;
     readonly canSelectCell = native.select;
     getBaseStyle() {
       return {
@@ -160,7 +162,7 @@ afterEach(async () => {
 });
 
 it.each([createGridWebGLPlugin, createOLExtensionsPlugin])(
-  'registers grid and consumes SDK observations through %p',
+  'registers grid and consumes SDK observations through plugin %#',
   async (createPlugin) => {
     const app = createApp(createPlugin());
     await app.init({ layers: [grid] });
@@ -230,7 +232,7 @@ it.each<[Partial<LayerConfig>, string]>([
     { legend: { ...grid.legend, items: [{ id: 'text', label: 'Text', value: '0' }] } },
     'legend.items[0].values',
   ],
-])('rejects invalid configuration before WebGL %s', async (patch, path) => {
+])('rejects invalid configuration before WebGL %# %s', async (patch, path) => {
   await expect(createApp().init({ layers: [{ ...grid, ...patch }] })).rejects.toMatchObject({
     code: 'CONFIG_INVALID',
     detail: { path: 'layers[0].' + path },
@@ -314,4 +316,19 @@ it('restores committed style and filter if a public OL setter fails', async () =
   expect(layer?.style?.fillColor).toBe('#2563eb');
   expect(app.exportScene().layers?.[0]?.options).toEqual({ ...grid.options, opacity: 0.4 });
   expect(() => app.exportScene({ dataPolicy: 'inline-live' })).toThrow(/live source/i);
+});
+
+it('updates WebGL highlight without rebuilding data', async () => {
+  const app = createApp();
+  const original = { strokeColor: '#123456' };
+  await app.init({ layers: [{ ...grid, highlightStyle: original }] });
+  native.recolor.mockClear();
+  native.afterLoad.mockClear();
+  await app.layers.update('grid', { highlightStyle: { strokeWidth: 7 } });
+  expect(native.paintHighlight).toHaveBeenLastCalledWith({ strokeWidth: 7 });
+  await app.layers.update('grid', { highlightStyle: null });
+  expect(native.paintHighlight).toHaveBeenLastCalledWith(null);
+  expect(native.recolor).not.toHaveBeenCalled();
+  expect(native.afterLoad).not.toHaveBeenCalled();
+  expect(app.layers.get('grid')?.highlightStyle).toBeUndefined();
 });

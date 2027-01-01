@@ -1,3 +1,4 @@
+import { normalizeHighlight } from '../layers/layer-highlight.js';
 import { configError, deepFreeze, isPlainObject, validateJsonValue } from './json.js';
 import type {
   LayerLegend,
@@ -75,6 +76,9 @@ export function validateLayerConfig(item: unknown, path: string, ids?: Set<strin
       ...legend
     } = normalizeLayerLegend(original, item.id, `${path}.legend`);
     item.legend = { ...legend, ...(original.id === undefined ? {} : { id }) };
+  }
+  if (item.highlightStyle !== undefined) {
+    item.highlightStyle = normalizeHighlight(item.highlightStyle, path + '.highlightStyle');
   }
   if (item.style !== undefined) {
     item.style = normalizeLayerStyle(item.style as LayerStyle, `${path}.style`);

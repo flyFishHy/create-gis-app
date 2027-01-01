@@ -68,6 +68,8 @@ uniform vec2 u_size;
 uniform vec2 u_backing;
 uniform float u_fillOpacity;
 uniform bool u_highlight;
+uniform vec4 u_highlightColor;
+uniform float u_highlightWidth;
 uniform float u_dpr;
 out vec4 outColor;
 
@@ -120,8 +122,8 @@ void main() {
   float d = min(nearest.x,nearest.y);
   if (u_highlight) {
     float soft = 0.5/u_dpr;
-    float alpha = 1.0-smoothstep(2.0-soft,2.0+soft,d);
-    outColor = vec4(0.9843,0.7490,0.1412,1.0)*alpha;
+    float alpha = u_highlightColor.a*(1.0-smoothstep(u_highlightWidth-soft,u_highlightWidth+soft,d));
+    outColor = vec4(u_highlightColor.rgb*alpha,alpha);
     return;
   }
   bool inside = all(greaterThanEqual(lo,vec2(0))) && all(greaterThan(hi,vec2(0)));
@@ -150,6 +152,8 @@ const names = [
   'backing',
   'fillOpacity',
   'highlight',
+  'highlightColor',
+  'highlightWidth',
   'dpr',
 ];
 

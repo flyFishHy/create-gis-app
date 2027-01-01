@@ -1,3 +1,4 @@
+export type { WebGLHighlightStyle } from './highlight-style.js';
 export { SectorWebGLLayer } from './sector/SectorWebGLLayer.js';
 export { GridWebGLLayer } from './grid/GridWebGLLayer.js';
 export { verifyGridStyle } from './grid/palette.js';

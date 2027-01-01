@@ -1,3 +1,4 @@
+import { highlightPaint } from '../highlight-style.js';
 import type { FrameState } from 'ol/Map.js';
 import { readSectorFrame } from './ol-frame.js';
 import { createBatch, stageBatch } from './batch.js';
@@ -39,9 +40,8 @@ export function highlightForRecord(
   };
 }
 
-const highlightStrokeWidth = 3;
-
 export class SectorRenderer {
+  highlightPaint = highlightPaint('sector');
   private readonly canvas: HTMLCanvasElement;
   private readonly gl: WebGL2RenderingContext;
   private chunks: readonly SectorChunk[];
@@ -243,6 +243,7 @@ export class SectorRenderer {
       visibleChunks[i] = 1;
     }
     const highlight = this.highlight;
+    const { width: highlightStrokeWidth, color } = this.highlightPaint;
     const highlightPadding = (highlightStrokeWidth / 2 + 2) * view.resolution;
     if (
       highlight &&
@@ -250,7 +251,7 @@ export class SectorRenderer {
       (!clip || intersectsViewport(highlight.extent, clip, highlightPadding))
     ) {
       gl.uniform1f(uniforms.strokeWidth, highlightStrokeWidth);
-      gl.uniform4f(uniforms.strokeColor, 1, 0.72, 0.13, 1);
+      gl.uniform4f(uniforms.strokeColor, ...color);
       gl.vertexAttrib4f(5, 0, 0, 0, 0);
       draw(highlight.origin, batch.highlightVao, 1);
     }

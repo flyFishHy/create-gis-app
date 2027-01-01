@@ -111,6 +111,10 @@ export interface OLLayerHandleOptions {
   readonly capabilities?: Readonly<Partial<LayerCapabilities>>;
   readonly getInlineSource?: NonNullable<MapLayerHandle['configExport']>['getInlineSource'];
   readonly prepareUpdate?: (patch: EngineLayerPatch) => PreparedLayerUpdate | undefined;
+  /** Prepare an independent overlay write before asynchronous style work. */
+  readonly prepareHighlight?: (
+    style: Exclude<EngineLayerPatch['highlightStyle'], undefined>
+  ) => PreparedLayerUpdate;
   /** Apply custom styling before common writes and supply its commit and rollback callbacks. */
   readonly applyStyleAsync?: (
     patch: Pick<EngineLayerPatch, 'style' | 'legend'>,
@@ -165,11 +169,21 @@ export function createLayerHandle(
   };
   const commitUpdateAsync = applyStyleAsync
     ? async (patch: EngineLayerPatch, signal: AbortSignal) => {
-        if (patch.options) validateOptions(patch.options);
-        const applied = await applyStyleAsync({ style: patch.style, legend: patch.legend }, signal);
+        if (patch.options) {
+          validateOptions(patch.options);
+        }
         signal.throwIfAborted();
+        const overlay =
+          patch.highlightStyle === undefined
+            ? undefined
+            : options.prepareHighlight?.(patch.highlightStyle);
+        const onlyOverlay = overlay && patch.style === undefined && patch.legend === undefined;
+        const applied = onlyOverlay
+          ? undefined
+          : await applyStyleAsync({ style: patch.style, legend: patch.legend }, signal);
         try {
-          commitLayerUpdate(layer, patch, undefined);
+          signal.throwIfAborted();
+          commitLayerUpdate(layer, patch, overlay);
         } catch (cause) {
           try {
             await applied?.rollback();

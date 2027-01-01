@@ -54,7 +54,7 @@ async function reset(layer: LayerInstance) {
   }
   try {
     error.value = '';
-    const { style, ...legends } = layer.getInitialAppearance();
+    const { style, highlightStyle: _highlightStyle, ...legends } = layer.getInitialAppearance();
     await layer.update({
       ...legends,
       ...(style || (layer.style && layer.supportsStyleEditing?.()) ? { style: style ?? {} } : {}),
