@@ -7,19 +7,8 @@ import type VectorLayer from 'ol/layer/Vector.js';
 import { toLonLat } from 'ol/proj.js';
 import type VectorSource from 'ol/source/Vector.js';
 import scene from '../../../examples/basic-vue/src/temporal-scene.json';
+import { frames } from '../../../examples/basic-vue/test/temporal-frames.js';
 import { createOLAdapter, useOLMap } from '../src/index.js';
-
-// Design §2.1. The last seek must undo every override from the end of playback.
-const frames = [
-  // ms, rsrp, fill, car longitude, speed, status, trace longitude
-  [0, -85, '#198754', 108.94, 10, 'moving', null],
-  [2000, -85, '#198754', 108.944, 14, 'moving', 108.94],
-  [4000, -102, '#D64545', 108.948, 18, 'slow', 108.946666667],
-  [5000, -102, '#D64545', 108.95, 20, 'moving', 108.95],
-  [8000, null, '#94A3B8', 108.956, 26, 'moving', 108.96],
-  [10000, null, '#94A3B8', 108.96, 30, 'arrived', 108.96],
-  [0, -85, '#198754', 108.94, 10, 'moving', null],
-] as const;
 
 const cars = scene.layers.find((layer) => layer.id === 'cars')!;
 const { position: _position, ...attributes } = cars.timeAxis;

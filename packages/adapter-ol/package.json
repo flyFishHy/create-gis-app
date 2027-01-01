@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@gis-kit/gis-core": "workspace:*",
+    "@gis-kit/temporal-core": "workspace:*",
     "ol": "^10.11.0"
   }
 }

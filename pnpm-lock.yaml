@@ -280,6 +280,9 @@ importers:
       '@gis-kit/gis-core':
         specifier: workspace:*
         version: link:../core
+      '@gis-kit/temporal-core':
+        specifier: workspace:*
+        version: link:../temporal-core
       ol:
         specifier: ^10.11.0
         version: 10.11.0
@@ -340,6 +343,8 @@ importers:
         version: 3.5.45(typescript@5.9.3)
 
   packages/spatial-analysis: {}
+
+  packages/temporal-core: {}
 
   packages/ui-vue:
     dependencies:

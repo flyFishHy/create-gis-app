@@ -1,4 +1,5 @@
 import { expectTypeOf, it } from 'vitest';
+import type { SeriesSpec, SamplingOptions } from '@gis-kit/temporal-core';
 import type {
   LayerConfig,
   LayerTimeAxis,
@@ -39,6 +40,9 @@ it('preserves required sources on existing OL types and isolates the new track s
   expectTypeOf<XYZLayerConfig['timeAxis']>().toEqualTypeOf<undefined>();
   expectTypeOf<'type'>().not.toMatchTypeOf<keyof LayerTimeAxis>();
   expectTypeOf<'timeAxis'>().not.toMatchTypeOf<keyof LayerUpdate>();
+  expectTypeOf<SamplingOptions>().toEqualTypeOf<Pick<LayerTimeAxis, keyof SamplingOptions>>();
+  type RowMapping = Omit<SeriesSpec, 'recordField'>;
+  expectTypeOf<RowMapping>().toEqualTypeOf<Pick<LayerTimeAxis, keyof RowMapping>>();
   expectTypeOf<TimeConfig['range']>().toEqualTypeOf<
     { readonly start: number; readonly end: number } | undefined
   >();

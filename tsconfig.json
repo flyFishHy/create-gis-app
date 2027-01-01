@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "./packages/core" },
+    { "path": "./packages/temporal-core" },
     { "path": "./packages/geojson-style-kit" },
     { "path": "./packages/spatial-analysis" },
     { "path": "./packages/adapter-ol" },

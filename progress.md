@@ -62,3 +62,35 @@
 5 项跳过包括 3 个需显式开启的既有专题性能用例和 2 个 T0 播放用例。配置解析已覆盖无基础源的合成点，但当前 OL 工厂仍要求 inline 或 URL，且尚无 `app.time.seek`。T3 接入时钟，T4–T5 处理真实数据绑定及轨迹。
 
 下一阶段 T2 从独立的 `@gis-kit/temporal-core` 包及 A03–A05 开始。复用 T0 样例，验证分列索引、随机采样与游标的一致性，包含稀疏记录、显式清空和最近邻过期后恢复。
+
+## T2 时序核心算法（2027-01-01，已完成）
+
+起点为 T1 提交 `f3f295d`。本阶段限于算法包、工作区接线及相关测试。未改 Core 生产代码、OL 工厂、空间分析或 UI。
+
+### 本阶段变更
+
+- 新增 [@gis-kit/temporal-core](packages/temporal-core/src/index.ts)，使用 ES2022、NodeNext、纯 TypeScript。接入根项目引用、Vitest、测试类型映射及 OL 工作区依赖，新增适配器类型断言。算法包无运行时依赖。
+- [时间解析](packages/temporal-core/src/time.ts) 处理毫秒、秒和带时区的 ISO 时间。[编译](packages/temporal-core/src/compile.ts) 按严格类型的实体 ID 及字段分组，稳定合并重复样本，保留稀疏通道并统计输入、跳过和覆盖次数。仅含 null 的列需显式选择。自动发现时忽略嵌套值，显式选中此类值时报错。
+- [随机采样](packages/temporal-core/src/sample.ts) 分开处理位置与属性，区分无覆盖、清空及有效值。支持最近邻、前值、精确命中、线性插值、过期和经度跨界。
+- [游标](packages/temporal-core/src/cursor.ts) 按通道下一变化时刻维护最小堆，空闲帧只检查堆顶。prepare 不改已提交值，commit 推进，rollback 恢复读数及调度顺序。调用方应提交需要推进的候选，即使 changes 为空。
+- [共享七行断言](examples/basic-vue/test/temporal-frames.ts) 由算法与 OL 测试共同读取，保留 T0 的预期值和跳过条件。
+
+### 验证记录
+
+| 执行项 | 实际结果 |
+| --- | --- |
+| `pnpm install --offline --ignore-scripts` | 成功，下载 0 个包，锁文件只增本地包及其链接。 |
+| `pnpm --filter @gis-kit/temporal-core build`、新包及 adapter-ol 的 `typecheck`、`pnpm exec tsc --noEmit -p tsconfig.test.json` | 全部通过。 |
+| 相关 TS 文件执行 `pnpm exec eslint` 并要求零警告，新包源码另用严格质量规则，相关文件执行 `pnpm exec prettier --check` | 全部通过。 |
+| `pnpm lint:quality:check` | 通过。全仓严格规则仍为 264 个错误、59 个警告，与 T1 相同，未调整基线。 |
+| `pnpm exec vitest run packages/temporal-core/test packages/adapter-ol/test/playback-config.test.ts packages/adapter-ol/test/playback-track.test.ts --reporter=verbose` | 5 个文件，36 项通过，2 项条件跳过，0 项失败。A03–A05 的 32 项全部通过。 |
+| 在 adapter-ol 目录以 Node ESM 从包名导入构建产物 | 5000 ms 的经度 108.95、速度 20、状态 moving 正确，提交末帧再回滚并回拖到 0 ms 后速度为 10。 |
+| `git diff --check`、`git diff --cached --check` | 通过。 |
+
+固定种子测试按 previous、nearest、exact 各跑 500 个时刻，每次比较 6 个实体的位置、线性速度及离散状态。随机访问和游标结果均与直接扫描原始行的参考实现一致。初次游标测试中全空列未显式声明，已修正测试输入并单独覆盖自动发现排除全空列的行为。
+
+### 未解决问题与下一阶段
+
+剩余 2 项跳过仍为 T0 的真实 OL 播放用例。目标投影的纬度限制、空间关联诊断和跨层索引共享由后续绑定阶段处理。尚未测量浏览器帧率。
+
+下一阶段 T3 按 A06–A08 接入应用时钟、可选播放端口、帧事务及生命周期，先使用假时钟和假句柄。保留旧接口兼容性，并验证工厂返回类型、链式调用和上下文中的时间服务。

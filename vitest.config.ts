@@ -9,6 +9,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@gis-kit/gis-core': fileURLToPath(new URL('./packages/core/src/index.ts', root)),
+      '@gis-kit/temporal-core': fileURLToPath(
+        new URL('./packages/temporal-core/src/index.ts', root)
+      ),
       '@gis-kit/adapter-ol': fileURLToPath(new URL('./packages/adapter-ol/src/index.ts', root)),
       '@gis-kit/ol-extensions': fileURLToPath(
         new URL('./packages/ol-extensions/src/index.ts', root)
