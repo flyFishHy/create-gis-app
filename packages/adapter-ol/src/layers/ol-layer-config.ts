@@ -162,13 +162,24 @@ export function normalizeWMTSConfig(config: LayerConfig): WMTSLayerConfig {
   };
 }
 
-export type SourcedGeoJSONConfig =
-  GeoJSONLayerConfig | Extract<TemporalGeoJSONLayerConfig, { readonly source: unknown }>;
+export type ResolvedGeoJSONConfig = GeoJSONLayerConfig | TemporalGeoJSONLayerConfig;
 
-export function normalizeGeoJSONConfig(config: LayerConfig): SourcedGeoJSONConfig {
+export function normalizeGeoJSONConfig(config: LayerConfig): ResolvedGeoJSONConfig {
   const source = object(config.source);
   validateAppearance(config, true);
   const common = { ...config, type: 'geojson' as const, children: undefined };
+  const axis = config.timeAxis;
+  if (
+    config.source === undefined &&
+    axis?.position !== undefined &&
+    typeof axis.joinField === 'string'
+  ) {
+    return {
+      ...common,
+      source: undefined,
+      timeAxis: { ...axis, position: axis.position, joinField: axis.joinField },
+    };
+  }
   if (source.type === 'ref' && config.timeAxis) {
     return {
       ...common,

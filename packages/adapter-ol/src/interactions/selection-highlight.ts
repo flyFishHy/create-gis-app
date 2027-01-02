@@ -11,6 +11,7 @@ import CircleStyle from 'ol/style/Circle.js';
 import type { FeatureReference, GISApp, LayerHighlightStyle, Unsubscribe } from '@gis-kit/gis-core';
 import { findVectorFeature } from './feature-reference.js';
 import { isReplacingVectorData } from '../layers/geojson/vector-data-sync.js';
+import { isPlaybackWrite, watchPlaybackPosition } from '../layers/geojson/playback-geometry.js';
 import { watchToolColor } from '../tools/measurement-display.js';
 import { olTools } from '../tools/tool-definitions.js';
 
@@ -45,6 +46,7 @@ export class OLSelectionHighlight {
     style: selectionStyle(),
   });
   private sourceListeners: EventsKey[] = [];
+  private stopPosition?: Unsubscribe;
   private readonly stopSelection: Unsubscribe;
   private readonly stopToolColor: Unsubscribe;
 
@@ -87,6 +89,8 @@ export class OLSelectionHighlight {
 
   private select(reference: FeatureReference | undefined): void {
     unByKey(this.sourceListeners);
+    this.stopPosition?.();
+    this.stopPosition = undefined;
     this.sourceListeners = [];
     this.selected = undefined;
     this.marker.setGeometry(undefined);
@@ -114,7 +118,7 @@ export class OLSelectionHighlight {
     this.selected = { id: reference.layerId, tool: isToolResult };
     this.refreshStyle();
     const syncGeometry = () => {
-      if (isReplacingVectorData(source)) {
+      if (isReplacingVectorData(source) || isPlaybackWrite(source)) {
         return;
       }
       if (!source.hasFeature(feature) || !this.app.layers.canSelectFeature(reference)) {
@@ -134,6 +138,7 @@ export class OLSelectionHighlight {
       source.on('clear', syncGeometry),
       layer.on('change:source', () => this.app.interactions.clearSelection()),
     ];
+    this.stopPosition = watchPlaybackPosition(feature, syncGeometry);
     this.marker.setGeometry(feature.getGeometry()?.clone());
   }
 }

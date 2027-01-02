@@ -1,10 +1,11 @@
 import { ResourceScopeImpl } from '@gis-kit/gis-core';
 import type { AppContext, DataSet, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
-import type { SourcedGeoJSONConfig } from '../ol-layer-config.js';
-import { bindAttributes, namedSource } from './playback-binding.js';
-import { attributePlayback } from './playback-frame.js';
+import type { ResolvedGeoJSONConfig } from '../ol-layer-config.js';
+import { bindPlayback, namedSource } from './playback-binding.js';
+import { createPlaybackPort } from './playback-frame.js';
 import {
   describeFeature,
+  trackHit,
   featureReferenceKey,
   type FeatureReferenceResolver,
 } from '../../interactions/feature-reference.js';
@@ -22,12 +23,15 @@ import { createVectorStyling } from './vector-styling.js';
 
 function loadSource(
   context: AppContext,
-  config: SourcedGeoJSONConfig,
+  config: ResolvedGeoJSONConfig,
   resources: ResourceScopeImpl,
   signal?: AbortSignal
 ) {
   const id = 'layer:' + config.id;
   const { source } = config;
+  if (!source) {
+    return undefined;
+  }
   if (source.type === 'ref') {
     return namedSource(context, source.key, config.id);
   }
@@ -43,26 +47,26 @@ function loadSource(
 
 function createVectorModel(
   context: AppContext,
-  config: SourcedGeoJSONConfig,
+  config: ResolvedGeoJSONConfig,
   getProjection: () => Projection,
-  dataSet: DataSet<JsonValue>,
+  dataSet: DataSet<JsonValue> | undefined,
   resources: ResourceScopeImpl
 ) {
   const projection = getProjection();
   const format = new GeoJSON({ featureProjection: projection });
-  const binding =
-    config.timeAxis && config.timeAxis.position === undefined
-      ? bindAttributes({
-          context,
-          layerId: config.id,
-          axis: config.timeAxis,
-          spatial: dataSet,
-          format,
-          resources,
-        })
-      : undefined;
+  const binding = config.timeAxis
+    ? bindPlayback({
+        context,
+        layerId: config.id,
+        axis: config.timeAxis,
+        spatial: dataSet,
+        projection,
+        format,
+        resources,
+      })
+    : undefined;
   const features =
-    binding?.features ?? format.readFeatures(dataSet.data as Record<string, unknown>);
+    binding?.features ?? format.readFeatures(dataSet?.data as Record<string, unknown>);
   const vectorSource = new VectorSource({ features });
   resources.add(() => vectorSource.clear(true));
   const vectorLayer = new VectorLayer({ source: vectorSource });
@@ -78,15 +82,16 @@ function createVectorModel(
     baseline: binding?.baseline,
   });
   if (binding) {
+    const describe = config.timeAxis?.position ? trackHit : describeFeature;
     const resolve: FeatureReferenceResolver = (feature) =>
       context.layers.get(config.id)?.visible &&
       vectorSource.hasFeature(feature) &&
       vector.matchesFeature(feature)
-        ? describeFeature(feature, config.id)
+        ? describe(feature, config.id)
         : undefined;
     vectorLayer.set(featureReferenceKey, resolve, true);
     resources.add(() => vectorLayer.unset(featureReferenceKey, true));
-  } else {
+  } else if (dataSet) {
     bindVectorData({
       context,
       layerId: config.id,
@@ -105,7 +110,7 @@ function createVectorModel(
 
 export async function createGeoJSONLayer(
   context: AppContext,
-  config: SourcedGeoJSONConfig,
+  config: ResolvedGeoJSONConfig,
   getProjection: () => Projection,
   signal?: AbortSignal
 ): Promise<LayerBinding> {
@@ -119,7 +124,7 @@ export async function createGeoJSONLayer(
     const base = createLayerHandle(vectorLayer, config, {
       dispose: () => resources.dispose(),
       prepareUpdate: vector.prepareUpdate,
-      getInlineSource: () => readInlineSource(dataSet),
+      getInlineSource: () => dataSet && readInlineSource(dataSet),
       capabilities: {
         opacity: createLayerOpacityCapability(vectorLayer),
         styling: {
@@ -146,7 +151,7 @@ export async function createGeoJSONLayer(
       ...base,
       ...(binding
         ? {
-            playback: attributePlayback(
+            playback: createPlaybackPort(
               binding,
               vectorLayer,
               context,
@@ -162,7 +167,7 @@ export async function createGeoJSONLayer(
       layer: vectorLayer,
       handle,
       writableTarget:
-        !config.timeAxis && source.type === 'inline'
+        !config.timeAxis && dataSet && source?.type === 'inline'
           ? {
               id: config.id,
               layer: vectorLayer,

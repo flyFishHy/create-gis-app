@@ -7,6 +7,28 @@ import type { FeatureReference } from '@gis-kit/gis-core';
 export const featureReferenceKey = 'gisFeatureReference';
 export type FeatureReferenceResolver = (feature: Feature) => FeatureReference | undefined;
 
+// The picker passes the same properties object through choice confirmation.
+// Committed selections get a fresh snapshot and remain valid as the point moves.
+const pickPositions = new WeakMap<object, symbol>();
+const currentPosition = new WeakMap<Feature, symbol>();
+
+export function trackHit(feature: Feature, layerId: string): FeatureReference {
+  const hit = describeFeature(feature, layerId);
+  const token = currentPosition.get(feature) ?? Symbol();
+  currentPosition.set(feature, token);
+  pickPositions.set(hit.properties!, token);
+  return hit;
+}
+
+export function invalidateTrackHits(feature: Feature) {
+  currentPosition.delete(feature);
+}
+
+export function isCurrentHit(feature: Feature, reference: FeatureReference): boolean {
+  const token = reference.properties && pickPositions.get(reference.properties);
+  return token === undefined || token === currentPosition.get(feature);
+}
+
 export function describeFeature(feature: FeatureLike, layerId: string): FeatureReference {
   const properties = { ...feature.getProperties() };
   if (feature instanceof Feature) {

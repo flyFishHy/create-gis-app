@@ -12,7 +12,7 @@ import Stroke from 'ol/style/Stroke.js';
 import Fill from 'ol/style/Fill.js';
 import CircleStyle from 'ol/style/Circle.js';
 import { asArray as parseColor } from 'ol/color.js';
-import { findVectorFeature } from '../../interactions/feature-reference.js';
+import { findVectorFeature, isCurrentHit } from '../../interactions/feature-reference.js';
 import type { PreparedLayerUpdate } from '../common/create-layer-handle.js';
 import {
   defaultVectorStyle,
@@ -190,7 +190,9 @@ function selectionCapability(
   return {
     canSelectFeature(reference) {
       const feature = findVectorFeature(layer.getSource(), reference);
-      return feature ? matches(feature) : !playback && reference.featureKey === undefined;
+      return feature
+        ? matches(feature) && (!playback || isCurrentHit(feature, reference))
+        : !playback && reference.featureKey === undefined;
     },
   };
 }
@@ -205,7 +207,9 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
   let legendFilter: string | undefined;
   let featureFilter: ((feature: Feature) => boolean) | undefined;
 
-  const matchesTime = (feature: Feature) => !featureFilter || featureFilter(feature);
+  const moving = config.timeAxis?.position !== undefined;
+  const matchesTime = (feature: Feature) =>
+    (!moving || !!feature.getGeometry()) && (!featureFilter || featureFilter(feature));
   const matchesLegendFilter = (rule: ReturnType<typeof render.ruleFor>) =>
     legendFilter === undefined || (rule?.id === legendFilter && rule !== render.legend?.noData);
   const matchesFeature = (feature: Feature) =>
@@ -215,7 +219,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
     if (legendFilter !== undefined && !render.rules.some(({ id }) => id === legendFilter)) {
       legendFilter = undefined;
     }
-    if (render.legend?.field || featureFilter) {
+    if (moving || render.legend?.field || featureFilter) {
       layer.setStyle(filteredSymbol(render, matchesTime, matchesLegendFilter));
     } else {
       layer.setStyle(render.baseStyle);

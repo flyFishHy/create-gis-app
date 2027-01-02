@@ -2,7 +2,9 @@ import type { AppContext, LayerPlaybackPort } from '@gis-kit/gis-core';
 import type { CursorChange } from '@gis-kit/temporal-core';
 import type Feature from 'ol/Feature.js';
 import type VectorLayer from 'ol/layer/Vector.js';
-import type { AttributeBinding } from './playback-binding.js';
+import type { PlaybackBinding } from './playback-binding.js';
+import { commitPoints, preparePoint, writePoint, type PointChange } from './playback-geometry.js';
+import { runCleanups } from '../../lifecycle/run-cleanups.js';
 
 interface Write {
   feature: Feature;
@@ -13,11 +15,24 @@ interface Write {
 
 const absent = Symbol('absent property');
 
-function prepareWrites(binding: AttributeBinding, frame: CursorChange): Write[] {
+function prepareWrites(
+  binding: PlaybackBinding,
+  frame: CursorChange,
+  points: PointChange[]
+): Write[] {
   const writes: Write[] = [];
   for (const [id, delta] of frame.changes) {
     const feature = binding.matches.get(id);
     if (!feature) {
+      continue;
+    }
+    if ('position' in delta) {
+      const point = preparePoint(binding, feature, delta.position);
+      if (point) {
+        points.push(point);
+      }
+    }
+    if (!delta.attributes.size) {
       continue;
     }
     const base = binding.baseline.get(feature)!;
@@ -56,13 +71,14 @@ function recheckSelection(context: AppContext, layerId: string) {
   }
 }
 
-export function attributePlayback(
-  binding: AttributeBinding,
+export function createPlaybackPort(
+  binding: PlaybackBinding,
   layer: VectorLayer,
   context: AppContext,
   layerId: string,
   invalidate: () => void
 ): LayerPlaybackPort {
+  const source = layer.getSource()!;
   const redraw = () => {
     invalidate();
     layer.changed();
@@ -71,17 +87,23 @@ export function attributePlayback(
     getExtent: () => binding.extent,
     prepareFrame(time, force) {
       const frame = binding.cursor.prepare(time, force);
+      const points: PointChange[] = [];
       let writes: Write[];
       try {
-        writes = prepareWrites(binding, frame);
+        writes = prepareWrites(binding, frame, points);
       } catch (cause) {
         frame.dispose();
         throw cause;
       }
       let attempted = 0;
+      let moved = 0;
       return {
         apply() {
           frame.commit();
+          for (const point of points) {
+            moved++;
+            writePoint(source, point, false);
+          }
           for (const entry of writes) {
             attempted++;
             write(entry, entry.after);
@@ -91,17 +113,25 @@ export function attributePlayback(
           }
         },
         rollback() {
-          frame.rollback();
-          if (attempted) {
-            while (attempted) {
-              const entry = writes[--attempted];
-              write(entry, entry.before);
-            }
-            redraw();
+          const errors = runCleanups([
+            () => frame.rollback(),
+            ...writes
+              .slice(0, attempted)
+              .reverse()
+              .map((entry) => () => write(entry, entry.before)),
+            ...points
+              .slice(0, moved)
+              .reverse()
+              .map((point) => () => writePoint(source, point, true)),
+            ...(attempted ? [redraw] : []),
+          ]);
+          if (errors.length) {
+            throw new AggregateError(errors, 'Could not restore the previous playback frame');
           }
         },
         afterCommit() {
-          if (writes.length) {
+          if (writes.length || points.length) {
+            commitPoints(points);
             recheckSelection(context, layerId);
           }
         },

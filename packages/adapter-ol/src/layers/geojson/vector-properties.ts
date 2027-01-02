@@ -13,6 +13,7 @@ import type VectorSource from 'ol/source/Vector.js';
 import type Projection from 'ol/proj/Projection.js';
 import { transformExtent } from 'ol/proj.js';
 import { unByKey } from 'ol/Observable.js';
+import { isPlaybackWrite } from './playback-geometry.js';
 
 const invalidObservation = Object.freeze({ kind: 'invalid' } as const);
 const fieldTypeMasks = { string: 1, number: 2, boolean: 4 } as const;
@@ -94,7 +95,13 @@ export function createVectorProperties(options: {
     cachedDimensions = undefined;
     cachedSummary = undefined;
   };
-  const changes = vectorSource.on('change', invalidateProperties);
+  const changes = vectorSource.on('change', () => {
+    if (isPlaybackWrite(vectorSource)) {
+      cachedSummary = undefined;
+    } else {
+      invalidateProperties();
+    }
+  });
   resources.add(() => {
     unByKey(changes);
     invalidateProperties();
