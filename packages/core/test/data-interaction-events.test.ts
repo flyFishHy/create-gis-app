@@ -30,6 +30,32 @@ describe('DataService', () => {
     await app.dispose();
   });
 
+  it('allows updates while retained and releases each lease only once', async () => {
+    const app = createGISApp();
+    await app.init({});
+    const data = await app.data.load<number>({ type: 'inline', data: 1 });
+    const first = data.retain!();
+    const second = data.retain!();
+    try {
+      first();
+      first();
+      data.update(2);
+      expect(data.data).toBe(2);
+      await expect(data.dispose()).rejects.toMatchObject({
+        code: 'APP_INVALID_STATE',
+        detail: { dataSetId: data.id, reason: 'dataset-in-use' },
+      });
+      second();
+      await app.data.remove(data.id);
+      expect(data.status).toBe('disposed');
+      expect(() => data.retain!()).toThrow();
+    } finally {
+      first();
+      second();
+      await app.dispose();
+    }
+  });
+
   it('records failed loads and rejects duplicate dataset ids', async () => {
     const app = createGISApp();
     await app.init({});

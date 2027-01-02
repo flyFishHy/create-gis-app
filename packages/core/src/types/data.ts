@@ -38,6 +38,8 @@ export interface DataSet<T = unknown> {
   /** Pure synchronous validation before update commits; throwing preserves old data. */
   validate(validator: (data: T) => void): Unsubscribe;
   registerUpdateParticipant?(prepare: DataChangeParticipant<T>): Unsubscribe;
+  /** Prevent removal while a consumer holds this instance. Updates remain writable. */
+  retain?(): Unsubscribe;
   update(data: T): void;
   dispose(): Promise<void>;
 }

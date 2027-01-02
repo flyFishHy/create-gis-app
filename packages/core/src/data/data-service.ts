@@ -200,7 +200,7 @@ export class DataServiceImpl implements DataService {
     const errors: unknown[] = [];
     const dataSets = [...this.dataSets.values()].reverse();
     for (const dataSet of dataSets) {
-      dataSet.assertIdle();
+      dataSet.assertDisposable();
     }
     for (const dataSet of dataSets) {
       try {

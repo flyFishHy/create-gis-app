@@ -32,7 +32,7 @@ function hasDisplayValue(value: unknown): boolean {
 
 export function registerVectorSearch(
   context: Pick<AppContext, 'layers' | 'search'>,
-  config: Pick<LayerConfig, 'id' | 'title'>,
+  config: Pick<LayerConfig, 'id' | 'title' | 'timeAxis'>,
   vectorSource: VectorSource,
   projection: Projection,
   matchesFeature: (feature: Feature) => boolean
@@ -42,7 +42,7 @@ export function registerVectorSearch(
     layerIds: [config.id],
     async search({ keyword, signal }) {
       const term = keyword.trim().toLocaleLowerCase();
-      if (!term) {
+      if (!term || (config.timeAxis && !context.layers.get(config.id)?.visible)) {
         return [];
       }
       const results: SearchResult[] = [];

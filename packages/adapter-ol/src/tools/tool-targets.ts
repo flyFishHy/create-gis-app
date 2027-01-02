@@ -62,7 +62,7 @@ export function toolTargets(
     if (!target) {
       throw new GISRuntimeError({
         code: app.layers.has(id) ? 'CONFIG_INVALID' : 'LAYER_NOT_FOUND',
-        message: `Tool "${tool}" requires a writable inline GeoJSON layer "${id}".`,
+        message: `Tool "${tool}" requires a writable inline GeoJSON layer "${id}". Use a separate non-playback inline layer.`,
       });
     }
     return target;

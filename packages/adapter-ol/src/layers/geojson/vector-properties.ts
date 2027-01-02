@@ -48,14 +48,26 @@ const vectorStyleDescriptors = {
   },
 } as const satisfies Record<string, LayerStyleDescriptor>;
 
-export function createVectorProperties(
-  vectorSource: VectorSource,
-  layerId: string,
-  projection: Projection,
-  getProjection: () => Projection,
-  setTimePredicate: (predicate: ((feature: Feature) => boolean) | undefined) => void,
-  resources: ResourceScope
-) {
+type StaticProperties = ReadonlyMap<Feature, Readonly<Record<string, unknown>>>;
+
+export function createVectorProperties(options: {
+  vectorSource: VectorSource;
+  layerId: string;
+  projection: Projection;
+  getProjection: () => Projection;
+  setTimePredicate: (predicate: ((feature: Feature) => boolean) | undefined) => void;
+  resources: ResourceScope;
+  baseline?: StaticProperties;
+}) {
+  const {
+    vectorSource,
+    layerId,
+    projection,
+    getProjection,
+    setTimePredicate,
+    resources,
+    baseline,
+  } = options;
   let timeFilter: LayerTimeFilter | undefined;
   let cachedFields: readonly LayerField[] | undefined;
   let cachedFieldValues: { field: string; values: readonly LegendValue[] } | undefined;
@@ -73,9 +85,12 @@ export function createVectorProperties(
         }[];
       }
     | undefined;
-  const invalidateProperties = () => {
+  const invalidateAttributes = () => {
     cachedFields = undefined;
     cachedFieldValues = undefined;
+  };
+  const invalidateProperties = () => {
+    invalidateAttributes();
     cachedDimensions = undefined;
     cachedSummary = undefined;
   };
@@ -85,12 +100,18 @@ export function createVectorProperties(
     invalidateProperties();
   });
   const timeDimensions = (): readonly LayerTimeDimension[] =>
-    (cachedDimensions ??= Object.freeze(detectTimeDimensions(vectorSource.getFeatures())));
+    (cachedDimensions ??= Object.freeze(
+      detectTimeDimensions(vectorSource.getFeatures(), baseline)
+    ));
   const matchesTimeFilter = (feature: Feature): boolean => {
     if (!timeFilter) {
       return true;
     }
-    const value = timestampValue(feature.get(timeFilter.field), timeFilter.field);
+    const original = baseline?.get(feature);
+    const value = timestampValue(
+      original ? original[timeFilter.field] : feature.get(timeFilter.field),
+      timeFilter.field
+    );
     return value !== undefined && value >= timeFilter.start && value <= timeFilter.end;
   };
   const getFields: NonNullable<MapLayerHandle['getFields']> = () => {
@@ -155,8 +176,9 @@ export function createVectorProperties(
         typeof value === 'string' ||
         typeof value === 'boolean' ||
         (typeof value === 'number' && Number.isFinite(value))
-      )
+      ) {
         return value;
+      }
       return invalidObservation;
     });
     return Object.freeze(observations);
@@ -233,6 +255,7 @@ export function createVectorProperties(
   };
 
   return {
+    invalidateAttributes,
     getFields,
     getStyleDescriptor: () =>
       vectorSource.isEmpty()
@@ -281,10 +304,13 @@ function timestampValue(value: unknown, field: string): number | undefined {
   return undefined;
 }
 
-function detectTimeDimensions(features: readonly Feature[]): readonly LayerTimeDimension[] {
+function detectTimeDimensions(
+  features: readonly Feature[],
+  baseline?: StaticProperties
+): readonly LayerTimeDimension[] {
   const fields = new Map<string, Set<number>>();
   for (const feature of features) {
-    const properties = feature.getProperties();
+    const properties = baseline?.get(feature) ?? feature.getProperties();
     for (const [field, value] of Object.entries(properties)) {
       if (field === feature.getGeometryName()) {
         continue;

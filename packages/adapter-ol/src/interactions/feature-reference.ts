@@ -3,7 +3,7 @@ import type VectorSource from 'ol/source/Vector.js';
 import { getUid } from 'ol/util.js';
 import type { FeatureReference } from '@gis-kit/gis-core';
 
-/** Private bridge for adapter-owned vector layers outside LayerService. */
+/** Private bridge for vector layers that resolve or recheck hits themselves. */
 export const featureReferenceKey = 'gisFeatureReference';
 export type FeatureReferenceResolver = (feature: Feature) => FeatureReference | undefined;
 

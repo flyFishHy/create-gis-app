@@ -13,6 +13,7 @@ interface DataSetOptions {
 export class DataSetImpl<T> implements DataSet<T> {
   private readonly participants = new Set<DataChangeParticipant<T>>();
   private updating = false;
+  private retained = 0;
   private readonly listeners = new Set<(data: T) => void>();
   private readonly validators = new Set<(data: T) => void>();
   private currentStatus: DataSet<T>['status'] = 'loading';
@@ -126,11 +127,35 @@ export class DataSetImpl<T> implements DataSet<T> {
     return () => this.validators.delete(validator);
   }
 
+  retain(): Unsubscribe {
+    this.assertActive();
+    this.retained++;
+    let released = false;
+    return () => {
+      if (!released) {
+        this.retained--;
+        released = true;
+      }
+    };
+  }
+
+  assertDisposable(): void {
+    this.assertIdle();
+    if (this.retained) {
+      throw new GISRuntimeError({
+        code: 'APP_INVALID_STATE',
+        stage: 'data-remove',
+        message: `DataSet "${this.id}" is still in use.`,
+        detail: { dataSetId: this.id, reason: 'dataset-in-use' },
+      });
+    }
+  }
+
   async dispose(): Promise<void> {
     if (this.currentStatus === 'disposed') {
       return;
     }
-    this.assertIdle();
+    this.assertDisposable();
     this.listeners.clear();
     this.validators.clear();
     this.participants.clear();

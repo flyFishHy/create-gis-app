@@ -1,6 +1,13 @@
 import { ResourceScopeImpl } from '@gis-kit/gis-core';
 import type { AppContext, DataSet, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
-import type { GeoJSONLayerConfig } from '../ol-layer-config.js';
+import type { SourcedGeoJSONConfig } from '../ol-layer-config.js';
+import { bindAttributes, namedSource } from './playback-binding.js';
+import { attributePlayback } from './playback-frame.js';
+import {
+  describeFeature,
+  featureReferenceKey,
+  type FeatureReferenceResolver,
+} from '../../interactions/feature-reference.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
@@ -15,12 +22,15 @@ import { createVectorStyling } from './vector-styling.js';
 
 function loadSource(
   context: AppContext,
-  config: GeoJSONLayerConfig,
+  config: SourcedGeoJSONConfig,
   resources: ResourceScopeImpl,
   signal?: AbortSignal
 ) {
   const id = 'layer:' + config.id;
   const { source } = config;
+  if (source.type === 'ref') {
+    return namedSource(context, source.key, config.id);
+  }
   return loadOwnedDataSet<JsonValue>(
     context.data,
     resources,
@@ -30,33 +40,53 @@ function loadSource(
     signal
   );
 }
-export async function createGeoJSONLayer(
+
+function createVectorModel(
   context: AppContext,
-  config: GeoJSONLayerConfig,
+  config: SourcedGeoJSONConfig,
   getProjection: () => Projection,
-  signal?: AbortSignal
-): Promise<LayerBinding> {
-  const source = config.source;
-  const resources = new ResourceScopeImpl();
-  try {
-    const dataSet = await loadSource(context, config, resources, signal);
-    signal?.throwIfAborted();
-    const projection = getProjection();
-    const format = new GeoJSON({ featureProjection: projection });
-    const features = format.readFeatures(dataSet.data as Record<string, unknown>);
-    const vectorSource = new VectorSource({ features });
-    resources.add(() => vectorSource.clear(true));
-    const vectorLayer = new VectorLayer({ source: vectorSource });
-    const vector = createVectorStyling(vectorLayer, config);
-    vector.apply();
-    const properties = createVectorProperties(
-      vectorSource,
-      config.id,
-      projection,
-      getProjection,
-      vector.setTimePredicate,
-      resources
-    );
+  dataSet: DataSet<JsonValue>,
+  resources: ResourceScopeImpl
+) {
+  const projection = getProjection();
+  const format = new GeoJSON({ featureProjection: projection });
+  const binding =
+    config.timeAxis && config.timeAxis.position === undefined
+      ? bindAttributes({
+          context,
+          layerId: config.id,
+          axis: config.timeAxis,
+          spatial: dataSet,
+          format,
+          resources,
+        })
+      : undefined;
+  const features =
+    binding?.features ?? format.readFeatures(dataSet.data as Record<string, unknown>);
+  const vectorSource = new VectorSource({ features });
+  resources.add(() => vectorSource.clear(true));
+  const vectorLayer = new VectorLayer({ source: vectorSource });
+  const vector = createVectorStyling(vectorLayer, config);
+  vector.apply();
+  const properties = createVectorProperties({
+    vectorSource,
+    layerId: config.id,
+    projection,
+    getProjection,
+    setTimePredicate: vector.setTimePredicate,
+    resources,
+    baseline: binding?.baseline,
+  });
+  if (binding) {
+    const resolve: FeatureReferenceResolver = (feature) =>
+      context.layers.get(config.id)?.visible &&
+      vectorSource.hasFeature(feature) &&
+      vector.matchesFeature(feature)
+        ? describeFeature(feature, config.id)
+        : undefined;
+    vectorLayer.set(featureReferenceKey, resolve, true);
+    resources.add(() => vectorLayer.unset(featureReferenceKey, true));
+  } else {
     bindVectorData({
       context,
       layerId: config.id,
@@ -66,9 +96,26 @@ export async function createGeoJSONLayer(
       time: properties,
       resources,
     });
-    resources.add(
-      registerVectorSearch(context, config, vectorSource, projection, vector.matchesFeature)
-    );
+  }
+  resources.add(
+    registerVectorSearch(context, config, vectorSource, projection, vector.matchesFeature)
+  );
+  return { binding, projection, vectorSource, vectorLayer, vector, properties };
+}
+
+export async function createGeoJSONLayer(
+  context: AppContext,
+  config: SourcedGeoJSONConfig,
+  getProjection: () => Projection,
+  signal?: AbortSignal
+): Promise<LayerBinding> {
+  const source = config.source;
+  const resources = new ResourceScopeImpl();
+  try {
+    const dataSet = await loadSource(context, config, resources, signal);
+    signal?.throwIfAborted();
+    const { binding, projection, vectorSource, vectorLayer, vector, properties } =
+      createVectorModel(context, config, getProjection, dataSet, resources);
     const base = createLayerHandle(vectorLayer, config, {
       dispose: () => resources.dispose(),
       prepareUpdate: vector.prepareUpdate,
@@ -97,6 +144,17 @@ export async function createGeoJSONLayer(
     });
     const handle: MapLayerHandle = {
       ...base,
+      ...(binding
+        ? {
+            playback: attributePlayback(
+              binding,
+              vectorLayer,
+              context,
+              config.id,
+              properties.invalidateAttributes
+            ),
+          }
+        : {}),
       getMetadata: () => ({ ...base.getMetadata?.(), ...properties.getMetadata() }),
     };
     return {
@@ -104,7 +162,7 @@ export async function createGeoJSONLayer(
       layer: vectorLayer,
       handle,
       writableTarget:
-        source.type === 'inline'
+        !config.timeAxis && source.type === 'inline'
           ? {
               id: config.id,
               layer: vectorLayer,

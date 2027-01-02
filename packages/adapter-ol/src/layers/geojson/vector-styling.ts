@@ -182,6 +182,19 @@ function filteredSymbol(
   };
 }
 
+function selectionCapability(
+  layer: VectorLayer,
+  matches: (feature: Feature) => boolean,
+  playback: boolean
+): LayerCapabilities['feature'] {
+  return {
+    canSelectFeature(reference) {
+      const feature = findVectorFeature(layer.getSource(), reference);
+      return feature ? matches(feature) : !playback && reference.featureKey === undefined;
+    },
+  };
+}
+
 export function createVectorStyling(layer: VectorLayer, config: LayerConfig): VectorStyling {
   let render = prepareVectorStyle(
     { ...defaultVectorStyle, ...config.style },
@@ -230,12 +243,7 @@ export function createVectorStyling(layer: VectorLayer, config: LayerConfig): Ve
       getStyle: () => Object.freeze({ ...render.style }),
     },
     legend: legendCapability,
-    feature: {
-      canSelectFeature(reference) {
-        const feature = findVectorFeature(layer.getSource(), reference);
-        return feature ? matchesFeature(feature) : reference.featureKey === undefined;
-      },
-    } satisfies LayerCapabilities['feature'],
+    feature: selectionCapability(layer, matchesFeature, !!config.timeAxis),
     onFilterChange: filters.subscribe,
     getStyleWriteEpoch: () => styleWriteEpoch,
     matchesFeature,
