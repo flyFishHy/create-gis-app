@@ -1,4 +1,5 @@
 import { assembleApp } from './app-assembly.js';
+import { playbackExport } from './playback-export.js';
 import type { TimeServiceImpl } from '../temporal/time-service.js';
 import { cleanupRuntime } from './cleanup-coordinator.js';
 import { normalizeConfig } from '../config/app-config.js';
@@ -124,20 +125,21 @@ class GISAppImpl implements GISAppWithTime {
         'Initialize the application before exporting its scene.'
       );
     }
-    const { version, title, map, tools, data, ui } = this.config;
+    const layers = this.layers.exportConfig(options);
+    const { version, title, map, tools, ui } = this.config;
     const view = this.map.snapshot();
     const declared = {
       ...(version === undefined ? {} : { version }),
       ...(title === undefined ? {} : { title }),
       ...(tools === undefined ? {} : { tools }),
-      ...(data === undefined ? {} : { data }),
+      ...playbackExport(this.config, layers, this.data, this.time.getState(), options),
       ...(ui === undefined ? {} : { ui }),
     };
     const resources = projectExportResources(declared as JsonValue, '$', options);
     return Object.freeze({
       ...(resources as GISAppConfig),
       ...(view.ready || map ? { map: exportMapConfig(view, map) } : {}),
-      layers: this.layers.exportConfig(options),
+      layers,
     });
   }
 

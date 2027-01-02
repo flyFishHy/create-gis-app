@@ -183,3 +183,33 @@
 本阶段使用 jsdom 和真实 OL 要素、空间索引及高亮图层，多选测试模拟像素拾取回调。真实浏览器像素及性能验证留至 T7。播放层仍按创建时的数据采样，尚不响应整表替换。
 
 下一阶段 T6 从 A11–A13 开始，处理时序表与空间源替换、跨层回滚、按实例与版本复用索引、引用清理，以及场景导出和重新加载。
+
+## T6 数据替换、共享索引及场景导出（2027-01-02，已完成）
+
+分支 `main`，起点 `fb02afd`。完成 A11–A13，沿用 T3 的时钟范围重算、错误报告及重试机制。
+
+### 本阶段变更
+
+- 每个时序 DataSet 使用一个更新参与者。按实例及编译所需的字段映射、时间格式、位置投影和数值校验条件复用只读索引，游标与工作 Feature 独立。同一数组再次更新仍生成新版本，提交前失败的索引不会复用。最后一层退出后解除参与者与引用。
+- 时序表替换从已提交时刻重新采样，撤销新表中消失的覆盖，合成点按实体保留、增删。私有和共享空间源替换从新要素重建静态基线，重新校验时间过滤。失败时逆序恢复已尝试图层的要素、属性、几何、过滤与游标。成功后每个关联图层只增加一次版本。
+- 图层导出保留 `timeAxis`，只在时序源和受支持的空间源位置接受精确的 `{type:'ref',key}`。场景导出递归收集持久化层使用的引用。默认策略沿用声明，运行时未声明的引用提示使用 `inline-live`。实时内联策略导出最新基础数据，保留空间引用，合成点不生成空间源。
+- 场景记录有效时刻、倍速、循环及显式范围，关闭自动播放。自动范围交由新应用推导，空范围不写空时刻。普通场景不增加时间配置。
+
+### 验证记录
+
+| 检查 | 结果 |
+| --- | --- |
+| `pnpm --filter @gis-kit/adapter-ol typecheck`、`pnpm exec tsc --noEmit -p tsconfig.test.json` | 通过。非法引用测试使用显式 JSON 类型，避免混合对象数组被推断出可选的 undefined 字段。 |
+| 13 个变更 TS 文件的 ESLint（零警告）及 Prettier | 通过。 |
+| `pnpm lint:quality:check` | 通过。全仓严格规则报告 263 个错误、58 个警告，与 T5 一致，未调整基线。 |
+| `pnpm exec vitest run packages/core/test/scene-export.test.ts packages/adapter-ol/test/playback-data.test.ts --reporter=dot` | 2 个文件，19 项全部通过。新增 OL 13 项、核心导出 3 项。 |
+| `pnpm exec vitest run packages/core/test packages/adapter-ol/test packages/temporal-core/test --reporter=dot` | 42 个文件，336 项通过，3 项既有专题性能测试跳过，0 项失败。 |
+| `git diff --check`、`git diff --cached --check` | 通过。 |
+
+[数据替换用例](packages/adapter-ol/test/playback-data.test.ts) 覆盖准备失败、部分写入、后置提交失败、范围夹紧故障重试、空表恢复、组创建失败及 URL 取消。验证夹紧帧失败时保留已提交的数据、暂停并上报，下一次 seek 恢复且版本不再增加。两种导出策略均经 JSON 往返并用新应用在 5000、0、10000 ms 比对属性和位置。[核心导出用例](packages/core/test/scene-export.test.ts) 覆盖精确引用、凭据拦截、URL 解析、冻结快照与缺失数据。
+
+### 未解决问题与下一阶段
+
+T6 未发现阻塞问题。两个不同 DataSet 的 update 各自原子，不提供跨两次调用的联合事务。真实浏览器像素拾取、帧耗时及性能规模仍待 T7 实测。
+
+下一阶段 T7 从 A14 的无播放控件示例、浏览器行为验证和性能场景开始，补充使用说明与未来 UI 备注，最后执行一次 `pnpm check`。

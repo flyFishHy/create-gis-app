@@ -10,6 +10,7 @@ import {
   compileSeries,
   createCursor,
   TemporalError,
+  type CompiledSeries,
   type EntityId,
   type XY,
 } from '@gis-kit/temporal-core';
@@ -18,6 +19,9 @@ import Point from 'ol/geom/Point.js';
 import type GeoJSON from 'ol/format/GeoJSON.js';
 import type Projection from 'ol/proj/Projection.js';
 import { transform } from 'ol/proj.js';
+
+import { connectIndex, indexKey } from './playback-index.js';
+import { prepareReplacement, type PlaybackTarget } from './playback-data.js';
 
 const supported = new Set([
   'Point',
@@ -100,7 +104,7 @@ function validTrackPoint(geometry: Record<string, unknown>, mercator: boolean) {
 
 // Inspect the original collection before VectorSource can discard duplicate IDs.
 function spatialKeys(
-  data: DataSet<JsonValue>,
+  data: Pick<DataSet<JsonValue>, 'id' | 'data'>,
   layerId: string,
   field: string,
   moving: boolean,
@@ -145,7 +149,7 @@ function spatialKeys(
 }
 
 function compileRows(
-  rows: DataSet<JsonValue>,
+  rows: Pick<DataSet<JsonValue>, 'id' | 'data'>,
   layerId: string,
   axis: LayerTimeAxis,
   mercator: boolean
@@ -200,7 +204,7 @@ function syntheticPoint(field: string, id: EntityId) {
   return feature;
 }
 
-export function bindPlayback(options: {
+interface PlaybackOptions {
   context: AppContext;
   layerId: string;
   axis: LayerTimeAxis;
@@ -208,50 +212,76 @@ export function bindPlayback(options: {
   projection: Projection;
   format: GeoJSON;
   resources: ResourceScope;
-}) {
-  const { context, layerId, axis, spatial, format, resources, projection } = options;
-  const rows = namedSource(context, axis.source.key, layerId);
-  if (spatial) {
-    retain(context, spatial, layerId, resources);
-  }
-  retain(context, rows, layerId, resources);
+}
+
+function createFeatures(
+  options: PlaybackOptions,
+  compiled: CompiledSeries,
+  input?: JsonValue,
+  previous?: Pick<WorkingSet, 'baseline' | 'matches'>
+) {
+  const { layerId, axis, projection, format } = options;
+  const spatial = options.spatial && { id: options.spatial.id, data: input };
   const featureField =
     typeof axis.joinField === 'string' ? axis.joinField : axis.joinField.featureField;
   const mercator = projection.getCode() === 'EPSG:3857';
-  const compiled = compileRows(rows, layerId, axis, mercator);
   const keys = spatial
     ? spatialKeys(spatial, layerId, featureField, !!axis.position, mercator)
     : [...compiled.entities.keys()];
   const features = spatial
     ? format.readFeatures(spatial.data as Record<string, unknown>)
-    : keys.map((id) => syntheticPoint(featureField, id));
+    : keys.map((id) => previous?.matches.get(id) ?? syntheticPoint(featureField, id));
   const matches = new Map<EntityId, Feature>();
   const baseline = new Map<Feature, Readonly<Record<string, unknown>>>();
   const coordinates = new Map<Feature, number[]>();
   features.forEach((feature, row) => {
     const key = keys[row];
-    if (compiled.entities.has(key)) {
-      matches.set(key, feature);
-      const properties = feature.getProperties();
-      delete properties[feature.getGeometryName()];
-      baseline.set(feature, properties);
-      if (axis.position && spatial) {
-        const point = feature.getGeometry();
-        if (!(point instanceof Point) || !point.getCoordinates().every(Number.isFinite)) {
-          throw bindingError(layerId, spatial.id, 'invalid-track-point', {
-            row,
-            field: 'geometry',
-          });
-        }
-        coordinates.set(feature, point.getCoordinates());
+    matches.set(key, feature);
+    const original = previous?.baseline.get(feature);
+    if (original) {
+      baseline.set(feature, original);
+      return;
+    }
+    const properties = feature.getProperties();
+    delete properties[feature.getGeometryName()];
+    baseline.set(feature, properties);
+    if (axis.position && spatial) {
+      const point = feature.getGeometry();
+      if (!(point instanceof Point) || !point.getCoordinates().every(Number.isFinite)) {
+        throw bindingError(layerId, spatial.id, 'invalid-track-point', {
+          row,
+          field: 'geometry',
+        });
       }
+      coordinates.set(feature, point.getCoordinates());
     }
   });
+  return { features, matches, baseline, coordinates };
+}
+
+interface WorkingSet {
+  features: Feature[];
+  matches: Map<EntityId, Feature>;
+  baseline: Map<Feature, Readonly<Record<string, unknown>>>;
+  coordinates: Map<Feature, number[]>;
+}
+
+function createBinding(options: PlaybackOptions, compiled: CompiledSeries, features: WorkingSet) {
+  const { axis, projection } = options;
+  const featureField =
+    typeof axis.joinField === 'string' ? axis.joinField : axis.joinField.featureField;
+  let matched = 0;
+  for (const id of features.matches.keys()) {
+    if (compiled.entities.has(id)) {
+      matched++;
+    }
+  }
   return {
-    features,
-    matches,
-    baseline,
-    coordinates,
+    features: features.features,
+    matches: features.matches,
+    baseline: features.baseline,
+    coordinates: features.coordinates,
+    compiled,
     project(xy: XY) {
       const result = transform([...xy], axis.positionProjection ?? 'EPSG:4326', projection);
       if (!result.every(Number.isFinite)) {
@@ -263,8 +293,8 @@ export function bindPlayback(options: {
     extent: compiled.extent,
     diagnostics: {
       ...compiled.diagnostics,
-      unmatchedEntities: compiled.entities.size - matches.size,
-      unmatchedFeatures: features.length - matches.size,
+      unmatchedEntities: compiled.entities.size - matched,
+      unmatchedFeatures: features.features.length - matched,
     },
     cursor: createCursor(compiled, {
       sampling: axis.sampling,
@@ -275,4 +305,46 @@ export function bindPlayback(options: {
   };
 }
 
-export type PlaybackBinding = ReturnType<typeof bindPlayback>;
+export type PlaybackBinding = ReturnType<typeof createBinding>;
+
+export function bindPlayback(options: PlaybackOptions) {
+  const { context, layerId, axis, spatial, projection, resources } = options;
+  const rows = namedSource(context, axis.source.key, layerId);
+  if (spatial) {
+    retain(context, spatial, layerId, resources);
+  }
+  retain(context, rows, layerId, resources);
+  const mercator = projection.getCode() === 'EPSG:3857';
+  let target: PlaybackTarget;
+  const compiled = connectIndex(
+    rows,
+    indexKey(axis, mercator),
+    {
+      compile: (data) => compileRows({ id: rows.id, data }, layerId, axis, mercator),
+      prepare(series) {
+        const working = spatial
+          ? state.current
+          : createFeatures(options, series, undefined, state.current);
+        const next = createBinding(options, series, working);
+        return prepareReplacement(target, state, next, spatial ? 'rows' : 'synthetic');
+      },
+    },
+    resources
+  );
+  const state = {
+    current: createBinding(options, compiled, createFeatures(options, compiled, spatial?.data)),
+    attach(view: PlaybackTarget) {
+      target = view;
+      if (spatial) {
+        resources.add(
+          spatial.registerUpdateParticipant!((data) => {
+            const series = state.current.compiled;
+            const next = createBinding(options, series, createFeatures(options, series, data));
+            return prepareReplacement(target, state, next, 'spatial');
+          })
+        );
+      }
+    },
+  };
+  return state;
+}

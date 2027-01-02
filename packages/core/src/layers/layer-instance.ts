@@ -13,7 +13,7 @@ import {
 import { planLayerUpdate } from './layer-update-plan.js';
 import {
   configExportError,
-  exportInlineSource,
+  exportLayerSources,
   projectExportResources,
 } from './layer-config-export.js';
 import { GISRuntimeError } from '../errors.js';
@@ -115,34 +115,15 @@ export class LayerInstanceImpl implements LayerInstance {
       );
     }
     const original = this.options.config;
-    let source = original.source;
-    if (options.dataPolicy === 'inline-live' && source !== undefined) {
-      const inline = this.handle?.configExport?.getInlineSource?.();
-      if (inline === undefined) {
-        throw configExportError(
-          'inline-source-unavailable',
-          path,
-          `Layer "${this.id}" cannot export its live source inline.`
-        );
-      }
-      source = exportInlineSource(inline, `${path}.source`);
-    }
     return Object.freeze({
       id: this.id,
       type: this.type,
       visible: this.ownVisible,
       ...(this.title !== undefined ? { title: this.title } : {}),
       ...(children ? { children } : { zIndex: this.zIndex }),
-      ...(source === undefined
-        ? {}
-        : {
-            source: projectExportResources(
-              source,
-              `${path}.source`,
-              options,
-              typeof source === 'string'
-            ),
-          }),
+      ...exportLayerSources(original, path, options, () =>
+        this.handle?.configExport?.getInlineSource?.()
+      ),
       ...(this.currentOptions === undefined
         ? {}
         : {

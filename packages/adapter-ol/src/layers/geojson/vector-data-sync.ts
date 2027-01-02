@@ -18,6 +18,11 @@ export function isReplacingVectorData(source: VectorSource): boolean {
   return replacing.has(source);
 }
 
+export function protectReplacement(source: VectorSource) {
+  replacing.add(source);
+  return () => replacing.delete(source);
+}
+
 interface VectorDataBinding {
   context: Pick<AppContext, 'layers' | 'interactions'>;
   layerId: string;
@@ -32,12 +37,15 @@ interface VectorDataBinding {
   resources: ResourceScope;
 }
 
-function replaceFeatures(source: VectorSource, features: Feature[]): void {
+export function replaceFeatures(source: VectorSource, features: Feature[]): void {
   source.clear();
   source.addFeatures(features);
 }
 
-function clearObsoleteSelection(context: VectorDataBinding['context'], layerId: string): void {
+export function clearObsoleteSelection(
+  context: VectorDataBinding['context'],
+  layerId: string
+): void {
   const selected = context.interactions.getSelection();
   if (selected?.layerId === layerId && (!selected.source || selected.source === 'layer')) {
     context.interactions.clearSelection();

@@ -1,6 +1,12 @@
-import { deepFreeze, validateJsonValue } from '../config/json.js';
+import { deepFreeze, isPlainObject, validateJsonValue } from '../config/json.js';
 import { GISRuntimeError } from '../errors.js';
-import type { ExportLayerConfigOptions, JsonValue, LayerConfig } from '../types.js';
+import type {
+  ExportLayerConfigOptions,
+  JsonValue,
+  LayerConfig,
+  PlaybackRef,
+  LayerTimeAxis,
+} from '../types.js';
 
 const credential =
   /^(authorization|auth|proxyauthorization|cookie|setcookie|password|(?:client)?secret|(?:access|refresh|bearer|auth|xauth|xaccess|api|xapi|id|session|security)?token|(?:api|access|subscription|xapi)?key|signature|sig|x(?:amz|goog).+)$/i;
@@ -80,6 +86,66 @@ export function projectExportResources(
 export function exportInlineSource(value: JsonValue, path: string) {
   validateJsonValue(value, path, new WeakSet());
   return deepFreeze(JSON.parse(JSON.stringify(value)) as JsonValue);
+}
+
+function exportReference(value: unknown, path: string): PlaybackRef {
+  if (
+    !isPlainObject(value) ||
+    value.type !== 'ref' ||
+    !Object.hasOwn(value, 'type') ||
+    !Object.hasOwn(value, 'key') ||
+    Object.keys(value).length !== 2 ||
+    typeof value.key !== 'string' ||
+    !value.key ||
+    value.key.trim() !== value.key ||
+    value.key.startsWith('layer:')
+  ) {
+    throw configExportError('invalid-ref', path, 'Expected an exact playback data reference.');
+  }
+  return Object.freeze({ type: 'ref', key: value.key });
+}
+
+export function exportLayerSources(
+  layer: LayerConfig,
+  path: string,
+  options: ExportLayerConfigOptions,
+  readLive: () => JsonValue | undefined
+): Pick<LayerConfig, 'source' | 'timeAxis'> {
+  const { source, timeAxis } = layer;
+  const result: { source?: JsonValue; timeAxis?: LayerTimeAxis } = {};
+  if (timeAxis) {
+    if (layer.type !== 'geojson') {
+      throw configExportError('invalid-ref', path, 'Only GeoJSON layers support playback.');
+    }
+    const { source: rows, ...channels } = timeAxis;
+    const payload: unknown = channels;
+    validateJsonValue(payload, path + '.timeAxis', new WeakSet());
+    projectExportResources(payload, path + '.timeAxis', options);
+    result.timeAxis = Object.freeze({
+      ...channels,
+      source: exportReference(rows, path + '.timeAxis.source'),
+    });
+  }
+  if (source === undefined) {
+    return result;
+  }
+  const field = path + '.source';
+  if (timeAxis && isPlainObject(source) && source.type === 'ref') {
+    result.source = exportReference(source, field);
+  } else if (options.dataPolicy === 'inline-live') {
+    const inline = readLive();
+    if (inline === undefined) {
+      throw configExportError(
+        'inline-source-unavailable',
+        path,
+        `Layer "${layer.id}" cannot export its live source inline.`
+      );
+    }
+    result.source = projectExportResources(exportInlineSource(inline, field), field, options);
+  } else {
+    result.source = projectExportResources(source, field, options, typeof source === 'string');
+  }
+  return result;
 }
 
 /** Encode the global insertion order when tree traversal would reverse a z-index tie. */

@@ -2,7 +2,7 @@ import { ResourceScopeImpl } from '@gis-kit/gis-core';
 import type { AppContext, DataSet, JsonValue, MapLayerHandle } from '@gis-kit/gis-core';
 import type { ResolvedGeoJSONConfig } from '../ol-layer-config.js';
 import { bindPlayback, namedSource } from './playback-binding.js';
-import { createPlaybackPort } from './playback-frame.js';
+import { preparePlaybackFrame } from './playback-frame.js';
 import {
   describeFeature,
   trackHit,
@@ -66,7 +66,7 @@ function createVectorModel(
       })
     : undefined;
   const features =
-    binding?.features ?? format.readFeatures(dataSet?.data as Record<string, unknown>);
+    binding?.current.features ?? format.readFeatures(dataSet?.data as Record<string, unknown>);
   const vectorSource = new VectorSource({ features });
   resources.add(() => vectorSource.clear(true));
   const vectorLayer = new VectorLayer({ source: vectorSource });
@@ -79,7 +79,7 @@ function createVectorModel(
     getProjection,
     setTimePredicate: vector.setTimePredicate,
     resources,
-    baseline: binding?.baseline,
+    baseline: binding ? () => binding.current.baseline : undefined,
   });
   if (binding) {
     const describe = config.timeAxis?.position ? trackHit : describeFeature;
@@ -147,17 +147,17 @@ export async function createGeoJSONLayer(
         location: { getDataLocation: properties.getDataLocation },
       },
     });
+    const target = { context, layerId: config.id, layer: vectorLayer, properties };
+    binding?.attach(target);
     const handle: MapLayerHandle = {
       ...base,
       ...(binding
         ? {
-            playback: createPlaybackPort(
-              binding,
-              vectorLayer,
-              context,
-              config.id,
-              properties.invalidateAttributes
-            ),
+            playback: {
+              getExtent: () => binding.current.extent,
+              prepareFrame: (time, force) =>
+                preparePlaybackFrame(target, binding.current, time, force),
+            },
           }
         : {}),
       getMetadata: () => ({ ...base.getMetadata?.(), ...properties.getMetadata() }),

@@ -58,7 +58,7 @@ export function createVectorProperties(options: {
   getProjection: () => Projection;
   setTimePredicate: (predicate: ((feature: Feature) => boolean) | undefined) => void;
   resources: ResourceScope;
-  baseline?: StaticProperties;
+  baseline?: () => StaticProperties;
 }) {
   const {
     vectorSource,
@@ -108,13 +108,13 @@ export function createVectorProperties(options: {
   });
   const timeDimensions = (): readonly LayerTimeDimension[] =>
     (cachedDimensions ??= Object.freeze(
-      detectTimeDimensions(vectorSource.getFeatures(), baseline)
+      detectTimeDimensions(vectorSource.getFeatures(), baseline?.())
     ));
   const matchesTimeFilter = (feature: Feature): boolean => {
     if (!timeFilter) {
       return true;
     }
-    const original = baseline?.get(feature);
+    const original = baseline?.().get(feature);
     const value = timestampValue(
       original ? original[timeFilter.field] : feature.get(timeFilter.field),
       timeFilter.field
@@ -263,6 +263,7 @@ export function createVectorProperties(options: {
 
   return {
     invalidateAttributes,
+    invalidateProperties,
     getFields,
     getStyleDescriptor: () =>
       vectorSource.isEmpty()
