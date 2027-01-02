@@ -1,4 +1,5 @@
 import { assembleApp } from './app-assembly.js';
+import type { TimeServiceImpl } from '../temporal/time-service.js';
 import { cleanupRuntime } from './cleanup-coordinator.js';
 import { normalizeConfig } from '../config/app-config.js';
 import { configExportError, projectExportResources } from '../layers/layer-config-export.js';
@@ -14,10 +15,10 @@ import type { AppStateImpl } from '../state/app-state.js';
 import { resolvePluginOrder } from './plugin-order.js';
 import type { StateContributor } from '../types.js';
 import type {
-  AppContext,
+  AppContextWithTime,
   AppStatus,
   ExportLayerConfigOptions,
-  GISApp,
+  GISAppWithTime,
   GISAppConfig,
   GISAppOptions,
   DataProcessor,
@@ -59,14 +60,15 @@ function exportMapConfig(view: MapStateSnapshot, map?: MapConfig): MapConfig {
   );
 }
 
-export function createGISApp(options: GISAppOptions = {}): GISApp {
+export function createGISApp(options: GISAppOptions = {}): GISAppWithTime {
   return new GISAppImpl(options);
 }
 
-class GISAppImpl implements GISApp {
+class GISAppImpl implements GISAppWithTime {
   readonly id: string;
   readonly name?: string;
-  readonly context: AppContext;
+  readonly context: AppContextWithTime;
+  readonly time: TimeServiceImpl;
   readonly map: MapServiceImpl;
   readonly layers: LayerServiceImpl;
   readonly data: DataServiceImpl;
@@ -94,6 +96,7 @@ class GISAppImpl implements GISApp {
     this.id = options.id ?? createId();
     this.name = options.name;
     const assembly = assembleApp(this.resources, options.onError);
+    this.time = assembly.time;
     this.events = assembly.events;
     this.search = assembly.search;
     this.#state = assembly.state;
@@ -242,10 +245,18 @@ class GISAppImpl implements GISApp {
         }
 
         this.assertNotShuttingDown();
+        stage = 'time-frame';
+        this.time.initialize(this.config?.time);
+        this.assertNotShuttingDown();
         this.currentStatus = 'ready';
+        this.time.activate();
         this.assertNotShuttingDown();
         this.events.emit('app:ready', { appId: this.id });
+        if (this.config?.time?.autoPlay) {
+          this.time.autoPlay();
+        }
       } catch (cause) {
+        this.time.close();
         this.currentStatus = 'error';
         try {
           await this.interactions.deactivateTool();
@@ -314,6 +325,7 @@ class GISAppImpl implements GISApp {
   unmount(): Promise<void> {
     return this.enqueue(async () => {
       this.assertStatus('mounted', 'unmount the app');
+      this.time.pause();
       await this.uiAdapter?.unmount();
       this.currentStatus = 'unmounted';
     });
@@ -365,6 +377,7 @@ class GISAppImpl implements GISApp {
       }
       this.events.close();
     });
+    this.time.close();
     this.events.emit('app:before-dispose', { appId: this.id });
     this.#state.requestShutdown();
     this.layers.abortPending();

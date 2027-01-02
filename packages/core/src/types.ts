@@ -1,5 +1,9 @@
 export type {
   PlaybackRange,
+  TimeService,
+  TimeState,
+  LayerPlaybackPort,
+  PlaybackChange,
   TimeConfig,
   PlaybackRef,
   PlaybackJoin,
@@ -54,7 +58,14 @@ export type {
   DeepReadonly,
   Unsubscribe,
 } from './types/common.js';
-export type { GISAppConfig, GISAppOptions, GISApp, AppContext } from './types/app.js';
+export type {
+  GISAppConfig,
+  GISAppOptions,
+  GISApp,
+  AppContext,
+  GISAppWithTime,
+  AppContextWithTime,
+} from './types/app.js';
 export type { GISPlugin, PluginInstance, ResourceScope } from './types/plugin.js';
 export type {
   MapStateSnapshot,

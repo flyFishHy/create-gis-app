@@ -382,6 +382,14 @@ export class LayerCreation {
     try {
       creation.signal.throwIfAborted();
       this.port.assertCanMutate('finish adding a layer');
+      if (config.timeAxis && !handle.playback) {
+        throw new GISRuntimeError({
+          code: 'CONFIG_INVALID',
+          stage: 'time-bind',
+          message: 'A layer with timeAxis must provide a playback port.',
+          detail: { layerId: config.id, reason: 'missing-playback-port' },
+        });
+      }
       if (config.visible === false) {
         handle.setVisible(false);
       }

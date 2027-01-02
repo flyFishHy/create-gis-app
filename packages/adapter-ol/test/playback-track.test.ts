@@ -23,15 +23,6 @@ function createApp() {
 
 type App = ReturnType<typeof createApp>;
 
-// Remove the runtime guard when T3 exposes the clock on the factory return type.
-function seek(app: App, ms: number) {
-  const time = 'time' in app ? app.time : undefined;
-  if (!time || typeof time !== 'object' || !('seek' in time) || typeof time.seek !== 'function') {
-    throw new Error('Missing app.time.seek');
-  }
-  time.seek(ms);
-}
-
 function pointLayer(app: App, id: string) {
   const layer = useOLMap(app)
     .getLayers()
@@ -99,10 +90,12 @@ it('matches the seven reference frames against the sparse input and legend', () 
   }
 });
 
-it('loads one vehicle table for two independent layers and retains it after removal', async () => {
+it('preserves ordinary layers and named data ownership without playback', async () => {
   const app = createApp();
   try {
-    await app.init(parseGISAppConfig(sharedScene));
+    // Ordinary layers must not require a playback port.
+    const layers = sharedScene.layers.map(({ timeAxis: _axis, ...layer }) => layer);
+    await app.init(parseGISAppConfig({ ...sharedScene, layers }));
     const table = app.data.get('vehicle-log');
     expect(table?.data).toEqual(scene.data['vehicle-log'].data);
     const car = pointLayer(app, 'cars').feature;
@@ -139,7 +132,7 @@ it('samples all seven frames on the same features, including rewind', async ({ s
     const trace = pointLayer(app, 'trace-only');
     const table = app.data.get('vehicle-log');
     for (const [ms, rsrp, fill, x, speed, status, traceX] of frames) {
-      seek(app, ms);
+      app.time.seek(ms);
       expect(site.feature.get('rsrp')).toBe(rsrp);
       expect(longitude(site.feature)).toBeCloseTo(108.95, 8);
       const styles = site.layer.getStyleFunction()!(site.feature, 1);
@@ -172,12 +165,25 @@ it('moves only the layer with position while both layers sample the same sparse 
 }) => {
   const app = createApp();
   try {
-    await app.init(parseGISAppConfig(sharedScene));
+    try {
+      await app.init(parseGISAppConfig(sharedScene));
+    } catch (error) {
+      // T5 supplies the OL playback port. Do not skip other binding failures.
+      if (
+        error instanceof GISRuntimeError &&
+        error.stage === 'time-bind' &&
+        (error.detail as { reason?: string })?.reason === 'missing-playback-port'
+      ) {
+        skip(error.message);
+      }
+      throw error;
+    }
     const moving = pointLayer(app, 'cars').feature;
     const fixed = pointLayer(app, 'cars-kpi').feature;
-    // T3 exposes the clock. A present but broken clock must fail the test.
-    if (!('time' in app)) skip('Missing app.time.seek');
-    seek(app, 5000);
+    const table = app.data.get('vehicle-log');
+    expect(table?.data).toEqual(scene.data['vehicle-log'].data);
+    expect(fixed).not.toBe(moving);
+    app.time.seek(5000);
     for (const feature of [moving, fixed]) {
       expect(feature.get('speed')).toBe(20);
       expect(feature.get('status')).toBe('moving');
@@ -185,7 +191,10 @@ it('moves only the layer with position while both layers sample the same sparse 
     expect(longitude(moving)).toBeCloseTo(108.95, 8);
     expect(longitude(fixed)).toBeCloseTo(108.93, 8);
     await app.layers.remove('cars');
-    seek(app, 4000);
+    expect(app.data.get('vehicle-log')).toBe(table);
+    expect(table?.status).toBe('ready');
+    expect(pointLayer(app, 'cars-kpi').feature).toBe(fixed);
+    app.time.seek(4000);
     expect(fixed.get('speed')).toBe(18);
     expect(fixed.get('status')).toBe('slow');
     expect(longitude(fixed)).toBeCloseTo(108.93, 8);

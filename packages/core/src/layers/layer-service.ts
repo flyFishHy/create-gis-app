@@ -59,14 +59,18 @@ export class LayerServiceImpl implements LayerService {
 
   constructor(
     private readonly map: MapService,
-    private readonly dependencies: ServiceDependencies
+    private readonly dependencies: ServiceDependencies,
+    private readonly assertFrameIdle: () => void
   ) {
     this.creation = new LayerCreation(this.tree, {
       map,
       context: () => this.context,
       definition: (type) => this.definitions.get(type),
       assertCanMutate: (action) => this.assertCanMutate(action),
-      assertCanDispose: () => this.assertOpacityIdle(),
+      assertCanDispose: () => {
+        this.assertFrameIdle();
+        this.assertOpacityIdle();
+      },
       layerNotFound: (id) => this.layerNotFound(id),
       emit: (event) => this.emit(event),
       layerChanged: (instance, event) => this.layerChanged(instance, event),
@@ -266,11 +270,33 @@ export class LayerServiceImpl implements LayerService {
     return this.tree.list();
   }
 
+  /** Only rebuild the playback list on layer changes. A disposing ancestor
+   * invalidates a cached entry before asynchronous removal finishes. */
+  playbackLayers() {
+    return this.tree.list().flatMap((instance) => {
+      const port = instance.getInternalHandle()?.playback;
+      if (!port || !this.tree.isActiveId(instance.id)) {
+        return [];
+      }
+      return [
+        {
+          instance,
+          port,
+          visible: instance.visible,
+          version: instance.version,
+          active: () =>
+            this.tree.get(instance.id) === instance && this.tree.isActiveId(instance.id),
+        },
+      ];
+    });
+  }
+
   getTree() {
     return this.tree.snapshot();
   }
 
   exportConfig(options: ExportLayerConfigOptions = {}): readonly LayerConfig[] {
+    this.assertFrameIdle();
     if (this.mutationEvents) {
       throw configExportError(
         'busy',
@@ -633,6 +659,7 @@ export class LayerServiceImpl implements LayerService {
   }
 
   private assertCanMutate(action: string): void {
+    this.assertFrameIdle();
     this.assertOpacityIdle();
     const status = this.dependencies.state.status;
     if (!['initializing', 'ready', 'mounted', 'unmounted'].includes(status)) {

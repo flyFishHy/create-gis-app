@@ -6,6 +6,12 @@ export { ResourceScopeImpl } from './runtime/resource-scope.js';
 export { GISRuntimeError } from './errors.js';
 export type {
   PlaybackRange,
+  TimeService,
+  TimeState,
+  LayerPlaybackPort,
+  PlaybackChange,
+  GISAppWithTime,
+  AppContextWithTime,
   TimeConfig,
   PlaybackRef,
   PlaybackJoin,

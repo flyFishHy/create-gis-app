@@ -1,3 +1,5 @@
+import type { Unsubscribe } from './common.js';
+
 /** Closed interval in Unix milliseconds. */
 export interface PlaybackRange {
   readonly start: number;
@@ -29,4 +31,36 @@ export interface LayerTimeAxis {
   readonly sampling?: 'previous' | 'nearest' | 'exact';
   readonly linearFields?: readonly string[];
   readonly maxGapMs?: number;
+}
+
+export interface TimeState {
+  readonly range: PlaybackRange | null;
+  readonly currentTime: number | null;
+  readonly playing: boolean;
+  readonly speed: number;
+  readonly loop: boolean;
+}
+
+export interface TimeService {
+  getState(): Readonly<TimeState>;
+  subscribe(listener: (state: Readonly<TimeState>) => void): Unsubscribe;
+  play(): void;
+  pause(): void;
+  stop(): void;
+  seek(time: number): void;
+  setSpeed(speed: number): void;
+  setLoop(loop: boolean): void;
+}
+
+/** A reversible engine write. Notifications run only after every write succeeds. */
+export interface PlaybackChange {
+  apply(): void;
+  rollback(): void;
+  afterCommit?(): void;
+  dispose?(): void;
+}
+
+export interface LayerPlaybackPort {
+  getExtent(): PlaybackRange | null;
+  prepareFrame(time: number | null, force: boolean): PlaybackChange | undefined;
 }

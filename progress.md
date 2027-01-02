@@ -94,3 +94,33 @@
 剩余 2 项跳过仍为 T0 的真实 OL 播放用例。目标投影的纬度限制、空间关联诊断和跨层索引共享由后续绑定阶段处理。尚未测量浏览器帧率。
 
 下一阶段 T3 按 A06–A08 接入应用时钟、可选播放端口、帧事务及生命周期，先使用假时钟和假句柄。保留旧接口兼容性，并验证工厂返回类型、链式调用和上下文中的时间服务。
+
+## T3 时钟、图层调度与生命周期（2027-01-02，已完成）
+
+起点为 T2 提交 `d9b13e6`。本阶段接入 Core，使用测试句柄验证帧事务。未修改 OL 生产代码、空间分析子包或 UI。
+
+### 本阶段变更
+
+- [公开类型](packages/core/src/types/time.ts) 新增时间服务、只读状态、可选播放端口与可回滚帧变更。旧 `GISApp`、`AppContext` 的 `time` 成员可选。工厂及链式 `use()` 返回的 `GISAppWithTime` 和 `AppContextWithTime` 保证同一个时间服务可用。
+- [时间服务](packages/core/src/temporal/time-service.ts) 和 [时钟](packages/core/src/temporal/playback-clock.ts) 支持启停、同步定位、变速、循环、自动播放及冻结快照订阅。每应用至多保留一个 rAF，卸载暂停，关闭时同步取消调度并使旧回调失效。无浏览器调度器时可手动定位。
+- [帧调度](packages/core/src/temporal/frame-dispatch.ts) 只使用已发布的活动句柄。隐藏层参与范围计算，恢复可见时强制同步。首帧在 ready 前提交。写入失败时逆序回滚已尝试项，回滚失败的绑定停用至重建。普通帧不增加图层版本或应用快照修订号。
+- [图层创建](packages/core/src/layers/layer-creation.ts) 对声明 `timeAxis` 却没有播放端口的句柄报 `CONFIG_INVALID / time-bind` 并清理资源。原时间过滤能力保留。配置测试替身已补端口，OL 测试改用正式 `app.time.seek`，普通数据所有权和时序双层断言分别验证。
+
+### 验证记录
+
+| 执行项 | 实际结果 |
+| --- | --- |
+| `pnpm --filter @gis-kit/gis-core build`、`pnpm --filter @gis-kit/adapter-ol typecheck`、`pnpm exec tsc --noEmit -p tsconfig.test.json` | 全部通过，包含工厂、插件及旧接口兼容性断言。 |
+| 变更的 TS 文件运行 `pnpm exec eslint` 并要求零警告、`pnpm exec prettier --check` | 通过。 |
+| `pnpm lint:quality:check` | 通过。全仓严格规则仍报告 264 个错误和 59 个警告，未调整既有基线。 |
+| `pnpm exec vitest run packages/core/test packages/adapter-ol/test packages/temporal-core/test --reporter=dot` | 40 个测试文件，297 项通过，5 项跳过，0 项失败。新增 A06–A08 共 18 项全部通过。 |
+| Node ESM 直接导入 Core 构建产物 | 应用与上下文共用时钟。无 rAF 时定位 5000 ms、变速、停止及退订成功，快照身份不变。无调度器启动播放、销毁后定位均按契约拒绝。 |
+| `git diff --check`、`git diff --cached --check` | 通过。 |
+
+[时钟用例](packages/core/test/time-service.test.ts) 验证 2 倍速推进 250 ms 到 500、切换 4 倍速再推进 250 ms 到 1500，以及端点、越界回绕、暂停、卸载、观察者重入和销毁。[图层用例](packages/core/test/playback-layers.test.ts) 覆盖部分写入异常、准备失败、清理错误、范围变化失败后恢复、同 ID 重建及初始化失败回收。
+
+### 未解决问题与下一阶段
+
+5 项跳过包括 3 个既有专题性能用例和 2 个 OL 播放用例。时钟已经可用，当前 OL 工厂尚未提供播放端口，合成点也仍需要放宽基础源规则。两条 OL 用例只对各自已知的失败条件跳过。真实几何、样式、像素和性能尚未验证。
+
+下一阶段 T4 从 A09 和 A12 的引用保护、工具禁写部分开始。先接入固定几何的 GeoJSON 属性播放，以站点红绿灰、回拖、筛选及属性帧坐标零写入为验收入口。

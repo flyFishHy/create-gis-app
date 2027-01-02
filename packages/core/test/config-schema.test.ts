@@ -208,7 +208,14 @@ describe('playback configuration', () => {
 
   it('checks runtime data for add and addChild, and rejects retargeting via update', async () => {
     const app = createGISApp().use(
-      createFakeMapPlugin(undefined, { geojson: createFakeLayerDefinition() })
+      createFakeMapPlugin(undefined, {
+        geojson: createFakeLayerDefinition(({ timeAxis }) => ({
+          setVisible() {},
+          setZIndex() {},
+          dispose() {},
+          playback: timeAxis && { getExtent: () => null, prepareFrame: () => undefined },
+        })),
+      })
     );
     try {
       await app.init({

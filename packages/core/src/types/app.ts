@@ -14,7 +14,7 @@ import type { AppState, StateContributor } from './state.js';
 import type { GISPlugin, PluginInstance, ResourceScope } from './plugin.js';
 import type { InteractionService, ToolDefinition } from './interaction.js';
 import type { EventService } from './events.js';
-import type { TimeConfig } from './time.js';
+import type { TimeConfig, TimeService } from './time.js';
 
 export interface GISAppConfig {
   readonly time?: TimeConfig;
@@ -43,6 +43,7 @@ export interface GISAppOptions {
 }
 
 export interface GISApp {
+  readonly time?: TimeService;
   readonly search: SearchService;
   readonly id: string;
   readonly name?: string;
@@ -75,6 +76,7 @@ export interface GISApp {
 }
 
 export interface AppContext {
+  readonly time?: TimeService;
   readonly search: SearchService;
   readonly state: AppState;
   readonly config?: Readonly<GISAppConfig>;
@@ -84,4 +86,14 @@ export interface AppContext {
   readonly data: DataService;
   readonly interactions: InteractionService;
   readonly events: EventService;
+}
+
+/** The built-in factory always supplies the clock, including before init. */
+export interface GISAppWithTime extends GISApp {
+  readonly time: TimeService;
+  readonly context: AppContextWithTime;
+}
+
+export interface AppContextWithTime extends AppContext {
+  readonly time: TimeService;
 }

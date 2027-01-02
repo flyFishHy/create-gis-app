@@ -11,6 +11,7 @@ import type {
 } from './layer.js';
 import type { LegendDefinition, LegendValue } from './legend.js';
 import type { MapLocation } from './map.js';
+import type { LayerPlaybackPort } from './time.js';
 import type { FeatureReference, LayerIdentifyHit, LayerIdentifyQuery } from './interaction.js';
 
 interface FeatureMethods {
@@ -74,6 +75,7 @@ export interface MapLayerHandle
   getMetadata?(): Readonly<Record<string, unknown>>;
   readonly capabilities?: Readonly<Partial<LayerCapabilities>>;
   readonly configExport?: LayerConfigExport;
+  readonly playback?: LayerPlaybackPort;
 }
 
 export interface LayerConfigExport {

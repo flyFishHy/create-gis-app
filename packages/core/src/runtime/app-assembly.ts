@@ -5,6 +5,7 @@ import { EventServiceImpl } from './event-service.js';
 import { InteractionServiceImpl } from '../interactions/interaction-service.js';
 import { SearchServiceImpl } from '../search/search-service.js';
 import { AppContextImpl } from '../context/app-context.js';
+import { TimeServiceImpl } from '../temporal/time-service.js';
 import { AppStateImpl } from '../state/app-state.js';
 import { createSnapshotReader } from '../state/read-snapshot.js';
 import type { GISAppOptions, ResourceScope } from '../types.js';
@@ -15,12 +16,15 @@ export function assembleApp(resources: ResourceScope, onError: GISAppOptions['on
   const search = new SearchServiceImpl(() => state.status, events);
   const map = new MapServiceImpl(state);
   const dependencies = { state, context: () => context };
-  const layers = new LayerServiceImpl(map, dependencies);
-  const data = new DataServiceImpl(dependencies, (operation) =>
-    layers.batchMutation(operation, 'data-projection')
-  );
+  const layers = new LayerServiceImpl(map, dependencies, () => time.assertFrameIdle());
+  const time: TimeServiceImpl = new TimeServiceImpl(() => layers.playbackLayers(), events);
+  const data = new DataServiceImpl(dependencies, (operation) => {
+    time.assertFrameIdle();
+    layers.batchMutation(() => time.dataWrite(operation), 'data-projection');
+  });
   const interactions = new InteractionServiceImpl(dependencies, events);
   const { context, initializeConfig } = AppContextImpl.create({
+    time,
     map,
     layers,
     data,
@@ -38,6 +42,13 @@ export function assembleApp(resources: ResourceScope, onError: GISAppOptions['on
     )
   );
   resources.add(() => data.clear());
+  resources.add(
+    layers.subscribe((event) => {
+      if (event.type !== 'order') {
+        time.layersChanged();
+      }
+    })
+  );
   const unsubscribeLayerEvents = layers.subscribe((event) => {
     if (!event.id) {
       return;
@@ -57,5 +68,16 @@ export function assembleApp(resources: ResourceScope, onError: GISAppOptions['on
     }
   });
   resources.add(unsubscribeLayerEvents);
-  return { context, state, map, layers, data, interactions, search, events, initializeConfig };
+  return {
+    context,
+    state,
+    map,
+    layers,
+    data,
+    interactions,
+    search,
+    events,
+    time,
+    initializeConfig,
+  };
 }

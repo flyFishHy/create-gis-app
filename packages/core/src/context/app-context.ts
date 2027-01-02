@@ -1,5 +1,6 @@
 import type {
-  AppContext,
+  AppContextWithTime,
+  TimeService,
   AppState,
   DataService,
   EventService,
@@ -13,11 +14,12 @@ import type {
 import { GISRuntimeError } from '../errors.js';
 
 type Services = Pick<
-  AppContext,
-  'map' | 'layers' | 'data' | 'interactions' | 'search' | 'events' | 'resources' | 'state'
+  AppContextWithTime,
+  'map' | 'layers' | 'data' | 'interactions' | 'search' | 'events' | 'resources' | 'state' | 'time'
 >;
 /** Application-local capability container. No GISApp back-reference. */
-export class AppContextImpl implements AppContext {
+export class AppContextImpl implements AppContextWithTime {
+  readonly time: TimeService;
   #config?: Readonly<GISAppConfig>;
   readonly state: AppState;
   readonly map: MapService;
@@ -28,6 +30,7 @@ export class AppContextImpl implements AppContext {
   readonly resources: ResourceScope;
   readonly search: SearchService;
   private constructor(services: Services) {
+    this.time = services.time;
     this.state = services.state;
     this.map = services.map;
     this.layers = services.layers;
