@@ -27,6 +27,7 @@ see the [UI API](doc/vue-ui-api.md) for lifecycle and ownership rules.
 - `packages/core` — Runtime lifecycle, plugin and resource management,
   configuration validation, map/layer services, datasets, interactions, and events.
 - `packages/adapter-ol` — OpenLayers 10.11 adapter with XYZ, WMS, WMTS, and GeoJSON layer types.
+- `packages/temporal-core` — internal sampling and indexing for [GeoJSON attribute and track playback](doc/temporal-playback.md). Try the [control-free example](examples/basic-vue/temporal.html) at `/temporal.html` on the Basic Vue dev server.
 - `packages/ui-vue` — Vue 3 UI adapter with Docked and Overlay dashboard layouts, layer style and legend editing, and searchable feature picks.
 - `packages/ol-vue` — optional OL result-list integration ([API](doc/ol-vue-api.md)).
 - `packages/ol-extensions` — standalone OpenLayers Sector and Grid WebGL layers.

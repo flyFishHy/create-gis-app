@@ -213,3 +213,32 @@
 T6 未发现阻塞问题。两个不同 DataSet 的 update 各自原子，不提供跨两次调用的联合事务。真实浏览器像素拾取、帧耗时及性能规模仍待 T7 实测。
 
 下一阶段 T7 从 A14 的无播放控件示例、浏览器行为验证和性能场景开始，补充使用说明与未来 UI 备注，最后执行一次 `pnpm check`。
+
+## T7 无控件示例、浏览器验收与性能回归（2027-01-02，已完成）
+
+分支 `main`，起点 `aa6aaa3`。A14 和专项工作量约束通过。根检查未全绿，具体原因见下方。
+
+### 本阶段变更
+
+- [示例入口](examples/basic-vue/src/temporal-main.ts) 使用 T0 的三层场景和 `app.map.setTarget`，提供控制台调试对象。Vite 多页构建同时生成原首页及 [temporal.html](examples/basic-vue/temporal.html)。没有新增播放 UI、SDK 计时钩子或固定跳帧策略。
+- [浏览器测试](examples/basic-vue/test/temporal-browser.mjs) 按七个时刻等待渲染完成，测量真实像素及新旧位置命中，并验证鼠标点击、倍速、暂停、循环、停止、销毁和重建。截图及大样本原始记录保存在本地忽略目录。
+- 新增固定种子数据生成器、浏览器性能入口和测试专用计数器。README 链接到[使用说明](doc/temporal-playback.md)，其中记录数据约定、导出、使用限制及后续 UI 备注。完整命令与分位数见[验收报告](examples/basic-vue/performance/temporal-results.md)。
+
+### 验证记录
+
+| 检查 | 结果 |
+| --- | --- |
+| `pnpm --filter @gis-kit/example-basic-vue typecheck`、变更文件 ESLint 和 Prettier | 通过。示例说明中的 JSON 也通过 `parseGISAppConfig`。 |
+| `pnpm --filter @gis-kit/example-basic-vue dev --port 5173 --strictPort`，另运行 `node examples/basic-vue/test/temporal-browser.mjs http://127.0.0.1:5173/temporal.html --dpr 1` 和 `--dpr 2` | 两轮均通过。0、5000、10000 ms 的站点像素依次为 #198754、#D64545、#94A3B8，车辆经度为 108.94、108.95、108.96，速度为 10、20、30。回到 0 时合成点无几何，原位置无法命中。无未捕获异常。 |
+| `node examples/basic-vue/performance/temporal-run.mjs --quick --cases 1,attributes,stress` 及默认完整命令 | 短测通过。正式 2 种 DPR × 5 组 × 3 轮共 30 条记录，数据请求和索引编译每组每轮各一次。 |
+| `pnpm check` | 执行一次，首步全仓 ESLint 失败。继续分别执行后续各项，未调整规则。 |
+| `pnpm lint:quality:check`、`pnpm format:check` | 严格质量基线通过，仍为 263 个错误和 58 个警告。格式检查报告 3 个既有文件。 |
+| `pnpm typecheck`、`pnpm test`、`pnpm build` | 全部通过。99 个测试文件，683 项通过，3 项既有专题性能测试跳过，0 项失败。生产预览端口 4173 下重跑 A14（DPR 1）通过。 |
+| `node examples/basic-vue/test/grid-browser.mjs` | 原脚本在第 88 行找不到旧的 fillColor 输入框。仅在本地临时副本中改用现有颜色选择器及 HEX 输入，复核原有网格、拾取、工作区及 Worker 断言通过，5,052 个样本、422 个网格。原脚本及 UI 保持不变。 |
+| `git diff --check`、`git diff --cached --check` | 通过。 |
+
+### 性能结论与未解决问题
+
+Chrome 159，1280×720，DPR 1 和 2。1,000 辆车 × 100 个位置样本，另有 20,000 行状态，1×、10×、60× 的采样加提交 P95 三轮中位数为 6.2–6.9 ms。10,000 个固定点 × 50 个时刻，同一区间 100 次定位无重绘和写入，换色时每层最多一次显式重绘，但边界帧采样加提交 P95 为 27.9–29.3 ms，OL 绘制 P95 为 77.7–84.1 ms。不能据此承诺稳定 60 Hz。共享源压力场景每轮 500 次定位、20 次增删，全部回到资源计数基线。
+
+全仓 ESLint 报告 `packages/ui-vue/vue-color-picker/src/components/ColorPicker/ColorPicker.vue:55` 的 color 重名。Prettier 报告同一子目录的 `index.html`、`src/App.vue` 和该组件。核对上述子目录与审查基线 `785ea0a7` 无差异，未更改这些文件或检查规则。本期任务至此停止。
